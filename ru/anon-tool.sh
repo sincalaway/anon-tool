@@ -867,7 +867,6 @@ save_iptables_rules() {
 
 iptables_open() {
 	install iptables
-	save_iptables_rules
 	iptables -P INPUT ACCEPT
 	iptables -P FORWARD ACCEPT
 	iptables -P OUTPUT ACCEPT
@@ -877,6 +876,8 @@ iptables_open() {
 	ip6tables -P FORWARD ACCEPT
 	ip6tables -P OUTPUT ACCEPT
 	ip6tables -F
+	# anon-tool: 先放行再保存，避免重启后恢复旧的拦截规则
+	save_iptables_rules
 
 }
 

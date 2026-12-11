@@ -358,7 +358,10 @@ def apply_fixes(t: str) -> str:
 	# anon-tool: 先放行再保存，避免重启后恢复旧的拦截规则
 	save_iptables_rules || return 1
 """
-    return t.replace(old, new)
+    t = t.replace(old, new)
+    old2 = "\tinstall iptables\n\tsave_iptables_rules\n\tiptables -P INPUT ACCEPT\n\tiptables -P FORWARD ACCEPT\n\tiptables -P OUTPUT ACCEPT\n\tiptables -F\n\n\tip6tables -P INPUT ACCEPT\n\tip6tables -P FORWARD ACCEPT\n\tip6tables -P OUTPUT ACCEPT\n\tip6tables -F\n"
+    new2 = "\tinstall iptables\n\tiptables -P INPUT ACCEPT\n\tiptables -P FORWARD ACCEPT\n\tiptables -P OUTPUT ACCEPT\n\tiptables -F\n\n\tip6tables -P INPUT ACCEPT\n\tip6tables -P FORWARD ACCEPT\n\tip6tables -P OUTPUT ACCEPT\n\tip6tables -F\n\t# anon-tool: 先放行再保存，避免重启后恢复旧的拦截规则\n\tsave_iptables_rules\n"
+    return t.replace(old2, new2)
 
 PINS = {}
 

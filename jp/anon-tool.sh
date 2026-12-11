@@ -1691,12 +1691,22 @@ run_linuxmirrors_manual() {
 quanju_canshu() {
 if [ "$canshu" = "CN" ]; then
 	zhushi=0
-	gh_proxy="${ANON_GH_PROXY:-https://ghfast.top/}"
 elif [ "$canshu" = "V6" ]; then
 	zhushi=1
-	gh_proxy="${ANON_GH_PROXY:-https://ghfast.top/}"
 else
 	zhushi=1  # 0 表示执行，1 表示不执行
+fi
+# anon-tool: 默认直连 GitHub；只有直连不通时才使用加速代理。
+# 自定义代理: ANON_GH_PROXY="https://你的代理/"；强制直连: ANON_GH_PROXY="https://"
+if [ -n "${ANON_GH_PROXY:-}" ]; then
+	gh_proxy="$ANON_GH_PROXY"
+elif [ "$canshu" = "CN" ] || [ "$canshu" = "V6" ]; then
+	if curl -fsS -o /dev/null --connect-timeout 3 --max-time 5 https://raw.githubusercontent.com/sincalaway/anon-tool/main/LICENSE 2>/dev/null; then
+		gh_proxy="https://"
+	else
+		gh_proxy="https://ghfast.top/"
+	fi
+else
 	gh_proxy="https://"
 fi
 
@@ -3196,12 +3206,12 @@ install_ldnmp_conf() {
   # 创建必要的目录和文件
   cd /home && mkdir -p web/html web/mysql web/certs web/conf.d web/stream.d web/redis web/log/nginx web/letsencrypt && touch web/docker-compose.yml || return 1
   nginx_template_install || return $?
-  wget -O /home/web/conf.d/default.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/default10.conf || return 1
+  wget -O /home/web/conf.d/default.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/default10.conf || return 1
 
   default_server_ssl || return 1
 
   # 下载 docker-compose.yml 文件并进行替换
-  wget -O /home/web/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/kejilion/docker/main/LNMP-docker-compose-10.yml || return 1
+  wget -O /home/web/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/kejilion/docker/d66094a1d4d8bc7c5687ea313e76146c3ea9dc9c/LNMP-docker-compose-10.yml || return 1
   dbrootpasswd=$(openssl rand -base64 16) ; dbuse=$(openssl rand -hex 4) ; dbusepasswd=$(openssl rand -base64 8)
 
   # 在 docker-compose.yml 文件中进行替换
@@ -3217,7 +3227,7 @@ update_docker_compose_with_db_creds() {
   cp /home/web/docker-compose.yml /home/web/docker-compose1.yml
 
   if ! grep -q "letsencrypt" /home/web/docker-compose.yml; then
-	wget -O /home/web/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/kejilion/docker/main/LNMP-docker-compose-10.yml
+	wget -O /home/web/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/kejilion/docker/d66094a1d4d8bc7c5687ea313e76146c3ea9dc9c/LNMP-docker-compose-10.yml
 
   	dbrootpasswd=$(grep -oP 'MYSQL_ROOT_PASSWORD:\s*\K.*' /home/web/docker-compose1.yml | tr -d '[:space:]')
   	dbuse=$(grep -oP 'MYSQL_USER:\s*\K.*' /home/web/docker-compose1.yml | tr -d '[:space:]')
@@ -5449,7 +5459,7 @@ phpmyadmin_upgrade() {
   cd /home/web/
   docker rm -f $ldnmp_pods > /dev/null 2>&1
   docker images --filter=reference="$ldnmp_pods*" -q | xargs docker rmi > /dev/null 2>&1
-  curl -sS -O ${gh_proxy}raw.githubusercontent.com/kejilion/docker/refs/heads/main/docker-compose.phpmyadmin.yml
+  curl -sS -O ${gh_proxy}raw.githubusercontent.com/kejilion/docker/d66094a1d4d8bc7c5687ea313e76146c3ea9dc9c/docker-compose.phpmyadmin.yml
   docker compose -f docker-compose.phpmyadmin.yml up -d
   clear
   ip_address
@@ -5670,7 +5680,7 @@ PUBLIC_KEY = '-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBig
 BASELINE = {'sequence': 0, 'revision': '041d91ac33e8c74d8fcf97d30a73cef5910e6528', 'files': {'configure.py': '7be23f9abbeb83427b1a138a97e9fd1fdbb0c0ad357d4d02f604699a2a24dffe', 'policy.py': '116d6f22dacae66f8e146ebe701e030693db0ec94bef37999a24e6950d21f39d', 'nginx_edit.py': '93adcf667d3bab494dea93681524c6828dab9d5c36b0c9147229e02e7433360e', 'ban.py': 'e0aab32f1386a2180288f748c4f0643f9c252c5ddb2dedbf06befc4e36fd6a60', 'example-policy.json': 'aee6fd651ceb6441acce6dc6b510e504d7127b2bba1ce84ca361655590c615b0', 'cloudflare-ips.json': 'e6be6df199bc4ad607b6bcd7273a62a4884e5aa841786db1d8d5a2284f573179', 'legacy-jails.local': '6fd82147b99201beebe7b1a983f146e5c23ade7f9454ac883830848b7f753e30'}}
 FILES = ('configure.py', 'policy.py', 'nginx_edit.py', 'ban.py',
          'example-policy.json', 'cloudflare-ips.json', 'legacy-jails.local')
-CHANNEL = 'raw.githubusercontent.com/kejilion/nginx/main/waf/channels/stable-v1.json'
+CHANNEL = 'raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/waf/channels/stable-v1.json'
 ACTIONS = {'plan','apply','configure','doctor','rollback','refresh-ips','retire-jails',
            'existing-filters','rotation','trust-cloudflare','ban-preflight','ban-install',
            'ban-clear','ban-remove','cf-on','cf-off','status','ban-status'}
@@ -7943,7 +7953,7 @@ mkdir -p $GRAFANA_DIR
 chown -R 472:472 $GRAFANA_DIR
 
 if [ ! -f "$PROMETHEUS_DIR/prometheus.yml" ]; then
-	curl -o "$PROMETHEUS_DIR/prometheus.yml" ${gh_proxy}raw.githubusercontent.com/kejilion/config/refs/heads/main/prometheus/prometheus.yml
+	curl -o "$PROMETHEUS_DIR/prometheus.yml" ${gh_proxy}raw.githubusercontent.com/kejilion/config/48f049476a7a59cc1340caae389323082ea39985/prometheus/prometheus.yml
 fi
 
 # Create Docker network for monitoring
@@ -8055,7 +8065,7 @@ f2b_install_sshd() {
 		cd /etc/fail2ban/jail.d/
 		curl --fail --silent --show-error --location \
 			--output centos-ssh.conf \
-			"${gh_proxy}raw.githubusercontent.com/kejilion/config/main/fail2ban/centos-ssh.conf" || return 1
+			"${gh_proxy}raw.githubusercontent.com/kejilion/config/48f049476a7a59cc1340caae389323082ea39985/fail2ban/centos-ssh.conf" || return 1
 		if [ ! -e /var/log/secure ]; then
 			touch /var/log/secure || return 1
 			chmod 0600 /var/log/secure || return 1
@@ -9270,9 +9280,9 @@ ldnmp_wp() {
   add_db
 
   kpanel_web_progress 60 "正在获取 kejilion.sh WordPress Nginx 配置"
-  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/map.conf
+  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/map.conf
   kpanel_web_prepare_config || return 1
-  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/wordpress.com.conf
+  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/wordpress.com.conf
   sed -i "s/yuming.com/$yuming/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
   nginx_http_on || return 1
 
@@ -9281,7 +9291,7 @@ ldnmp_wp() {
   cd /home/web/html
   prepare_ldnmp_site_root "$yuming" || return 1
   cd $yuming
-  wget -O latest.zip ${gh_proxy}github.com/kejilion/Website_source_code/raw/refs/heads/main/wp-latest.zip
+  wget -O latest.zip ${gh_proxy}github.com/kejilion/Website_source_code/raw/e1e8b233e307bbe29071025f9cd0153e97e4b7c3/wp-latest.zip
   unzip latest.zip
   rm latest.zip
   echo "define('FS_METHOD', 'direct'); define('WP_REDIS_HOST', 'redis'); define('WP_REDIS_PORT', '6379'); define('WP_REDIS_MAXTTL', 86400); define('WP_CACHE_KEY_SALT', '${yuming}_');" >> /home/web/html/$yuming/wordpress/wp-config-sample.php
@@ -9348,9 +9358,9 @@ kpanel_app_write_proxy() {
 		kpanel_app_with_lock system kpanel_app_write_proxy "$@"; return $?
 	fi
 	kpanel_web_progress 60 "正在获取 kejilion.sh 反向代理配置"
-	wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/map.conf || return $?
+	wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/map.conf || return $?
 	kpanel_web_prepare_config || return 1
-	wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/reverse-proxy-backend.conf || return $?
+	wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/reverse-proxy-backend.conf || return $?
 
 	backend=$(tr -dc 'A-Za-z' < /dev/urandom | head -c 8)
 	sed -i "s/backend_yuming_com/backend_$backend/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" || return $?
@@ -9414,9 +9424,9 @@ ldnmp_Proxy_backend() {
 	install_ssltls
 	certs_status
 
-	wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/map.conf
+	wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/map.conf
 	kpanel_web_prepare_config || return 1
-	wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/reverse-proxy-backend.conf
+	wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/reverse-proxy-backend.conf
 
 	backend=$(tr -dc 'A-Za-z' < /dev/urandom | head -c 8)
 	sed -i "s/backend_yuming_com/backend_$backend/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
@@ -9602,7 +9612,7 @@ ldnmp_Proxy_backend_stream() {
 	nginx_install_status
 	cd /home && mkdir -p web/stream.d
 	grep -q '^[[:space:]]*stream[[:space:]]*{' /home/web/nginx.conf || echo -e '\nstream {\n    include /etc/nginx/stream.d/*.conf;\n}' | tee -a /home/web/nginx.conf
-	wget -O /home/web/stream.d/$proxy_name.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/reverse-proxy-backend-stream.conf
+	wget -O /home/web/stream.d/$proxy_name.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/reverse-proxy-backend-stream.conf
 
 	backend=$(tr -dc 'A-Za-z' < /dev/urandom | head -c 8)
 	sed -i "s/backend_yuming_com/${proxy_name}_${backend}/g" /home/web/stream.d/"$proxy_name".conf
@@ -19447,9 +19457,9 @@ linux_ldnmp() {
 	  add_db
 
 
-	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/map.conf
+	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/map.conf
 	  kpanel_web_prepare_config || return 1
-	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/discuz.com.conf
+	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/discuz.com.conf
 	  sed -i "s/yuming.com/$yuming/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
 
 	  nginx_http_on || return 1
@@ -19492,9 +19502,9 @@ linux_ldnmp() {
 	  certs_status
 	  add_db
 
-	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/map.conf
+	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/map.conf
 	  kpanel_web_prepare_config || return 1
-	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/kdy.com.conf
+	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/kdy.com.conf
 	  sed -i "s/yuming.com/$yuming/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
 
 	  nginx_http_on || return 1
@@ -19535,9 +19545,9 @@ linux_ldnmp() {
 	  certs_status
 	  add_db
 
-	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/map.conf
+	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/map.conf
 	  kpanel_web_prepare_config || return 1
-	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/maccms.com.conf
+	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/maccms.com.conf
 	  sed -i "s/yuming.com/$yuming/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
 
 	  nginx_http_on || return 1
@@ -19547,10 +19557,10 @@ linux_ldnmp() {
 	  cd $yuming
 	  # wget ${gh_proxy}github.com/magicblack/maccms_down/raw/master/maccms10.zip && unzip maccms10.zip && rm maccms10.zip
 	  wget ${gh_proxy}github.com/magicblack/maccms_down/raw/master/maccms10.zip && unzip maccms10.zip && mv maccms10-*/* . && rm -r maccms10-* && rm maccms10.zip
-	  cd /home/web/html/$yuming/template/ && wget ${gh_proxy}github.com/kejilion/Website_source_code/raw/main/DYXS2.zip && unzip DYXS2.zip && rm /home/web/html/$yuming/template/DYXS2.zip
+	  cd /home/web/html/$yuming/template/ && wget ${gh_proxy}github.com/kejilion/Website_source_code/raw/e1e8b233e307bbe29071025f9cd0153e97e4b7c3/DYXS2.zip && unzip DYXS2.zip && rm /home/web/html/$yuming/template/DYXS2.zip
 	  cp /home/web/html/$yuming/template/DYXS2/asset/admin/Dyxs2.php /home/web/html/$yuming/application/admin/controller
 	  cp /home/web/html/$yuming/template/DYXS2/asset/admin/dycms.html /home/web/html/$yuming/application/admin/view/system
-	  mv /home/web/html/$yuming/admin.php /home/web/html/$yuming/vip.php && wget -O /home/web/html/$yuming/application/extra/maccms.php ${gh_proxy}raw.githubusercontent.com/kejilion/Website_source_code/main/maccms.php
+	  mv /home/web/html/$yuming/admin.php /home/web/html/$yuming/vip.php && wget -O /home/web/html/$yuming/application/extra/maccms.php ${gh_proxy}raw.githubusercontent.com/kejilion/Website_source_code/e1e8b233e307bbe29071025f9cd0153e97e4b7c3/maccms.php
 
 	  normalize_ldnmp_site_permissions "$yuming" || return 1
 	  restart_ldnmp || { [ -z "${KJ_WEB_ACCESS_PASSWORD_FILE:-}" ] || return 1; }
@@ -19586,9 +19596,9 @@ linux_ldnmp() {
 	  add_db
 
 
-	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/map.conf
+	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/map.conf
 	  kpanel_web_prepare_config || return 1
-	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/dujiaoka.com.conf
+	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/dujiaoka.com.conf
 	  sed -i "s/yuming.com/$yuming/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
 
 	  nginx_http_on || return 1
@@ -19641,9 +19651,9 @@ linux_ldnmp() {
 	  certs_status
 	  add_db
 
-	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/map.conf
+	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/map.conf
 	  kpanel_web_prepare_config || return 1
-	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/flarum.com.conf
+	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/flarum.com.conf
 	  sed -i "s/yuming.com/$yuming/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
 
 
@@ -19705,9 +19715,9 @@ linux_ldnmp() {
 	  certs_status
 	  add_db
 
-	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/map.conf
+	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/map.conf
 	  kpanel_web_prepare_config || return 1
-	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/typecho.com.conf
+	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/typecho.com.conf
 	  sed -i "s/yuming.com/$yuming/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
 
 	  nginx_http_on || return 1
@@ -19749,9 +19759,9 @@ linux_ldnmp() {
 	  certs_status
 	  add_db
 
-	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/map.conf
+	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/map.conf
 	  kpanel_web_prepare_config || return 1
-	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/refs/heads/main/index_php.conf
+	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/index_php.conf
 	  sed -i "s|/var/www/html/yuming.com/|/var/www/html/yuming.com/linkstack|g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
 	  sed -i "s|yuming.com|$yuming|g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
 
@@ -19790,9 +19800,9 @@ linux_ldnmp() {
 	  certs_status
 	  add_db
 
-	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/map.conf
+	  wget -O /home/web/conf.d/map.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/map.conf
 	  kpanel_web_prepare_config || return 1
-	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/index_php.conf
+	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/index_php.conf
 	  sed -i "s/yuming.com/$yuming/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
 
 	  nginx_http_on || return 1
@@ -19942,7 +19952,7 @@ linux_ldnmp() {
 
 
 	  kpanel_web_prepare_config || return 1
-	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/rewrite.conf || return 1
+	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/rewrite.conf || return 1
 	  sed -i "s/yuming.com/$yuming/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" || return 1
 	  sed -i "s/baidu.com/$reverseproxy/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" || return 1
 
@@ -19985,7 +19995,7 @@ linux_ldnmp() {
 
 
 	  kpanel_web_prepare_config || return 1
-	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/reverse-proxy-domain.conf
+	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/reverse-proxy-domain.conf
 	  sed -i "s/yuming.com/$yuming/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
 	  sed -i "s|fandaicom|$fandai_yuming|g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
 
@@ -20054,7 +20064,7 @@ linux_ldnmp() {
 	  certs_status
 
 	  kpanel_web_prepare_config || return 1
-	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/html.conf
+	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/html.conf
 	  sed -i "s/yuming.com/$yuming/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
 
 	  nginx_http_on || return 1
@@ -20063,7 +20073,7 @@ linux_ldnmp() {
 	  prepare_ldnmp_site_root "$yuming" || return 1
 	  cd $yuming
 
-	  wget ${gh_proxy}github.com/kejilion/Website_source_code/raw/refs/heads/main/ai_prompt_generator.zip
+	  wget ${gh_proxy}github.com/kejilion/Website_source_code/raw/e1e8b233e307bbe29071025f9cd0153e97e4b7c3/ai_prompt_generator.zip
 	  unzip $(ls -t *.zip | head -n 1)
 	  rm -f $(ls -t *.zip | head -n 1)
 
@@ -20097,7 +20107,7 @@ linux_ldnmp() {
 	  certs_status
 
 	  kpanel_web_prepare_config || return 1
-	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/main/html.conf
+	  wget -O "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/html.conf
 	  sed -i "s/yuming.com/$yuming/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
 
 	  nginx_http_on || return 1
@@ -26127,14 +26137,14 @@ refresh_apps_catalog() {
 		echo -e "${gl_hong}错误: ${gl_bai}${apps_dir} 已存在但不是应用市场 Git 仓库，拒绝覆盖。"
 		return 1
 	fi
+	local apps_pin="7b95808f6c4e31378fe71a76292d36e974c392ed"  # anon-tool: 应用目录固定到已审查的提交
 	if [ ! -d "$apps_dir/.git" ]; then
 		timeout 30s git clone --depth=1 "$apps_remote" "$apps_dir" || {
 			echo -e "${gl_hong}应用列表下载失败，拒绝使用不完整配置。${gl_bai}"
 			return 1
 		}
-		return 0
 	fi
-	if ! timeout 30s git -C "$apps_dir" pull --ff-only "$apps_remote" main; then
+	if ! { timeout 30s git -C "$apps_dir" fetch --depth=1 "$apps_remote" "$apps_pin" && git -C "$apps_dir" checkout -q --detach "$apps_pin"; }; then
 		echo -e "${gl_hong}应用列表更新失败，拒绝继续使用可能过期的配置。${gl_bai}"
 		echo "请检查网络或 ${apps_dir} 中的本地修改后重试。"
 		return 1
@@ -26853,7 +26863,7 @@ while true; do
 
 		docker_app_install() {
 			cd /home/ && mkdir -p docker/cloud && cd docker/cloud && mkdir temp_data && mkdir -vp cloudreve/{uploads,avatar} && touch cloudreve/conf.ini && touch cloudreve/cloudreve.db && mkdir -p aria2/config && mkdir -p data/aria2 && chmod -R 777 data/aria2
-			curl -o /home/docker/cloud/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/kejilion/docker/main/cloudreve-docker-compose.yml
+			curl -o /home/docker/cloud/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/kejilion/docker/d66094a1d4d8bc7c5687ea313e76146c3ea9dc9c/cloudreve-docker-compose.yml
 			sed -i "s/5212:5212/${docker_port}:5212/g" /home/docker/cloud/docker-compose.yml
 			cd /home/docker/cloud/
 			docker compose up -d
@@ -28482,7 +28492,7 @@ while true; do
 			mkdir -p /home/docker/moontv/data
 			cd /home/docker/moontv
 
-			curl -o /home/docker/moontv/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/kejilion/docker/main/moontv-docker-compose.yml
+			curl -o /home/docker/moontv/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/kejilion/docker/d66094a1d4d8bc7c5687ea313e76146c3ea9dc9c/moontv-docker-compose.yml
 			sed -i "s/3000:3000/${docker_port}:3000/g" /home/docker/moontv/docker-compose.yml
 			sed -i "s|admin_password|${admin_password}|g" /home/docker/moontv/docker-compose.yml
 			sed -i "s|admin|${admin}|g" /home/docker/moontv/docker-compose.yml
@@ -29131,7 +29141,7 @@ while true; do
 			mkdir -p /home/docker/gitea/postgres
 			cd /home/docker/gitea
 
-			curl -o /home/docker/gitea/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/kejilion/docker/main/gitea-docker-compose.yml
+			curl -o /home/docker/gitea/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/kejilion/docker/d66094a1d4d8bc7c5687ea313e76146c3ea9dc9c/gitea-docker-compose.yml
 			sed -i "s/3000:3000/${docker_port}:3000/g" /home/docker/gitea/docker-compose.yml
 			cd /home/docker/gitea/
 			docker compose up -d
@@ -29317,7 +29327,7 @@ while true; do
 			chmod -R 777 /home/docker/2fauth/
 			cd /home/docker/2fauth
 
-			curl -o /home/docker/2fauth/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/kejilion/docker/main/2fauth-docker-compose.yml
+			curl -o /home/docker/2fauth/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/kejilion/docker/d66094a1d4d8bc7c5687ea313e76146c3ea9dc9c/2fauth-docker-compose.yml
 
 			sed -i "s/8000:8000/${docker_port}:8000/g" /home/docker/2fauth/docker-compose.yml
 			sed -i "s/yuming.com/${yuming}/g" /home/docker/2fauth/docker-compose.yml
@@ -29552,7 +29562,7 @@ while true; do
 			chmod -R 777 /home/docker/dsm/
 			cd /home/docker/dsm
 
-			curl -o /home/docker/dsm/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/kejilion/docker/main/dsm-docker-compose.yml
+			curl -o /home/docker/dsm/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/kejilion/docker/d66094a1d4d8bc7c5687ea313e76146c3ea9dc9c/dsm-docker-compose.yml
 
 			sed -i "s/5000:5000/${docker_port}:5000/g" /home/docker/dsm/docker-compose.yml
 			sed -i "s|CPU_CORES: "2"|CPU_CORES: "${CPU_CORES}"|g" /home/docker/dsm/docker-compose.yml
@@ -36532,7 +36542,7 @@ EOF
 cluster_python3() {
 	install python3 python3-paramiko
 	cd ~/cluster/
-	curl -sS -O ${gh_proxy}raw.githubusercontent.com/kejilion/python-for-vps/main/cluster/$py_task
+	curl -sS -O ${gh_proxy}raw.githubusercontent.com/kejilion/python-for-vps/8f1b66ac7761dd240bca13ca0ba8ef4122382854/cluster/$py_task
 	python3 ~/cluster/$py_task
 }
 
@@ -36753,6 +36763,30 @@ games_server_tools() {
 
 
 
+anon_verify_sha256() {
+	# anon-tool: 校验下载文件的 SHA256，校验文件不经过第三方加速代理
+	local file="$1" rel="$2" sums="" expected actual src
+	for src in \
+		"https://raw.githubusercontent.com/sincalaway/anon-tool/main/checksums.sha256" \
+		"https://fastly.jsdelivr.net/gh/sincalaway/anon-tool@main/checksums.sha256" \
+		"https://cdn.jsdelivr.net/gh/sincalaway/anon-tool@main/checksums.sha256"; do
+		sums=$(curl -fsS --max-time 10 "$src" 2>/dev/null) && [ -n "$sums" ] && break
+		sums=""
+	done
+	if [ -z "$sums" ]; then
+		echo -e "${gl_hong}无法获取校验文件 checksums.sha256，拒绝更新${gl_bai}"
+		return 1
+	fi
+	expected=$(printf '%s\n' "$sums" | awk -v f="$rel" '$2==f {print $1; exit}')
+	actual=$(sha256sum "$file" 2>/dev/null | awk '{print $1}')
+	if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+		echo -e "${gl_hong}SHA256 校验失败（${rel}），文件可能被篡改或缓存未同步，拒绝更新${gl_bai}"
+		return 1
+	fi
+	echo -e "${gl_lv}SHA256 校验通过${gl_bai}"
+	return 0
+}
+
 kejilion_update() {
 
 send_stats "脚本更新"
@@ -36799,9 +36833,9 @@ while true; do
 			local country=$(curl -s --max-time 5 ipinfo.io/country)
 			local download_url
 			if [ "$country" = "CN" ]; then
-				download_url="${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/cn/anon-tool.sh"
+				download_url="${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/cn/anon-tool.sh"; anon_rel="cn/anon-tool.sh"
 			else
-				download_url="${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool.sh"
+				download_url="${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool.sh"; anon_rel="anon-tool.sh"
 			fi
 
 			# 备份当前脚本
@@ -36811,7 +36845,8 @@ while true; do
 			local tmp_file=$(mktemp ~/anon-tool_tmp.XXXXXX)
 			if curl -sS --max-time 60 --fail -o "$tmp_file" "$download_url" && \
 			   [ -s "$tmp_file" ] && \
-			   head -1 "$tmp_file" | grep -q '^#!/bin/bash'; then
+			   head -1 "$tmp_file" | grep -q '^#!/bin/bash' && \
+			   anon_verify_sha256 "$tmp_file" "$anon_rel"; then
 				chmod +x "$tmp_file"
 				mv -f "$tmp_file" ~/anon-tool.sh
 				canshu_v6

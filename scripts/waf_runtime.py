@@ -22,7 +22,7 @@ PUBLIC_KEY = '-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBig
 BASELINE = {'sequence': 0, 'revision': '041d91ac33e8c74d8fcf97d30a73cef5910e6528', 'files': {'configure.py': '7be23f9abbeb83427b1a138a97e9fd1fdbb0c0ad357d4d02f604699a2a24dffe', 'policy.py': '116d6f22dacae66f8e146ebe701e030693db0ec94bef37999a24e6950d21f39d', 'nginx_edit.py': '93adcf667d3bab494dea93681524c6828dab9d5c36b0c9147229e02e7433360e', 'ban.py': 'e0aab32f1386a2180288f748c4f0643f9c252c5ddb2dedbf06befc4e36fd6a60', 'example-policy.json': 'aee6fd651ceb6441acce6dc6b510e504d7127b2bba1ce84ca361655590c615b0', 'cloudflare-ips.json': 'e6be6df199bc4ad607b6bcd7273a62a4884e5aa841786db1d8d5a2284f573179', 'legacy-jails.local': '6fd82147b99201beebe7b1a983f146e5c23ade7f9454ac883830848b7f753e30'}}
 FILES = ('configure.py', 'policy.py', 'nginx_edit.py', 'ban.py',
          'example-policy.json', 'cloudflare-ips.json', 'legacy-jails.local')
-CHANNEL = 'raw.githubusercontent.com/kejilion/nginx/main/waf/channels/stable-v1.json'
+CHANNEL = 'raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/waf/channels/stable-v1.json'
 ACTIONS = {'plan','apply','configure','doctor','rollback','refresh-ips','retire-jails',
            'existing-filters','rotation','trust-cloudflare','ban-preflight','ban-install',
            'ban-clear','ban-remove','cf-on','cf-off','status','ban-status'}

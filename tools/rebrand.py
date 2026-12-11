@@ -149,6 +149,109 @@ proxy_node_tools() {
 
 """
 
+VERIFY_FUNC = r'''anon_verify_sha256() {
+	# anon-tool: 校验下载文件的 SHA256，校验文件不经过第三方加速代理
+	local file="$1" rel="$2" sums="" expected actual src
+	for src in \
+		"https://raw.githubusercontent.com/sincalaway/anon-tool/main/checksums.sha256" \
+		"https://fastly.jsdelivr.net/gh/sincalaway/anon-tool@main/checksums.sha256" \
+		"https://cdn.jsdelivr.net/gh/sincalaway/anon-tool@main/checksums.sha256"; do
+		sums=$(curl -fsS --max-time 10 "$src" 2>/dev/null) && [ -n "$sums" ] && break
+		sums=""
+	done
+	if [ -z "$sums" ]; then
+		echo -e "${gl_hong}无法获取校验文件 checksums.sha256，拒绝更新${gl_bai}"
+		return 1
+	fi
+	expected=$(printf '%s\n' "$sums" | awk -v f="$rel" '$2==f {print $1; exit}')
+	actual=$(sha256sum "$file" 2>/dev/null | awk '{print $1}')
+	if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+		echo -e "${gl_hong}SHA256 校验失败（${rel}），文件可能被篡改或缓存未同步，拒绝更新${gl_bai}"
+		return 1
+	fi
+	echo -e "${gl_lv}SHA256 校验通过${gl_bai}"
+	return 0
+}
+
+'''
+
+PROXY_OLD = '''if [ "$canshu" = "CN" ]; then
+	zhushi=0
+	gh_proxy="${ANON_GH_PROXY:-https://ghfast.top/}"
+elif [ "$canshu" = "V6" ]; then
+	zhushi=1
+	gh_proxy="${ANON_GH_PROXY:-https://ghfast.top/}"
+else
+	zhushi=1  # 0 表示执行，1 表示不执行
+	gh_proxy="https://"
+fi
+'''
+PROXY_NEW = '''if [ "$canshu" = "CN" ]; then
+	zhushi=0
+elif [ "$canshu" = "V6" ]; then
+	zhushi=1
+else
+	zhushi=1  # 0 表示执行，1 表示不执行
+fi
+# anon-tool: 默认直连 GitHub；只有直连不通时才使用加速代理。
+# 自定义代理: ANON_GH_PROXY="https://你的代理/"；强制直连: ANON_GH_PROXY="https://"
+if [ -n "${ANON_GH_PROXY:-}" ]; then
+	gh_proxy="$ANON_GH_PROXY"
+elif [ "$canshu" = "CN" ] || [ "$canshu" = "V6" ]; then
+	if curl -fsS -o /dev/null --connect-timeout 3 --max-time 5 https://raw.githubusercontent.com/sincalaway/anon-tool/main/LICENSE 2>/dev/null; then
+		gh_proxy="https://"
+	else
+		gh_proxy="https://ghfast.top/"
+	fi
+else
+	gh_proxy="https://"
+fi
+'''
+
+def apply_supply_chain(t: str) -> str:
+    # 8a. pin upstream kejilion repos to reviewed commits
+    for repo, sha in PINS.items():
+        if repo.startswith("_"):
+            continue
+        for ref in ("refs/heads/main/", "main/"):
+            t = t.replace(f"raw.githubusercontent.com/kejilion/{repo}/{ref}", f"raw.githubusercontent.com/kejilion/{repo}/{sha}/")
+            t = t.replace(f"github.com/kejilion/{repo}/raw/{ref}", f"github.com/kejilion/{repo}/raw/{sha}/")
+    apps_sha = PINS.get("apps")
+    old_apps = '''	if [ ! -d "$apps_dir/.git" ]; then
+		timeout 30s git clone --depth=1 "$apps_remote" "$apps_dir" || {
+			echo -e "${gl_hong}应用列表下载失败，拒绝使用不完整配置。${gl_bai}"
+			return 1
+		}
+		return 0
+	fi
+	if ! timeout 30s git -C "$apps_dir" pull --ff-only "$apps_remote" main; then'''
+    new_apps = f'''	local apps_pin="{apps_sha}"  # anon-tool: 应用目录固定到已审查的提交
+	if [ ! -d "$apps_dir/.git" ]; then
+		timeout 30s git clone --depth=1 "$apps_remote" "$apps_dir" || {{
+			echo -e "${{gl_hong}}应用列表下载失败，拒绝使用不完整配置。${{gl_bai}}"
+			return 1
+		}}
+	fi
+	if ! {{ timeout 30s git -C "$apps_dir" fetch --depth=1 "$apps_remote" "$apps_pin" && git -C "$apps_dir" checkout -q --detach "$apps_pin"; }}; then'''
+    if apps_sha:
+        t = t.replace(old_apps, new_apps)
+    # 8b. proxy only when direct GitHub is unreachable
+    t = t.replace(PROXY_OLD, PROXY_NEW)
+    # 8c. self-update must pass SHA256 check
+    if "\nkejilion_update() {" in t and "anon_verify_sha256() {" not in t:
+        t = t.replace("\nkejilion_update() {", "\n" + VERIFY_FUNC + "kejilion_update() {", 1)
+        t = re.sub(r'(download_url="\$\{gh_proxy\}raw\.githubusercontent\.com/sincalaway/anon-tool/main/([^"]+)")',
+                   r'\1; anon_rel="\2"', t)
+        t = t.replace("""head -1 "$tmp_file" | grep -q '^#!/bin/bash'; then""",
+                      """head -1 "$tmp_file" | grep -q '^#!/bin/bash' && \\
+			   anon_verify_sha256 "$tmp_file" "$anon_rel"; then""")
+        # older ru/ir update flow
+        t = re.sub(r'curl -sS -O \$\{gh_proxy\}raw\.githubusercontent\.com/sincalaway/anon-tool/main/((?:cn/)?anon-tool\.sh) && chmod \+x kejilion\.sh',
+                   r'curl -sS -o anon-tool.sh.tmp ${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/\1 && anon_verify_sha256 anon-tool.sh.tmp "\1" && mv -f anon-tool.sh.tmp anon-tool.sh && chmod +x anon-tool.sh', t)
+    return t
+
+PINS = {}
+
 def transform_sh(t: str) -> str:
     # 1. self-hosted files -> own repo (main branch only; commit-pinned refs stay upstream)
     t = t.replace("raw.githubusercontent.com/kejilion/sh/refs/heads/main/", RAW)
@@ -196,9 +299,16 @@ def transform_sh(t: str) -> str:
         t = t.replace(menu_old, menu_old + 'echo -e "${gl_kjlan}18.  ${gl_bai}节点搭建脚本合集"\n', 1)
         t = t.replace(case_old, case_old + "  18) proxy_node_tools ;;\n", 1)
         t = t.replace("\nkejilion_sh() {", "\n" + NODE_FUNC + "kejilion_sh() {", 1)
+    # 8. supply-chain hardening
+    t = apply_supply_chain(t)
     return t
 
 def main():
+    global PINS
+    pins_path = os.path.join(DST, "tools", "pins.json")
+    if os.path.exists(pins_path):
+        import json
+        PINS = json.load(open(pins_path))
     if os.path.exists(DST):
         for n in os.listdir(DST):
             if n in (".git", "README.md", "NOTICE", "tools"):
@@ -231,5 +341,19 @@ def main():
             else:
                 shutil.copy2(sp, dp)
 
+def write_checksums():
+    import hashlib
+    lines = []
+    for root, dirs, files in os.walk(DST):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        for f in sorted(files):
+            if f.endswith(".sh"):
+                p = os.path.join(root, f)
+                rel = os.path.relpath(p, DST).replace(os.sep, "/")
+                lines.append(f"{hashlib.sha256(open(p, 'rb').read()).hexdigest()}  {rel}")
+    with open(os.path.join(DST, "checksums.sha256"), "w") as fh:
+        fh.write("\n".join(sorted(lines, key=lambda l: l.split("  ", 1)[1])) + "\n")
+
 if __name__ == "__main__":
     main()
+    write_checksums()

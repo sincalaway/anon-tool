@@ -1,0 +1,9 @@
+{
+  "_note": "Upstream kejilion repos are pinned to these commits. Review upstream diffs before bumping.",
+  "nginx": "a021340366f7c9e917c435737495a84518f0e099",
+  "docker": "d66094a1d4d8bc7c5687ea313e76146c3ea9dc9c",
+  "config": "48f049476a7a59cc1340caae389323082ea39985",
+  "apps": "7b95808f6c4e31378fe71a76292d36e974c392ed",
+  "python-for-vps": "8f1b66ac7761dd240bca13ca0ba8ef4122382854",
+  "Website_source_code": "e1e8b233e307bbe29071025f9cd0153e97e4b7c3"
+}

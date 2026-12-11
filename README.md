@@ -75,197 +75,199 @@ bash <(curl -sL https://ghfast.top/https://raw.githubusercontent.com/sincalaway/
 
 ## 应用市场（菜单 11）
 
-所有应用均以 Docker 部署，选中后可安装、更新、卸载、查看访问地址，已安装的显示为绿色。菜单里的 `b` / `r` 可一键备份 / 还原全部应用数据。
+所有应用均以 Docker 部署，选中后可安装、更新、卸载、查看访问地址，已安装的显示为绿色。
+
+「磁盘占用」是安装前脚本检查的最低剩余空间（含镜像和初始数据），实际会随存放的文件、媒体、模型增长；带 ≈ 的是脚本未标注、按官方说明估算的值。内存方面，大多数应用 512 MB 以内就能跑，AI 大模型、Nextcloud、immich、雷池、OnlyOffice、邮件服务器等建议 2 GB 以上。菜单里的 `b` / `r` 可一键备份 / 还原全部应用数据。
 
 ### 内置应用
 
-| 编号 | 应用 | 用途 |
-| --- | --- | --- |
-| 1 | 宝塔面板官方版 | 宝塔官方 Linux 面板，可视化管理网站、数据库、FTP |
-| 2 | aaPanel宝塔国际版 | 宝塔国际版，英文界面，功能同宝塔 |
-| 3 | 1Panel新一代管理面板 | 现代化开源 Linux 管理面板，基于容器管理网站和应用 |
-| 4 | NginxProxyManager可视化面板 | 可视化配置 Nginx 反向代理，自动申请 SSL 证书 |
-| 5 | OpenList多存储文件列表程序 | 挂载多家网盘和存储，统一浏览、播放、分享（AList 社区分支） |
-| 6 | Ubuntu远程桌面网页版 | 浏览器里直接使用的 Ubuntu 图形桌面 |
-| 7 | 哪吒探针VPS监控面板 | 轻量 VPS 探针，监控多台服务器状态与流量 |
-| 8 | QB离线BT磁力下载面板 | qBittorrent 网页版，BT 和磁力离线下载 |
-| 9 | Poste.io邮件服务器程序 | 自建邮件服务器，含收发信与网页邮箱 |
-| 10 | RocketChat多人在线聊天系统 | 团队聊天平台，支持音视频通话和文件共享 |
-| 11 | 禅道项目管理软件 | 项目管理软件，管理需求、任务、缺陷 |
-| 12 | 青龙面板定时任务管理平台 | 定时任务管理平台，运行签到等自动化脚本 |
-| 13 | Cloudreve网盘 | 支持多家云存储的私有网盘 |
-| 14 | 简单图床图片管理程序 | 简单图床，上传并管理图片外链 |
-| 15 | emby多媒体管理系统 | 家庭影音服务器，整理和串流电影剧集 |
-| 16 | Speedtest测速面板 | 网页测速面板，测试服务器网速 |
-| 17 | AdGuardHome去广告软件 | 全网 DNS 去广告与隐私保护 |
-| 18 | onlyoffice在线办公OFFICE | 在线 Office，多人协作编辑文档表格 |
-| 19 | 雷池WAF防火墙面板 | 长亭雷池 WAF，网站防火墙防攻击 |
-| 20 | portainer容器管理面板 | 图形化管理 Docker 容器、镜像、网络 |
-| 21 | VScode网页版 | 浏览器里用的 VS Code 编辑器 |
-| 22 | UptimeKuma监控工具 | 网站和服务在线监控，掉线告警 |
-| 23 | Memos网页备忘录 | 轻量网页备忘录与碎碎念笔记 |
-| 24 | Webtop远程桌面网页版 | 浏览器访问的 Linux 远程桌面（KDE） |
-| 25 | Nextcloud网盘 | 私有云盘与协作套件，文件同步、日历、通讯录 |
-| 26 | QD-Today定时任务管理框架 | HTTP 定时任务框架，自动签到 |
-| 27 | Dockge容器堆栈管理面板 | 管理 Docker Compose 堆栈的面板 |
-| 28 | LibreSpeed测速工具 | 轻量网页测速工具 |
-| 29 | searxng聚合搜索站 | 隐私聚合搜索引擎，汇总多家搜索结果 |
-| 30 | PhotoPrism私有相册系统 | AI 识别分类的私有相册 |
-| 31 | StirlingPDF工具大全 | 上百种 PDF 处理工具：合并、拆分、转换、OCR |
-| 32 | drawio免费的在线图表软件 | 在线画流程图、架构图 |
-| 33 | Sun-Panel导航面板 | 个人导航页，收藏常用网址和服务 |
-| 34 | Pingvin-Share文件分享平台 | 自建文件分享平台，生成分享链接 |
-| 35 | 极简朋友圈 | 自建极简朋友圈，发动态和图文 |
-| 36 | LobeChatAI聊天聚合网站 | 多模型 AI 聊天界面，支持插件与知识库 |
-| 37 | MyIP工具箱 | IP 查询工具箱，查 IP、DNS、网速、连通性 |
-| 38 | 小雅alist全家桶 | 小雅 Alist 影视资源全家桶 |
-| 39 | Bililive直播录制工具 | B 站等平台直播自动录制 |
-| 40 | webssh网页版SSH连接工具 | 网页版 SSH 客户端 |
-| 41 | 耗子管理面板 | 耗子 Linux 面板，轻量服务器管理 |
-| 42 | Nexterm远程连接工具 | 网页远程连接工具，支持 SSH、VNC、RDP |
-| 43 | RustDesk远程桌面(服务端) | 自建 RustDesk 远程桌面服务端 |
-| 44 | RustDesk远程桌面(中继端) | RustDesk 中继服务器 |
-| 45 | Docker加速站 | 自建 Docker 镜像加速站 |
-| 46 | GitHub加速站 | 自建 GitHub 下载加速站 |
-| 47 | 普罗米修斯监控 | Prometheus + Grafana 企业级监控 |
-| 48 | 普罗米修斯(主机监控) | Prometheus 主机指标采集（node-exporter） |
-| 49 | 普罗米修斯(容器监控) | Prometheus 容器指标采集（cAdvisor） |
-| 50 | 补货监控工具 | 监控商品补货并通知 |
-| 51 | PVE开小鸡面板 | 在 PVE 上批量开 LXC/KVM 小鸡的面板 |
-| 52 | DPanel容器管理面板 | 轻量 Docker 可视化管理面板 |
-| 53 | llama3聊天AI大模型 | 本地运行 Llama 3 大模型聊天 |
-| 54 | AMH主机建站管理面板 | AMH 主机建站管理面板 |
-| 55 | FRP内网穿透(服务端) | FRP 内网穿透服务端 |
-| 56 | FRP内网穿透(客户端) | FRP 内网穿透客户端 |
-| 57 | Deepseek聊天AI大模型 | 本地运行 DeepSeek 大模型聊天 |
-| 58 | Dify大模型知识库 | 大模型应用开发平台，搭建知识库与 AI 工作流 |
-| 59 | NewAPI大模型资产管理 | 大模型 API 网关，统一管理多家 API 密钥与额度 |
-| 60 | JumpServer开源堡垒机 | 开源堡垒机，集中管理服务器登录与审计 |
-| 61 | 在线翻译服务器 | 自建在线翻译服务（LibreTranslate） |
-| 62 | RAGFlow大模型知识库 | 基于深度文档理解的 RAG 知识库 |
-| 63 | OpenWebUI自托管AI平台 | 自托管 AI 聊天平台，可接本地模型 |
-| 64 | it-tools工具箱 | 开发者常用小工具合集 |
-| 65 | n8n自动化工作流平台 | 可视化自动化工作流平台 |
-| 66 | yt-dlp视频下载工具 | 网页版视频下载器，支持上千个网站 |
-| 67 | ddns-go动态DNS管理工具 | 动态 DNS，自动更新域名解析到本机 IP |
-| 68 | AllinSSL证书管理平台 | SSL 证书申请、续期与部署管理 |
-| 69 | SFTPGo文件传输工具 | SFTP/FTP/WebDAV 文件传输服务 |
-| 70 | AstrBot聊天机器人框架 | QQ、微信、Telegram 等聊天机器人框架 |
-| 71 | Navidrome私有音乐服务器 | 私有音乐流媒体服务器 |
-| 72 | bitwarden密码管理器 | Vaultwarden 密码管理器，兼容 Bitwarden 客户端 |
-| 73 | LibreTV私有影视 | 私有影视聚合播放站 |
-| 74 | MoonTV私有影视 | 私有影视聚合播放站，支持多源搜索 |
-| 75 | Melody音乐精灵 | 音乐下载与歌单管理工具 |
-| 76 | 在线DOS老游戏 | 浏览器里玩 DOS 老游戏 |
-| 77 | 迅雷离线下载工具 | 迅雷离线下载 |
-| 78 | PandaWiki智能文档管理系统 | AI 驱动的知识库与文档管理 |
-| 79 | Beszel服务器监控 | 轻量服务器监控，支持多机与告警 |
-| 80 | linkwarden书签管理 | 书签收藏与网页存档 |
-| 81 | JitsiMeet视频会议 | 自建视频会议 |
-| 82 | gpt-load高性能AI透明代理 | 高性能 AI 接口透明代理，多密钥轮询 |
-| 83 | komari服务器监控工具 | 轻量服务器监控探针 |
-| 84 | Wallos个人财务管理工具 | 订阅与个人开支追踪 |
-| 85 | immich图片视频管理器 | Google 相册替代品，自动备份照片视频 |
-| 86 | jellyfin媒体管理系统 | 开源家庭影音服务器 |
-| 87 | SyncTV一起看片神器 | 多人同步一起看视频 |
-| 88 | Owncast自托管直播平台 | 自建直播平台 |
-| 89 | FileCodeBox文件快递 | 匿名口令分享文本和文件，像快递取件码 |
-| 90 | matrix去中心化聊天协议 | Matrix 去中心化即时通讯服务器 |
-| 91 | gitea私有代码仓库 | 轻量私有 Git 代码托管 |
-| 92 | FileBrowser文件管理器 | 网页文件管理器，上传下载、在线编辑 |
-| 93 | Dufs极简静态文件服务器 | 极简静态文件服务器，支持上传与 WebDAV |
-| 94 | Gopeed高速下载工具 | 高速多线程下载器 |
-| 95 | paperless文档管理平台 | 纸质文档扫描归档，OCR 全文搜索 |
-| 96 | 2FAuth自托管二步验证器 | 自托管两步验证码管理器 |
-| 97 | WireGuard组网(服务端) | WireGuard 组网服务端 |
-| 98 | WireGuard组网(客户端) | WireGuard 组网客户端 |
-| 99 | DSM群晖虚拟机 | Docker 里运行群晖 DSM 系统 |
-| 100 | Syncthing点对点文件同步工具 | 多设备点对点文件同步 |
-| 101 | AI视频生成工具 | AI 视频生成工具 |
-| 102 | VoceChat多人在线聊天系统 | 轻量自建聊天系统 |
-| 103 | Umami网站统计工具 | 隐私友好的网站访问统计 |
-| 104 | Stream四层代理转发工具 | 四层 TCP/UDP 端口转发 |
-| 105 | 思源笔记 | 本地优先的块级笔记软件 |
-| 106 | Drawnix开源白板工具 | 开源白板，画思维导图和流程图 |
-| 107 | PanSou网盘搜索 | 网盘资源搜索 |
-| 108 | LangBot聊天机器人 | 接入多平台的大模型聊天机器人 |
-| 109 | ZFile在线网盘 | 支持多种存储源的在线网盘与文件目录 |
-| 110 | Karakeep书签管理 | 书签管理，AI 自动打标签 |
-| 111 | 多格式文件转换工具 | 多格式文件在线转换 |
-| 112 | Lucky大内网穿透工具 | 内网穿透、DDNS、反向代理多合一 |
-| 113 | Firefox浏览器 | 浏览器访问的 Firefox，可远程上网 |
-| 114 | OpenClaw机器人管理工具 | OpenClaw AI 机器人部署与管理 |
-| 115 | Hermes机器人管理工具 | Hermes AI 机器人部署与管理 |
-| 116 | DeepSeek Harness管理工具 | DeepSeek Harness 部署与管理 |
-| 117 | 99CDN自建CDN管理平台 | 自建 CDN 管理平台 |
-| 118 | 99DNS智能调度服务 | 智能 DNS 调度服务 |
-| 119 | Claude Code编程助手 | 安装和管理 Claude Code 命令行编程助手 |
-| 120 | Codex编程助手 | 安装和管理 OpenAI Codex 命令行编程助手 |
-| 121 | OpenCode编程助手 | 安装和管理 OpenCode 命令行编程助手 |
-| 122 | Antigravity CLI编程助手 | 安装和管理 Antigravity CLI 编程助手 |
-| 123 | Cursor CLI编程助手 | 安装和管理 Cursor CLI 编程助手 |
+| 编号 | 应用 | 用途 | 磁盘占用 |
+| --- | --- | --- | --- |
+| 1 | 宝塔面板官方版 | 宝塔官方 Linux 面板，可视化管理网站、数据库、FTP | ≈1 GB |
+| 2 | aaPanel宝塔国际版 | 宝塔国际版，英文界面，功能同宝塔 | ≈1 GB |
+| 3 | 1Panel新一代管理面板 | 现代化开源 Linux 管理面板，基于容器管理网站和应用 | ≈1 GB |
+| 4 | NginxProxyManager可视化面板 | 可视化配置 Nginx 反向代理，自动申请 SSL 证书 | 1 GB |
+| 5 | OpenList多存储文件列表程序 | 挂载多家网盘和存储，统一浏览、播放、分享（AList 社区分支） | 1 GB |
+| 6 | Ubuntu远程桌面网页版 | 浏览器里直接使用的 Ubuntu 图形桌面 | 2 GB |
+| 7 | 哪吒探针VPS监控面板 | 轻量 VPS 探针，监控多台服务器状态与流量 | 1 GB |
+| 8 | QB离线BT磁力下载面板 | qBittorrent 网页版，BT 和磁力离线下载 | 1 GB |
+| 9 | Poste.io邮件服务器程序 | 自建邮件服务器，含收发信与网页邮箱 | 2 GB |
+| 10 | RocketChat多人在线聊天系统 | 团队聊天平台，支持音视频通话和文件共享 | 2 GB |
+| 11 | 禅道项目管理软件 | 项目管理软件，管理需求、任务、缺陷 | 2 GB |
+| 12 | 青龙面板定时任务管理平台 | 定时任务管理平台，运行签到等自动化脚本 | 1 GB |
+| 13 | Cloudreve网盘 | 支持多家云存储的私有网盘 | 2 GB |
+| 14 | 简单图床图片管理程序 | 简单图床，上传并管理图片外链 | 1 GB |
+| 15 | emby多媒体管理系统 | 家庭影音服务器，整理和串流电影剧集 | 1 GB |
+| 16 | Speedtest测速面板 | 网页测速面板，测试服务器网速 | 1 GB |
+| 17 | AdGuardHome去广告软件 | 全网 DNS 去广告与隐私保护 | 1 GB |
+| 18 | onlyoffice在线办公OFFICE | 在线 Office，多人协作编辑文档表格 | 2 GB |
+| 19 | 雷池WAF防火墙面板 | 长亭雷池 WAF，网站防火墙防攻击 | 5 GB |
+| 20 | portainer容器管理面板 | 图形化管理 Docker 容器、镜像、网络 | 1 GB |
+| 21 | VScode网页版 | 浏览器里用的 VS Code 编辑器 | 1 GB |
+| 22 | UptimeKuma监控工具 | 网站和服务在线监控，掉线告警 | 1 GB |
+| 23 | Memos网页备忘录 | 轻量网页备忘录与碎碎念笔记 | 1 GB |
+| 24 | Webtop远程桌面网页版 | 浏览器访问的 Linux 远程桌面（KDE） | 2 GB |
+| 25 | Nextcloud网盘 | 私有云盘与协作套件，文件同步、日历、通讯录 | 3 GB |
+| 26 | QD-Today定时任务管理框架 | HTTP 定时任务框架，自动签到 | 1 GB |
+| 27 | Dockge容器堆栈管理面板 | 管理 Docker Compose 堆栈的面板 | 1 GB |
+| 28 | LibreSpeed测速工具 | 轻量网页测速工具 | 1 GB |
+| 29 | searxng聚合搜索站 | 隐私聚合搜索引擎，汇总多家搜索结果 | 1 GB |
+| 30 | PhotoPrism私有相册系统 | AI 识别分类的私有相册 | 1 GB |
+| 31 | StirlingPDF工具大全 | 上百种 PDF 处理工具：合并、拆分、转换、OCR | 1 GB |
+| 32 | drawio免费的在线图表软件 | 在线画流程图、架构图 | 1 GB |
+| 33 | Sun-Panel导航面板 | 个人导航页，收藏常用网址和服务 | 1 GB |
+| 34 | Pingvin-Share文件分享平台 | 自建文件分享平台，生成分享链接 | 1 GB |
+| 35 | 极简朋友圈 | 自建极简朋友圈，发动态和图文 | 1 GB |
+| 36 | LobeChatAI聊天聚合网站 | 多模型 AI 聊天界面，支持插件与知识库 | 2 GB |
+| 37 | MyIP工具箱 | IP 查询工具箱，查 IP、DNS、网速、连通性 | 1 GB |
+| 38 | 小雅alist全家桶 | 小雅 Alist 影视资源全家桶 | 1 GB |
+| 39 | Bililive直播录制工具 | B 站等平台直播自动录制 | 1 GB |
+| 40 | webssh网页版SSH连接工具 | 网页版 SSH 客户端 | 1 GB |
+| 41 | 耗子管理面板 | 耗子 Linux 面板，轻量服务器管理 | ≈1 GB |
+| 42 | Nexterm远程连接工具 | 网页远程连接工具，支持 SSH、VNC、RDP | 1 GB |
+| 43 | RustDesk远程桌面(服务端) | 自建 RustDesk 远程桌面服务端 | 1 GB |
+| 44 | RustDesk远程桌面(中继端) | RustDesk 中继服务器 | 1 GB |
+| 45 | Docker加速站 | 自建 Docker 镜像加速站 | 2 GB |
+| 46 | GitHub加速站 | 自建 GitHub 下载加速站 | 1 GB |
+| 47 | 普罗米修斯监控 | Prometheus + Grafana 企业级监控 | 2 GB |
+| 48 | 普罗米修斯(主机监控) | Prometheus 主机指标采集（node-exporter） | 1 GB |
+| 49 | 普罗米修斯(容器监控) | Prometheus 容器指标采集（cAdvisor） | 1 GB |
+| 50 | 补货监控工具 | 监控商品补货并通知 | 1 GB |
+| 51 | PVE开小鸡面板 | 在 PVE 上批量开 LXC/KVM 小鸡的面板 | 1 GB |
+| 52 | DPanel容器管理面板 | 轻量 Docker 可视化管理面板 | 1 GB |
+| 53 | llama3聊天AI大模型 | 本地运行 Llama 3 大模型聊天 | 5 GB |
+| 54 | AMH主机建站管理面板 | AMH 主机建站管理面板 | ≈1 GB |
+| 55 | FRP内网穿透(服务端) | FRP 内网穿透服务端 | ≈0.1 GB |
+| 56 | FRP内网穿透(客户端) | FRP 内网穿透客户端 | ≈0.1 GB |
+| 57 | Deepseek聊天AI大模型 | 本地运行 DeepSeek 大模型聊天 | 5 GB |
+| 58 | Dify大模型知识库 | 大模型应用开发平台，搭建知识库与 AI 工作流 | 3 GB |
+| 59 | NewAPI大模型资产管理 | 大模型 API 网关，统一管理多家 API 密钥与额度 | 3 GB |
+| 60 | JumpServer开源堡垒机 | 开源堡垒机，集中管理服务器登录与审计 | 2 GB |
+| 61 | 在线翻译服务器 | 自建在线翻译服务（LibreTranslate） | 5 GB |
+| 62 | RAGFlow大模型知识库 | 基于深度文档理解的 RAG 知识库 | 8 GB |
+| 63 | OpenWebUI自托管AI平台 | 自托管 AI 聊天平台，可接本地模型 | 3 GB |
+| 64 | it-tools工具箱 | 开发者常用小工具合集 | 1 GB |
+| 65 | n8n自动化工作流平台 | 可视化自动化工作流平台 | 1 GB |
+| 66 | yt-dlp视频下载工具 | 网页版视频下载器，支持上千个网站 | ≈1 GB |
+| 67 | ddns-go动态DNS管理工具 | 动态 DNS，自动更新域名解析到本机 IP | 1 GB |
+| 68 | AllinSSL证书管理平台 | SSL 证书申请、续期与部署管理 | 1 GB |
+| 69 | SFTPGo文件传输工具 | SFTP/FTP/WebDAV 文件传输服务 | 1 GB |
+| 70 | AstrBot聊天机器人框架 | QQ、微信、Telegram 等聊天机器人框架 | 1 GB |
+| 71 | Navidrome私有音乐服务器 | 私有音乐流媒体服务器 | 1 GB |
+| 72 | bitwarden密码管理器 | Vaultwarden 密码管理器，兼容 Bitwarden 客户端 | 1 GB |
+| 73 | LibreTV私有影视 | 私有影视聚合播放站 | 1 GB |
+| 74 | MoonTV私有影视 | 私有影视聚合播放站，支持多源搜索 | 2 GB |
+| 75 | Melody音乐精灵 | 音乐下载与歌单管理工具 | 1 GB |
+| 76 | 在线DOS老游戏 | 浏览器里玩 DOS 老游戏 | 2 GB |
+| 77 | 迅雷离线下载工具 | 迅雷离线下载 | 1 GB |
+| 78 | PandaWiki智能文档管理系统 | AI 驱动的知识库与文档管理 | 2 GB |
+| 79 | Beszel服务器监控 | 轻量服务器监控，支持多机与告警 | 1 GB |
+| 80 | linkwarden书签管理 | 书签收藏与网页存档 | 3 GB |
+| 81 | JitsiMeet视频会议 | 自建视频会议 | 3 GB |
+| 82 | gpt-load高性能AI透明代理 | 高性能 AI 接口透明代理，多密钥轮询 | 1 GB |
+| 83 | komari服务器监控工具 | 轻量服务器监控探针 | 1 GB |
+| 84 | Wallos个人财务管理工具 | 订阅与个人开支追踪 | 1 GB |
+| 85 | immich图片视频管理器 | Google 相册替代品，自动备份照片视频 | 3 GB |
+| 86 | jellyfin媒体管理系统 | 开源家庭影音服务器 | 1 GB |
+| 87 | SyncTV一起看片神器 | 多人同步一起看视频 | 1 GB |
+| 88 | Owncast自托管直播平台 | 自建直播平台 | 1 GB |
+| 89 | FileCodeBox文件快递 | 匿名口令分享文本和文件，像快递取件码 | 1 GB |
+| 90 | matrix去中心化聊天协议 | Matrix 去中心化即时通讯服务器 | 1 GB |
+| 91 | gitea私有代码仓库 | 轻量私有 Git 代码托管 | 2 GB |
+| 92 | FileBrowser文件管理器 | 网页文件管理器，上传下载、在线编辑 | 1 GB |
+| 93 | Dufs极简静态文件服务器 | 极简静态文件服务器，支持上传与 WebDAV | ≈0.1 GB |
+| 94 | Gopeed高速下载工具 | 高速多线程下载器 | ≈0.1 GB |
+| 95 | paperless文档管理平台 | 纸质文档扫描归档，OCR 全文搜索 | 2 GB |
+| 96 | 2FAuth自托管二步验证器 | 自托管两步验证码管理器 | 1 GB |
+| 97 | WireGuard组网(服务端) | WireGuard 组网服务端 | ≈0.1 GB |
+| 98 | WireGuard组网(客户端) | WireGuard 组网客户端 | ≈0.1 GB |
+| 99 | DSM群晖虚拟机 | Docker 里运行群晖 DSM 系统 | 16 GB |
+| 100 | Syncthing点对点文件同步工具 | 多设备点对点文件同步 | ≈0.1 GB |
+| 101 | AI视频生成工具 | AI 视频生成工具 | 3 GB |
+| 102 | VoceChat多人在线聊天系统 | 轻量自建聊天系统 | 1 GB |
+| 103 | Umami网站统计工具 | 隐私友好的网站访问统计 | 1 GB |
+| 104 | Stream四层代理转发工具 | 四层 TCP/UDP 端口转发 | ≈0.1 GB |
+| 105 | 思源笔记 | 本地优先的块级笔记软件 | 1 GB |
+| 106 | Drawnix开源白板工具 | 开源白板，画思维导图和流程图 | 1 GB |
+| 107 | PanSou网盘搜索 | 网盘资源搜索 | 1 GB |
+| 108 | LangBot聊天机器人 | 接入多平台的大模型聊天机器人 | 1 GB |
+| 109 | ZFile在线网盘 | 支持多种存储源的在线网盘与文件目录 | 1 GB |
+| 110 | Karakeep书签管理 | 书签管理，AI 自动打标签 | 1 GB |
+| 111 | 多格式文件转换工具 | 多格式文件在线转换 | 2 GB |
+| 112 | Lucky大内网穿透工具 | 内网穿透、DDNS、反向代理多合一 | 1 GB |
+| 113 | Firefox浏览器 | 浏览器访问的 Firefox，可远程上网 | 1 GB |
+| 114 | OpenClaw机器人管理工具 | OpenClaw AI 机器人部署与管理 | ≈2 GB |
+| 115 | Hermes机器人管理工具 | Hermes AI 机器人部署与管理 | ≈2 GB |
+| 116 | DeepSeek Harness管理工具 | DeepSeek Harness 部署与管理 | ≈1 GB |
+| 117 | 99CDN自建CDN管理平台 | 自建 CDN 管理平台 | ≈0.5 GB |
+| 118 | 99DNS智能调度服务 | 智能 DNS 调度服务 | ≈0.5 GB |
+| 119 | Claude Code编程助手 | 安装和管理 Claude Code 命令行编程助手 | ≈0.5 GB |
+| 120 | Codex编程助手 | 安装和管理 OpenAI Codex 命令行编程助手 | ≈0.5 GB |
+| 121 | OpenCode编程助手 | 安装和管理 OpenCode 命令行编程助手 | ≈0.5 GB |
+| 122 | Antigravity CLI编程助手 | 安装和管理 Antigravity CLI 编程助手 | ≈0.5 GB |
+| 123 | Cursor CLI编程助手 | 安装和管理 Cursor CLI 编程助手 | ≈0.5 GB |
 
 ### 第三方应用目录
 
 列表下方的第三方应用，输入名称即可安装（目录来自上游 kejilion/apps，已锁定到固定提交）。也可以把自己写的 `.conf` 放进 `~/apps-local/`，会显示在「本地应用列表」。
 
-| 输入名称 | 应用 | 用途 |
-| --- | --- | --- |
-| `115lite` | 115Lite Web | 115 网盘轻量 Web 管理端 |
-| `AIClient-2-API` | AIClient-2-API | AI客户端转API代理，将Gemini/Kiro/Qwen Code等客户端大模型转为OpenAI兼容接口 |
-| `CLIProxyAPI` | CLIProxyAPI | 将 Gemini、Claude、Codex、Qwen 等免费模型包装成 OpenAI 兼容 API 服务 |
-| `actual-budget` | Actual Budget | 个人预算与记账，管理账户、分类和收支；远程使用需配置 HTTPS 域名 |
-| `airadio` | AIradio | AI 驱动的在线电台，可制作节目、生成配音并管理音乐播放 |
-| `aistudio-to-api` | AIStudioToAPI | 将 Google AI Studio Build 封装为 OpenAI、Gemini、Anthropic 兼容 API |
-| `antigravity` | Antigravity Manager | 专业级 AI 账号管理与协议代理系统 |
-| `arena-brawl` | 大乱斗 Arena Brawl | 实时多人在线网页大乱斗游戏，支持排行榜与聊天 |
-| `artalk` | Artalk | 自托管网站评论系统，支持评论审核与多站点管理 |
-| `bomb-party` | 炸弹派对 Bomb Party | Q版多人在线炸弹人对战游戏，实时联机，排行榜持久化 |
-| `clouddrive2` | clouddrive2 | 一个全方位的云存储管理平台，旨在无缝集成多个云存储服务 |
-| `coolify` | Coolify | 一个开源的自动化部署平台，是自托管的 Vercel、Netlify、Heroku、Railway 等平台的免费替代方案 |
-| `copaw` | CoPaw AI Assistant | 阿里开源的个人AI助手，支持钉钉/飞书/QQ/Discord多渠道，内置技能系统与长期记忆 |
-| `discourse` | Discourse | 开源社区论坛与知识讨论平台 |
-| `dnsmgr` | 彩虹聚合DNS管理系统 | 彩虹聚合DNS一站式管理阿里云、腾讯云、Cloudflare等解析，支持容灾自动切换 |
-| `docmost` | Docmost | 团队文档与知识库，支持空间、富文本和实时编辑，内置独立数据库与缓存 |
-| `dokploy` | Dokploy | 开源的自托管部署平台，支持应用、数据库和 Docker Compose 的部署与管理 |
-| `dstatus` | DStatus | 现代化服务器状态监控面板，支持实时监控与多服务器管理 |
-| `easyimg` | EasyImg | 一站式图床服务. 支持公共上传，支持部署AI鉴黄检测，权限控制、数据统计、实时推送等功能 |
-| `easytier` | EasyTier | 简单、安全、去中心化的异地组网方案，支持 NAT 穿透、Web 管理与 WireGuard |
-| `excalidraw` | Excalidraw | 虚拟手绘风格白板，支持绘制流程图、图表，数据存储在本地浏览器中 |
-| `fast-note-sync-service` | Fast Note Sync Service | 高性能、低延迟的笔记同步、在线管理平台，支持MCP协议和多设备实时同步 |
-| `freshrss` | FreshRSS | 自托管 RSS 阅读器，订阅、收藏和搜索文章，定时获取新内容 |
-| `gately` | Gately | 类 Lucky 的开源网络工具集，支持 DDNS、STUN 穿透、端口转发、反向代理、证书与 WAF |
-| `gemini-business2api` | Gemini Business2API | Gemini Business 转 OpenAI 兼容 API（含管理面板/多账号负载） |
-| `global-radio` | 全球电台 (GlobalRadio) | 一个在线电台应用，支持全球电台收听、搜索、收藏、定时、多语言 |
-| `gmssh` | GMSSH | 桌面级AI运维系统，高性能·零侵入·AI智驱的SSH远程工具 |
-| `grok2api` | Grok2API | 多账号 Grok API 网关，支持 OpenAI/Anthropic 兼容接口与管理控制台 |
-| `headscale` | Headscale | 自托管 Tailscale 控制服务器 + Web管理面板，基于 WireGuard 的 Mesh VPN 组网 |
-| `homebox` | HomeBox | 家庭物品管理，记录位置、标签、购买资料和保修信息，支持搜索 |
-| `hubproxy` | HubProxy | Docker和GitHub加速服务器 |
-| `ice-climber-arena` | 敲冰块大逃脱 Ice Climber Arena | 多人在线敲冰块爬塔逃杀游戏，实时联机，排行榜持久化 |
-| `iyuuplus` | IYUUPlus | 全自动PT辅种与管理工具，支持多客户端互通 |
-| `kpanel` | KPanel | 完全贴合 kejilion.sh 业务的现代化 Linux Web 管理面板 |
-| `lanqin-email` | LanQin Email 蓝钦邮件 | 自托管邮件系统，支持 Webmail、多域名、外部 IMAP 与细粒度权限；需配置邮件 DNS 和 TLS |
-| `lsky-pro` | Lsky Pro | 高性能、功能丰富的自托管图床系统(Postgres + Redis版) |
-| `mlflow` | MLflow | 开源AI/ML开发平台，支持实验追踪、模型管理、LLM可观测性与评估 |
-| `molilotto` | 魔力彩票助手（Lottery Prediction Assistant） | 自动抓取开奖信息+ 自定义AI大模型分析对比+后台管理 |
-| `monitor` | Monitor Probe | 极简探针 Rust 编写的轻量级服务器探针，支持实时监控、流量统计与掉线通知 |
-| `mytube` | MyTube | 私人视频收藏与管理工具(支持 YouTube BiliBli 下载) |
-| `neon-arena-fps` | 霓虹竞技场 NEON ARENA | 3D第一人称多人在线射击游戏，霓虹风格竞技场 |
-| `next-terminal` | Next Terminal | Web 运维审计堡垒机，支持 SSH、RDP、VNC 等协议 |
-| `nodeget` | NodeGet | NodeGet 服务器节点监控、API 扩展与自动化运维平台 |
-| `npc` | NPC | NPS内网穿透客户端，连接服务端后支持TCP/UDP/HTTP/HTTPS/SOCKS5等隧道穿透 |
-| `nps` | NPS | 轻量级内网穿透服务端，支持TCP/UDP/HTTP/HTTPS等多种隧道，自带Web管理面板 |
-| `ntfy` | ntfy | 轻量通知服务，通过主题接收脚本、监控和个人消息，默认启用私有鉴权 |
-| `octopus` | Octopus | 为个人打造的简单美观优雅的LLMAPI聚合与负载均衡服务 |
-| `pika` | Pika Monitor | 基于 Go 的实时探针监控系统，支持性能监控、服务监控与安全审计 |
-| `simplex` | SimpleX Chat | 端到端加密聊天的 SMP 消息中继和 XFTP 文件中继，使用客户端直连 |
-| `sub2api` | Sub2API | AI API 网关平台 - 订阅配额分发管理（Claude/Gemini/OpenAI/Grok 等） |
-| `transmission` | Transmission | 轻量开源的 BT / 磁力下载工具，提供 Web 管理、限速和种子监视目录 |
-| `workbuddy2api-panel` | WorkBuddy2API Panel | WorkBuddy / CodeBuddy 多账号池 API 网关，兼容 OpenAI / Anthropic，带 Web 面板、任务、生图、视频与 MCP（仅本机监听） |
-| `workbuddy2api` | WorkBuddy2API + Manager | 第三方 CodeBuddy 账号池 API 网关与管理面板（仅本机监听） |
-| `wxchat` | WxChat | MoviePilot微信转发代理Docker |
-| `zeroclaw` | ZeroClaw | 快速、小型且完全自主的 AI 助手基础设施，可在低成本硬件上部署，并支持可替换组件 |
+| 输入名称 | 应用 | 用途 | 磁盘占用 |
+| --- | --- | --- | --- |
+| `115lite` | 115Lite Web | 115 网盘轻量 Web 管理端 | 1 GB |
+| `AIClient-2-API` | AIClient-2-API | AI客户端转API代理，将Gemini/Kiro/Qwen Code等客户端大模型转为OpenAI兼容接口 | 2 GB |
+| `CLIProxyAPI` | CLIProxyAPI | 将 Gemini、Claude、Codex、Qwen 等免费模型包装成 OpenAI 兼容 API 服务 | 1 GB |
+| `actual-budget` | Actual Budget | 个人预算与记账，管理账户、分类和收支；远程使用需配置 HTTPS 域名 | 1 GB |
+| `airadio` | AIradio | AI 驱动的在线电台，可制作节目、生成配音并管理音乐播放 | 2 GB |
+| `aistudio-to-api` | AIStudioToAPI | 将 Google AI Studio Build 封装为 OpenAI、Gemini、Anthropic 兼容 API | 2 GB |
+| `antigravity` | Antigravity Manager | 专业级 AI 账号管理与协议代理系统 | 1 GB |
+| `arena-brawl` | 大乱斗 Arena Brawl | 实时多人在线网页大乱斗游戏，支持排行榜与聊天 | 1 GB |
+| `artalk` | Artalk | 自托管网站评论系统，支持评论审核与多站点管理 | 1 GB |
+| `bomb-party` | 炸弹派对 Bomb Party | Q版多人在线炸弹人对战游戏，实时联机，排行榜持久化 | 1 GB |
+| `clouddrive2` | clouddrive2 | 一个全方位的云存储管理平台，旨在无缝集成多个云存储服务 | 1 GB |
+| `coolify` | Coolify | 一个开源的自动化部署平台，是自托管的 Vercel、Netlify、Heroku、Railway 等平台的免费替代方案 | 10 GB |
+| `copaw` | CoPaw AI Assistant | 阿里开源的个人AI助手，支持钉钉/飞书/QQ/Discord多渠道，内置技能系统与长期记忆 | 2 GB |
+| `discourse` | Discourse | 开源社区论坛与知识讨论平台 | 10 GB |
+| `dnsmgr` | 彩虹聚合DNS管理系统 | 彩虹聚合DNS一站式管理阿里云、腾讯云、Cloudflare等解析，支持容灾自动切换 | 1 GB |
+| `docmost` | Docmost | 团队文档与知识库，支持空间、富文本和实时编辑，内置独立数据库与缓存 | 2 GB |
+| `dokploy` | Dokploy | 开源的自托管部署平台，支持应用、数据库和 Docker Compose 的部署与管理 | 5 GB |
+| `dstatus` | DStatus | 现代化服务器状态监控面板，支持实时监控与多服务器管理 | 1 GB |
+| `easyimg` | EasyImg | 一站式图床服务. 支持公共上传，支持部署AI鉴黄检测，权限控制、数据统计、实时推送等功能 | 1 GB |
+| `easytier` | EasyTier | 简单、安全、去中心化的异地组网方案，支持 NAT 穿透、Web 管理与 WireGuard | 1 GB |
+| `excalidraw` | Excalidraw | 虚拟手绘风格白板，支持绘制流程图、图表，数据存储在本地浏览器中 | 1 GB |
+| `fast-note-sync-service` | Fast Note Sync Service | 高性能、低延迟的笔记同步、在线管理平台，支持MCP协议和多设备实时同步 | 2 GB |
+| `freshrss` | FreshRSS | 自托管 RSS 阅读器，订阅、收藏和搜索文章，定时获取新内容 | 1 GB |
+| `gately` | Gately | 类 Lucky 的开源网络工具集，支持 DDNS、STUN 穿透、端口转发、反向代理、证书与 WAF | 1 GB |
+| `gemini-business2api` | Gemini Business2API | Gemini Business 转 OpenAI 兼容 API（含管理面板/多账号负载） | 1 GB |
+| `global-radio` | 全球电台 (GlobalRadio) | 一个在线电台应用，支持全球电台收听、搜索、收藏、定时、多语言 | 1 GB |
+| `gmssh` | GMSSH | 桌面级AI运维系统，高性能·零侵入·AI智驱的SSH远程工具 | 3 GB |
+| `grok2api` | Grok2API | 多账号 Grok API 网关，支持 OpenAI/Anthropic 兼容接口与管理控制台 | 2 GB |
+| `headscale` | Headscale | 自托管 Tailscale 控制服务器 + Web管理面板，基于 WireGuard 的 Mesh VPN 组网 | 1 GB |
+| `homebox` | HomeBox | 家庭物品管理，记录位置、标签、购买资料和保修信息，支持搜索 | 1 GB |
+| `hubproxy` | HubProxy | Docker和GitHub加速服务器 | 1 GB |
+| `ice-climber-arena` | 敲冰块大逃脱 Ice Climber Arena | 多人在线敲冰块爬塔逃杀游戏，实时联机，排行榜持久化 | 1 GB |
+| `iyuuplus` | IYUUPlus | 全自动PT辅种与管理工具，支持多客户端互通 | 1 GB |
+| `kpanel` | KPanel | 完全贴合 kejilion.sh 业务的现代化 Linux Web 管理面板 | 1 GB |
+| `lanqin-email` | LanQin Email 蓝钦邮件 | 自托管邮件系统，支持 Webmail、多域名、外部 IMAP 与细粒度权限；需配置邮件 DNS 和 TLS | 3 GB |
+| `lsky-pro` | Lsky Pro | 高性能、功能丰富的自托管图床系统(Postgres + Redis版) | 1 GB |
+| `mlflow` | MLflow | 开源AI/ML开发平台，支持实验追踪、模型管理、LLM可观测性与评估 | 2 GB |
+| `molilotto` | 魔力彩票助手（Lottery Prediction Assistant） | 自动抓取开奖信息+ 自定义AI大模型分析对比+后台管理 | 1 GB |
+| `monitor` | Monitor Probe | 极简探针 Rust 编写的轻量级服务器探针，支持实时监控、流量统计与掉线通知 | 1 GB |
+| `mytube` | MyTube | 私人视频收藏与管理工具(支持 YouTube BiliBli 下载) | 2 GB |
+| `neon-arena-fps` | 霓虹竞技场 NEON ARENA | 3D第一人称多人在线射击游戏，霓虹风格竞技场 | 1 GB |
+| `next-terminal` | Next Terminal | Web 运维审计堡垒机，支持 SSH、RDP、VNC 等协议 | 2 GB |
+| `nodeget` | NodeGet | NodeGet 服务器节点监控、API 扩展与自动化运维平台 | 1 GB |
+| `npc` | NPC | NPS内网穿透客户端，连接服务端后支持TCP/UDP/HTTP/HTTPS/SOCKS5等隧道穿透 | 1 GB |
+| `nps` | NPS | 轻量级内网穿透服务端，支持TCP/UDP/HTTP/HTTPS等多种隧道，自带Web管理面板 | 1 GB |
+| `ntfy` | ntfy | 轻量通知服务，通过主题接收脚本、监控和个人消息，默认启用私有鉴权 | 1 GB |
+| `octopus` | Octopus | 为个人打造的简单美观优雅的LLMAPI聚合与负载均衡服务 | 1 GB |
+| `pika` | Pika Monitor | 基于 Go 的实时探针监控系统，支持性能监控、服务监控与安全审计 | 2 GB |
+| `simplex` | SimpleX Chat | 端到端加密聊天的 SMP 消息中继和 XFTP 文件中继，使用客户端直连 | 2 GB |
+| `sub2api` | Sub2API | AI API 网关平台 - 订阅配额分发管理（Claude/Gemini/OpenAI/Grok 等） | 3 GB |
+| `transmission` | Transmission | 轻量开源的 BT / 磁力下载工具，提供 Web 管理、限速和种子监视目录 | 1 GB |
+| `workbuddy2api-panel` | WorkBuddy2API Panel | WorkBuddy / CodeBuddy 多账号池 API 网关，兼容 OpenAI / Anthropic，带 Web 面板、任务、生图、视频与 MCP（仅本机监听） | 2 GB |
+| `workbuddy2api` | WorkBuddy2API + Manager | 第三方 CodeBuddy 账号池 API 网关与管理面板（仅本机监听） | 4 GB |
+| `wxchat` | WxChat | MoviePilot微信转发代理Docker | 1 GB |
+| `zeroclaw` | ZeroClaw | 快速、小型且完全自主的 AI 助手基础设施，可在低成本硬件上部署，并支持可替换组件 | 1 GB |
 
 ## 节点搭建脚本合集（菜单 18）
 

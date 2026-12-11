@@ -17953,6 +17953,27 @@ linux_test() {
 }
 
 
+oracle_open_firewall() {
+	# anon-tool: 解除甲骨文云系统防火墙
+	root_use
+	echo -e "${gl_huang}将清空系统防火墙规则并放行全部端口（iptables / firewalld / ufw），重启后依然有效${gl_bai}"
+	read -e -p "确定继续吗？(Y/N): " choice
+	case "$choice" in
+		[Yy]) ;;
+		*) echo "已取消"; return ;;
+	esac
+	systemctl disable --now firewalld > /dev/null 2>&1
+	ufw disable > /dev/null 2>&1
+	iptables_open
+	remove iptables-persistent ufw firewalld iptables-services > /dev/null 2>&1
+	echo -e "${gl_lv}系统防火墙已解除，当前 INPUT 链：${gl_bai}"
+	iptables -L INPUT -n --line-numbers 2>/dev/null | head -n 8
+	echo ""
+	echo -e "${gl_huang}注意：甲骨文还有一层云端防火墙，系统命令改不了。${gl_bai}"
+	echo "请到控制台：实例 → 子网 → 安全列表（或网络安全组）→ 添加入站规则"
+	echo "源 CIDR 0.0.0.0/0，IP 协议 所有协议；需要 IPv6 再加一条 ::/0"
+}
+
 linux_Oracle() {
 
 
@@ -17968,12 +17989,17 @@ linux_Oracle() {
 	  echo -e "${gl_kjlan}4.   ${gl_bai}R探长开机脚本"
 	  echo -e "${gl_kjlan}5.   ${gl_bai}开启ROOT密码登录模式"
 	  echo -e "${gl_kjlan}6.   ${gl_bai}IPV6恢复工具"
+	  echo -e "${gl_kjlan}7.   ${gl_bai}解除甲骨文系统防火墙 ${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}0.   ${gl_bai}返回主菜单"
 	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  read -e -p "请输入你的选择: " sub_choice
 
 	  case $sub_choice in
+		  7)
+			  clear
+			  oracle_open_firewall
+			  ;;
 		  1)
 			  clear
 			  echo "活跃脚本: CPU占用10-20% 内存占用20% "

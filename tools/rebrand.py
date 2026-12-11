@@ -363,6 +363,41 @@ def apply_fixes(t: str) -> str:
     new2 = "\tinstall iptables\n\tiptables -P INPUT ACCEPT\n\tiptables -P FORWARD ACCEPT\n\tiptables -P OUTPUT ACCEPT\n\tiptables -F\n\n\tip6tables -P INPUT ACCEPT\n\tip6tables -P FORWARD ACCEPT\n\tip6tables -P OUTPUT ACCEPT\n\tip6tables -F\n\t# anon-tool: 先放行再保存，避免重启后恢复旧的拦截规则\n\tsave_iptables_rules\n"
     return t.replace(old2, new2)
 
+ORACLE_FW_FUNC = """oracle_open_firewall() {
+	# anon-tool: 解除甲骨文云系统防火墙
+	root_use
+	echo -e "${gl_huang}将清空系统防火墙规则并放行全部端口（iptables / firewalld / ufw），重启后依然有效${gl_bai}"
+	read -e -p "确定继续吗？(Y/N): " choice
+	case "$choice" in
+		[Yy]) ;;
+		*) echo "已取消"; return ;;
+	esac
+	systemctl disable --now firewalld > /dev/null 2>&1
+	ufw disable > /dev/null 2>&1
+	iptables_open
+	remove iptables-persistent ufw firewalld iptables-services > /dev/null 2>&1
+	echo -e "${gl_lv}系统防火墙已解除，当前 INPUT 链：${gl_bai}"
+	iptables -L INPUT -n --line-numbers 2>/dev/null | head -n 8
+	echo ""
+	echo -e "${gl_huang}注意：甲骨文还有一层云端防火墙，系统命令改不了。${gl_bai}"
+	echo "请到控制台：实例 → 子网 → 安全列表（或网络安全组）→ 添加入站规则"
+	echo "源 CIDR 0.0.0.0/0，IP 协议 所有协议；需要 IPv6 再加一条 ::/0"
+}
+
+"""
+
+def apply_oracle_fw(t: str) -> str:
+    if "oracle_open_firewall() {" in t or "\nlinux_Oracle() {" not in t:
+        return t
+    menu_old = '\t  echo -e "${gl_kjlan}6.   ${gl_bai}IPV6恢复工具"\n'
+    case_old = '\t  case $sub_choice in\n\t\t  1)\n\t\t\t  clear\n\t\t\t  echo "活跃脚本'
+    if menu_old not in t or case_old not in t:
+        return t
+    t = t.replace(menu_old, menu_old + '\t  echo -e "${gl_kjlan}7.   ${gl_bai}解除甲骨文系统防火墙 ${gl_huang}★${gl_bai}"\n', 1)
+    t = t.replace(case_old, '\t  case $sub_choice in\n\t\t  7)\n\t\t\t  clear\n\t\t\t  oracle_open_firewall\n\t\t\t  ;;\n\t\t  1)\n\t\t\t  clear\n\t\t\t  echo "活跃脚本', 1)
+    t = t.replace("\nlinux_Oracle() {", "\n" + ORACLE_FW_FUNC + "linux_Oracle() {", 1)
+    return t
+
 PINS = {}
 
 def transform_sh(t: str) -> str:
@@ -418,6 +453,8 @@ def transform_sh(t: str) -> str:
     t = apply_ui(t)
     # 10. bug fixes
     t = apply_fixes(t)
+    # 11. Oracle menu: one-click system firewall removal
+    t = apply_oracle_fw(t)
     return t
 
 def main():

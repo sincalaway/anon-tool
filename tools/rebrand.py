@@ -271,50 +271,72 @@ gl_line='\\033[38;5;239m'
 """
 LINE = 'echo -e "${gl_line}────────────────────────────────${gl_bai}"'
 
-MAIN_MENU_CN = r'''local _c1='\033[1;38;5;81m' _c2='\033[1;38;5;114m' _c3='\033[1;38;5;177m' _c4='\033[1;38;5;221m'
-anon_bar() { echo -e "\n\033[48;5;$1m\033[1;38;5;231m ▍$2 \033[0m"; }
-anon_item() { echo -e "  $1$(printf '%-4s' "$2")${gl_bai}$3"; }
-echo
-local _logo=("  ╔═╗╔╗╔╔═╗╔╗╔   ╔╦╗╔═╗╔═╗╦  " "  ╠═╣║║║║ ║║║║───║ ║ ║║ ║║  " "  ╩ ╩╝╚╝╚═╝╝╚╝    ╩ ╚═╝╚═╝╩═╝")
-local _lc=(203 215 221 114 81 177) _i=0 _line _out _ch
+import unicodedata as _ud
+def _dw(x):
+    return sum(2 if _ud.east_asian_width(c) in "WF" else 1 for c in x)
+
+def _build_main_menu_cn():
+    W, COL = 48, 24
+    secs = [
+        (24, "81", "系统管理", [("1.", "系统信息查询"), ("2.", "系统更新"), ("3.", "系统清理"),
+                              ("4.", "基础工具"), ("5.", "BBR管理"), ("13.", "系统工具")]),
+        (22, "114", "容器与建站", [("6.", "Docker管理"), ("10.", "LDNMP建站"), ("11.", "应用市场"),
+                                ("12.", "后台工作区"), ("17.", "KPanel Web管理面板 ${kpanel_menu_status}")]),
+        (54, "177", "网络与节点", [("7.", "WARP管理"), ("8.", "测试脚本合集"),
+                                ("18.", "节点搭建脚本合集"), ("14.", "服务器集群控制")]),
+        (94, "221", "其他", [("9.", "甲骨文云脚本合集"), ("16.", "游戏开服脚本合集"), ("15.", "关于本项目")]),
+    ]
+    def cell(color, num, label, last=False):
+        txt = f"{num:<4}{label}"
+        out = f"\\033[1;38;5;{color}m{num:<4}\\033[0m{label}"
+        return out if last else out + " " * max(1, COL - 2 - _dw(txt))
+    L = []
+    L.append(r"""local _cols; _cols=$(tput cols 2>/dev/null); [[ "$_cols" =~ ^[0-9]+$ ]] || _cols=80
+local _P=$(( (_cols - @W@) / 2 )); (( _P < 0 )) && _P=0
+local _pad; printf -v _pad '%*s' "$_P" ''
+echo""".replace("@W@", str(W)))
+    logo = ["╔═╗╔╗╔╔═╗╔╗╔   ╔╦╗╔═╗╔═╗╦  ", "╠═╣║║║║ ║║║║───║ ║ ║║ ║║  ", "╩ ╩╝╚╝╚═╝╝╚╝    ╩ ╚═╝╚═╝╩═╝"]
+    lp = " " * ((W - max(_dw(x) for x in logo)) // 2)
+    L.append('local _logo=(' + " ".join(f'"{x}"' for x in logo) + ')')
+    L.append(r"""local _lc=(203 215 221 114 81 177) _i=0 _line _out _ch _j
 for _line in "${_logo[@]}"; do
 	_out=""
 	for ((_j=0; _j<${#_line}; _j++)); do
 		_ch="${_line:_j:1}"
 		_out+="\033[1;38;5;${_lc[$(( (_j/5 + _i) % 6 ))]}m${_ch}"
 	done
-	echo -e "${_out}\033[0m"
+	echo -e "${_pad}@LP@${_out}\033[0m"
 	_i=$((_i+1))
-done
-echo -e "  ${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"
-anon_bar 24 "系统管理"
-anon_item "$_c1" "1."  "系统信息查询"
-anon_item "$_c1" "2."  "系统更新"
-anon_item "$_c1" "3."  "系统清理"
-anon_item "$_c1" "4."  "基础工具"
-anon_item "$_c1" "5."  "BBR管理"
-anon_item "$_c1" "13." "系统工具"
-anon_bar 22 "容器与建站"
-anon_item "$_c2" "6."  "Docker管理"
-anon_item "$_c2" "10." "LDNMP建站"
-anon_item "$_c2" "11." "应用市场"
-anon_item "$_c2" "12." "后台工作区"
-anon_item "$_c2" "17." "KPanel Web管理面板 ${kpanel_menu_status}"
-anon_bar 54 "网络与节点"
-anon_item "$_c3" "7."  "WARP管理"
-anon_item "$_c3" "8."  "测试脚本合集"
-anon_item "$_c3" "18." "节点搭建脚本合集"
-anon_item "$_c3" "14." "服务器集群控制"
-anon_bar 94 "其他"
-anon_item "$_c4" "9."  "甲骨文云脚本合集"
-anon_item "$_c4" "16." "游戏开服脚本合集"
-anon_item "$_c4" "15." "关于本项目"
-echo
-echo -e "${gl_line}────────────────────────────────${gl_bai}"
-anon_item "$gl_lv" "00." "脚本更新        ${gl_hong}0.  ${gl_bai}退出脚本"
-echo -e "${gl_line}────────────────────────────────${gl_bai}"
-read -e -p $'\001\033[1;38;5;81m\002»\001\033[0m\002 请输入你的选择: ' choice
-'''
+done""".replace("@LP@", lp))
+    sub = "anon-tool 脚本工具箱 vX.X.XX  ·  输入 anon 快速启动"
+    sp = " " * max(0, (W - _dw(sub)) // 2)
+    L.append('echo -e "${_pad}%s${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"' % sp)
+    for bg, col, title, items in secs:
+        bar = f" ▍{title}"
+        L.append('echo')
+        L.append(f'echo -e "${{_pad}}\\033[48;5;{bg}m\\033[1;38;5;231m{bar}{" " * (W - _dw(bar))}\\033[0m"')
+        rows = []
+        for num, lab in items:
+            if "${" in lab:
+                rows.append([(num, lab)])
+            elif rows and len(rows[-1]) == 1 and "${" not in rows[-1][0][1]:
+                rows[-1].append((num, lab))
+            else:
+                rows.append([(num, lab)])
+        for r in rows:
+            line = "  " + cell(col, *r[0], last=len(r) == 1)
+            if len(r) == 2:
+                line += cell(col, *r[1], last=True)
+            L.append(f'echo -e "${{_pad}}{line}"')
+    sep = "─" * W
+    L.append('echo')
+    L.append(f'echo -e "${{_pad}}${{gl_line}}{sep}${{gl_bai}}"')
+    L.append('echo -e "${_pad}  ' + cell("114", "00.", "脚本更新") + cell("203", "0.", "退出脚本", last=True) + '"')
+    L.append(f'echo -e "${{_pad}}${{gl_line}}{sep}${{gl_bai}}"')
+    L.append("read -e -p \"$_pad  \"$'\\001\\033[1;38;5;81m\\002»\\001\\033[0m\\002 请输入你的选择: ' choice")
+    return "\n".join(L) + "\n"
+
+MAIN_MENU_CN = _build_main_menu_cn()
 
 def apply_ui(t: str) -> str:
     t = t.replace(PALETTE_OLD, PALETTE_NEW, 1)

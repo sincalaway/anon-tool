@@ -37063,49 +37063,45 @@ local kpanel_menu_status="${gl_huang}★ 推荐${gl_bai}"
 if grep -qxF "kpanel" /home/docker/appno.txt 2>/dev/null; then
 	kpanel_menu_status="${gl_lv}[已安装]${gl_bai}"
 fi
-local _c1='\033[1;38;5;81m' _c2='\033[1;38;5;114m' _c3='\033[1;38;5;177m' _c4='\033[1;38;5;221m'
-anon_bar() { echo -e "\n\033[48;5;$1m\033[1;38;5;231m ▍$2 \033[0m"; }
-anon_item() { echo -e "  $1$(printf '%-4s' "$2")${gl_bai}$3"; }
+local _cols; _cols=$(tput cols 2>/dev/null); [[ "$_cols" =~ ^[0-9]+$ ]] || _cols=80
+local _P=$(( (_cols - 48) / 2 )); (( _P < 0 )) && _P=0
+local _pad; printf -v _pad '%*s' "$_P" ''
 echo
-local _logo=("  ╔═╗╔╗╔╔═╗╔╗╔   ╔╦╗╔═╗╔═╗╦  " "  ╠═╣║║║║ ║║║║───║ ║ ║║ ║║  " "  ╩ ╩╝╚╝╚═╝╝╚╝    ╩ ╚═╝╚═╝╩═╝")
-local _lc=(203 215 221 114 81 177) _i=0 _line _out _ch
+local _logo=("╔═╗╔╗╔╔═╗╔╗╔   ╔╦╗╔═╗╔═╗╦  " "╠═╣║║║║ ║║║║───║ ║ ║║ ║║  " "╩ ╩╝╚╝╚═╝╝╚╝    ╩ ╚═╝╚═╝╩═╝")
+local _lc=(203 215 221 114 81 177) _i=0 _line _out _ch _j
 for _line in "${_logo[@]}"; do
 	_out=""
 	for ((_j=0; _j<${#_line}; _j++)); do
 		_ch="${_line:_j:1}"
 		_out+="\033[1;38;5;${_lc[$(( (_j/5 + _i) % 6 ))]}m${_ch}"
 	done
-	echo -e "${_out}\033[0m"
+	echo -e "${_pad}          ${_out}\033[0m"
 	_i=$((_i+1))
 done
-echo -e "  ${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"
-anon_bar 24 "系统管理"
-anon_item "$_c1" "1."  "系统信息查询"
-anon_item "$_c1" "2."  "系统更新"
-anon_item "$_c1" "3."  "系统清理"
-anon_item "$_c1" "4."  "基础工具"
-anon_item "$_c1" "5."  "BBR管理"
-anon_item "$_c1" "13." "系统工具"
-anon_bar 22 "容器与建站"
-anon_item "$_c2" "6."  "Docker管理"
-anon_item "$_c2" "10." "LDNMP建站"
-anon_item "$_c2" "11." "应用市场"
-anon_item "$_c2" "12." "后台工作区"
-anon_item "$_c2" "17." "KPanel Web管理面板 ${kpanel_menu_status}"
-anon_bar 54 "网络与节点"
-anon_item "$_c3" "7."  "WARP管理"
-anon_item "$_c3" "8."  "测试脚本合集"
-anon_item "$_c3" "18." "节点搭建脚本合集"
-anon_item "$_c3" "14." "服务器集群控制"
-anon_bar 94 "其他"
-anon_item "$_c4" "9."  "甲骨文云脚本合集"
-anon_item "$_c4" "16." "游戏开服脚本合集"
-anon_item "$_c4" "15." "关于本项目"
+echo -e "${_pad}${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"
 echo
-echo -e "${gl_line}────────────────────────────────${gl_bai}"
-anon_item "$gl_lv" "00." "脚本更新        ${gl_hong}0.  ${gl_bai}退出脚本"
-echo -e "${gl_line}────────────────────────────────${gl_bai}"
-read -e -p $'\001\033[1;38;5;81m\002»\001\033[0m\002 请输入你的选择: ' choice || { echo; exit 0; }
+echo -e "${_pad}\033[48;5;24m\033[1;38;5;231m ▍系统管理                                      \033[0m"
+echo -e "${_pad}  \033[1;38;5;81m1.  \033[0m系统信息查询      \033[1;38;5;81m2.  \033[0m系统更新"
+echo -e "${_pad}  \033[1;38;5;81m3.  \033[0m系统清理          \033[1;38;5;81m4.  \033[0m基础工具"
+echo -e "${_pad}  \033[1;38;5;81m5.  \033[0mBBR管理           \033[1;38;5;81m13. \033[0m系统工具"
+echo
+echo -e "${_pad}\033[48;5;22m\033[1;38;5;231m ▍容器与建站                                    \033[0m"
+echo -e "${_pad}  \033[1;38;5;114m6.  \033[0mDocker管理        \033[1;38;5;114m10. \033[0mLDNMP建站"
+echo -e "${_pad}  \033[1;38;5;114m11. \033[0m应用市场          \033[1;38;5;114m12. \033[0m后台工作区"
+echo -e "${_pad}  \033[1;38;5;114m17. \033[0mKPanel Web管理面板 ${kpanel_menu_status}"
+echo
+echo -e "${_pad}\033[48;5;54m\033[1;38;5;231m ▍网络与节点                                    \033[0m"
+echo -e "${_pad}  \033[1;38;5;177m7.  \033[0mWARP管理          \033[1;38;5;177m8.  \033[0m测试脚本合集"
+echo -e "${_pad}  \033[1;38;5;177m18. \033[0m节点搭建脚本合集  \033[1;38;5;177m14. \033[0m服务器集群控制"
+echo
+echo -e "${_pad}\033[48;5;94m\033[1;38;5;231m ▍其他                                          \033[0m"
+echo -e "${_pad}  \033[1;38;5;221m9.  \033[0m甲骨文云脚本合集  \033[1;38;5;221m16. \033[0m游戏开服脚本合集"
+echo -e "${_pad}  \033[1;38;5;221m15. \033[0m关于本项目"
+echo
+echo -e "${_pad}${gl_line}────────────────────────────────────────────────${gl_bai}"
+echo -e "${_pad}  \033[1;38;5;114m00. \033[0m脚本更新          \033[1;38;5;203m0.  \033[0m退出脚本"
+echo -e "${_pad}${gl_line}────────────────────────────────────────────────${gl_bai}"
+read -e -p "$_pad  "$'\001\033[1;38;5;81m\002»\001\033[0m\002 请输入你的选择: ' choice || { echo; exit 0; }
 
 case $choice in
   1) linux_info ;;

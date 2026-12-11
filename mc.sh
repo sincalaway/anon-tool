@@ -149,32 +149,32 @@ echo -e "\033[92m╚═╝     ╚═╝╚═╝╚═╝  ╚═══╝╚�
 echo -e "\033[92mMinecraft开服一键脚本工具v1.0.1  by AkarinLiu\033[0m"
 echo -e "\033[92m-输入\033[92mmcs\033[92m可快速启动此脚本-\033[0m"
 echo -e "$container_status $tmux_status"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "1. 安装Minecraft服务"
 echo "2. 开启Minecraft服务"
 echo "3. 关闭Minecraft服务"
 echo "4. 重启Minecraft服务"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "5. 查看服务器状态"
 echo "6. 设置虚拟内存"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "7. 导出游戏存档"
 echo "8. 导入游戏存档"
 echo "9. 定时备份游戏存档"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "10. 修改游戏配置"
 echo "o.  添加管理员权限"
 echo "p.  删除管理员权限"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "11. 更新Minecraft服务"
 echo "12. 卸载Minecraft服务"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "k. anon-tool 脚本工具箱"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "00. 脚本更新"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "0. 退出脚本"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 read -p "请输入你的选择: " choice
 
 case $choice in
@@ -299,9 +299,9 @@ case $choice in
   9)
     clear
     echo "Minecraft游戏存档定时备份"
-    echo "------------------------"
+    echo -e "${gl_line}────────────────────────────────${gl_bai}"
     echo "1. 每周备份       2. 每天备份       3. 每小时备份"
-    echo "------------------------"
+    echo -e "${gl_line}────────────────────────────────${gl_bai}"
     read -p "请输入你的选择: " dingshi
     case $dingshi in
         1)
@@ -331,7 +331,7 @@ case $choice in
   10)
     clear
     echo "配置游戏参数"
-    echo "------------------------"
+    echo -e "${gl_line}────────────────────────────────${gl_bai}"
     read -p "设置游戏难度: （0.和平  1. 简单    2. 普通    3. 困难）:" Difficulty
       case $Difficulty in
         0)

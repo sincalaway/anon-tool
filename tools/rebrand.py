@@ -250,6 +250,86 @@ def apply_supply_chain(t: str) -> str:
                    r'curl -sS -o anon-tool.sh.tmp ${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/\1 && anon_verify_sha256 anon-tool.sh.tmp "\1" && mv -f anon-tool.sh.tmp anon-tool.sh && chmod +x anon-tool.sh', t)
     return t
 
+PALETTE_OLD = """gl_hui='\\e[37m'
+gl_hong='\\033[31m'
+gl_lv='\\033[32m'
+gl_huang='\\033[33m'
+gl_lan='\\033[34m'
+gl_bai='\\033[0m'
+gl_zi='\\033[35m'
+gl_kjlan='\\033[96m'
+"""
+PALETTE_NEW = """gl_hui='\\033[38;5;245m'
+gl_hong='\\033[1;38;5;203m'
+gl_lv='\\033[1;38;5;114m'
+gl_huang='\\033[1;38;5;221m'
+gl_lan='\\033[38;5;75m'
+gl_bai='\\033[0m'
+gl_zi='\\033[38;5;177m'
+gl_kjlan='\\033[1;38;5;81m'
+gl_line='\\033[38;5;239m'
+"""
+LINE = 'echo -e "${gl_line}────────────────────────────────${gl_bai}"'
+
+MAIN_MENU_CN = r'''local _c1='\033[1;38;5;81m' _c2='\033[1;38;5;114m' _c3='\033[1;38;5;177m' _c4='\033[1;38;5;221m'
+anon_bar() { echo -e "\n\033[48;5;$1m\033[1;38;5;231m ▍$2 \033[0m"; }
+anon_item() { echo -e "  $1$(printf '%-4s' "$2")${gl_bai}$3"; }
+echo
+local _logo=("  ╔═╗╔╗╔╔═╗╔╗╔   ╔╦╗╔═╗╔═╗╦  " "  ╠═╣║║║║ ║║║║───║ ║ ║║ ║║  " "  ╩ ╩╝╚╝╚═╝╝╚╝    ╩ ╚═╝╚═╝╩═╝")
+local _lc=(203 215 221 114 81 177) _i=0 _line _out _ch
+for _line in "${_logo[@]}"; do
+	_out=""
+	for ((_j=0; _j<${#_line}; _j++)); do
+		_ch="${_line:_j:1}"
+		_out+="\033[1;38;5;${_lc[$(( (_j/5 + _i) % 6 ))]}m${_ch}"
+	done
+	echo -e "${_out}\033[0m"
+	_i=$((_i+1))
+done
+echo -e "  ${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"
+anon_bar 24 "系统管理"
+anon_item "$_c1" "1."  "系统信息查询"
+anon_item "$_c1" "2."  "系统更新"
+anon_item "$_c1" "3."  "系统清理"
+anon_item "$_c1" "4."  "基础工具"
+anon_item "$_c1" "5."  "BBR管理"
+anon_item "$_c1" "13." "系统工具"
+anon_bar 22 "容器与建站"
+anon_item "$_c2" "6."  "Docker管理"
+anon_item "$_c2" "10." "LDNMP建站"
+anon_item "$_c2" "11." "应用市场"
+anon_item "$_c2" "12." "后台工作区"
+anon_item "$_c2" "17." "KPanel Web管理面板 ${kpanel_menu_status}"
+anon_bar 54 "网络与节点"
+anon_item "$_c3" "7."  "WARP管理"
+anon_item "$_c3" "8."  "测试脚本合集"
+anon_item "$_c3" "18." "节点搭建脚本合集"
+anon_item "$_c3" "14." "服务器集群控制"
+anon_bar 94 "其他"
+anon_item "$_c4" "9."  "甲骨文云脚本合集"
+anon_item "$_c4" "16." "游戏开服脚本合集"
+anon_item "$_c4" "15." "关于本项目"
+echo
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
+anon_item "$gl_lv" "00." "脚本更新        ${gl_hong}0.  ${gl_bai}退出脚本"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
+read -e -p "$(echo -e "${gl_kjlan}»${gl_bai} 请输入你的选择: ")" choice
+'''
+
+def apply_ui(t: str) -> str:
+    t = t.replace(PALETTE_OLD, PALETTE_NEW, 1)
+    t = re.sub(r'(?m)^(\s*)echo "-{20,}"\s*$', lambda m: m.group(1) + LINE, t)
+    t = re.sub(r'(?m)^(\s*)echo -e "\$\{gl_[a-z]+\}-{20,}\$\{gl_bai\}"\s*$', lambda m: m.group(1) + LINE, t)
+    # Chinese main menu redesign
+    start = t.find("\nkejilion_sh() {")
+    if start != -1:
+        a = t.find('echo -e "${gl_kjlan}"\necho "╔═╗', start)
+        b = t.find('read -e -p "请输入你的选择: " choice\n', start)
+        if a != -1 and b != -1 and b - a < 4000:
+            b += len('read -e -p "请输入你的选择: " choice\n')
+            t = t[:a] + MAIN_MENU_CN + t[b:]
+    return t
+
 PINS = {}
 
 def transform_sh(t: str) -> str:
@@ -301,6 +381,8 @@ def transform_sh(t: str) -> str:
         t = t.replace("\nkejilion_sh() {", "\n" + NODE_FUNC + "kejilion_sh() {", 1)
     # 8. supply-chain hardening
     t = apply_supply_chain(t)
+    # 9. UI: palette, thin separators, grouped Chinese main menu
+    t = apply_ui(t)
     return t
 
 def main():

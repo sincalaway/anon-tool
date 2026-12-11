@@ -2,14 +2,15 @@
 sh_v="4.5.22"
 
 
-gl_hui='\e[37m'
-gl_hong='\033[31m'
-gl_lv='\033[32m'
-gl_huang='\033[33m'
-gl_lan='\033[34m'
+gl_hui='\033[38;5;245m'
+gl_hong='\033[1;38;5;203m'
+gl_lv='\033[1;38;5;114m'
+gl_huang='\033[1;38;5;221m'
+gl_lan='\033[38;5;75m'
 gl_bai='\033[0m'
-gl_zi='\033[35m'
-gl_kjlan='\033[96m'
+gl_zi='\033[38;5;177m'
+gl_kjlan='\033[1;38;5;81m'
+gl_line='\033[38;5;239m'
 
 
 canshu="CN"
@@ -2205,21 +2206,21 @@ while true; do
 	docker ps -a --format "table {{.ID}}\t{{.Names}}\t{{.Status}}\t{{.Ports}}"
 	echo ""
 	echo "容器操作"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "1. 创建新的容器"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "2. 启动指定容器             6. 启动所有容器"
 	echo "3. 停止指定容器             7. 停止所有容器"
 	echo "4. 删除指定容器             8. 删除所有容器"
 	echo "5. 重启指定容器             9. 重启所有容器"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "11. 进入指定容器           12. 查看容器日志"
 	echo "13. 查看容器网络           14. 查看容器占用"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "15. 开启容器端口访问       16. 关闭容器端口访问"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "0. 返回上一级选单"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	read -e -p "请输入你的选择: " sub_choice
 	case $sub_choice in
 		1)
@@ -2289,7 +2290,7 @@ while true; do
 			send_stats "查看容器网络"
 			echo ""
 			container_ids=$(docker ps -q)
-			echo "------------------------------------------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			printf "%-25s %-25s %-25s\n" "容器名称" "网络名称" "IP地址"
 			for container_id in $container_ids; do
 				local container_info=$(docker inspect --format '{{ .Name }}{{ range $network, $config := .NetworkSettings.Networks }} {{ $network }} {{ $config.IPAddress }}{{ end }}' "$container_id")
@@ -2345,12 +2346,12 @@ while true; do
 	docker image ls
 	echo ""
 	echo "镜像操作"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "1. 获取指定镜像             3. 删除指定镜像"
 	echo "2. 更新指定镜像             4. 删除所有镜像"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "0. 返回上一级选单"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	read -e -p "请输入你的选择: " sub_choice
 	case $sub_choice in
 		1)
@@ -2942,26 +2943,26 @@ iptables_panel() {
 		  clear
 		  echo "高级防火墙管理"
 		  send_stats "高级防火墙管理"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  iptables -L INPUT
 		  echo ""
 		  echo "防火墙管理"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  echo "1.  开放指定端口                 2.  关闭指定端口"
 		  echo "3.  开放所有端口                 4.  关闭所有端口"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  echo "5.  IP白名单                  	 6.  IP黑名单"
 		  echo "7.  清除指定IP"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  echo "11. 允许PING                  	 12. 禁止PING"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  echo "13. 启动DDOS防御                 14. 关闭DDOS防御"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  echo "15. 阻止指定国家IP               16. 仅允许指定国家IP"
 		  echo "17. 解除指定国家IP限制"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  echo "0. 返回上一级选单"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  read -e -p "请输入你的选择: " sub_choice
 		  case $sub_choice in
 			  1)
@@ -3182,7 +3183,7 @@ ldnmp_v() {
 	  local redis_version=$(docker exec redis redis-server -v 2>&1 | grep -oP "v=+\K[0-9]+\.[0-9]+")
 	  echo -e "            redis : ${gl_huang}v$redis_version${gl_bai}"
 
-	  echo "------------------------"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  echo ""
 
 }
@@ -3306,7 +3307,7 @@ install_ldnmp() {
 
 	  clear
 	  echo "LDNMP环境安装完毕"
-	  echo "------------------------"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  ldnmp_v
 
 }
@@ -3853,7 +3854,7 @@ ssl_ps
 ssl_ps() {
 	echo -e "${gl_huang}已申请的证书到期情况${gl_bai}"
 	echo "站点信息                      证书到期时间"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	for cert_dir in /etc/letsencrypt/live/*; do
 	  local cert_file="$cert_dir/fullchain.pem"
 	  if [ -f "$cert_file" ]; then
@@ -3915,9 +3916,9 @@ certs_status() {
 		echo -e "4. 防火墙限制 ➠ 检查80/443端口是否开放，确保验证可访问"
 		echo -e "5. 申请次数超限 ➠ Let's Encrypt有每周限额(5次/域名/周)"
 		echo -e "6. 国内备案限制 ➠ 中国大陆环境请确认域名是否备案"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "1. 重新申请        2. 导入已有证书        0. 退出"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		read -e -p "请输入你的选择: " sub_choice
 		case $sub_choice in
 	  	  1)
@@ -6536,34 +6537,34 @@ web_security() {
 		check_cf_mode
 			  clear
 			  echo -e "服务器网站防御程序 ${check_f2b_status}${gl_lv}${CFmessage}${waf_status}${gl_bai}"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "1. 安装防御程序"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "5. 查看SSH拦截记录                6. 查看网站拦截记录"
 			  echo "7. 查看防御规则列表               8. 查看日志实时监控"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "11. 配置拦截参数                  12. 清除所有拉黑的IP"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "21. 开启CF封禁模式                22. 高负载开启5秒盾"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "23. 关闭CF封禁模式（保留源站防护）"
 			  echo "24. 关闭高负载5秒盾"
 			  echo "31. 开启WAF                       32. 关闭WAF"
 			  echo "33. 开启DDOS防御                  34. 关闭DDOS防御"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "9. 卸载防御程序"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "0. 返回上一级选单"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  read -e -p "请输入你的选择: " sub_choice
 			  case $sub_choice in
 				  1)
 					  web_ban_install || { echo "防护链路配置失败" >&2; continue; }
 					  ;;
 				  5)
-					  echo "------------------------"
+					  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 					  f2b_sshd
-					  echo "------------------------"
+					  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 					  ;;
 				  6)
 					  if command -v fail2ban-client >/dev/null 2>&1 && fail2ban-client ping >/dev/null 2>&1 &&
@@ -6821,15 +6822,15 @@ web_optimization() {
 			  clear
 			  send_stats "优化LDNMP环境"
 			  echo -e "优化LDNMP环境${gl_lv}${mode_info}${gzip_status}${br_status}${zstd_status}${gl_bai}"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "1. 标准模式              2. 高性能模式 (推荐2H4G以上)"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "3. 开启gzip压缩          4. 关闭gzip压缩"
 			  echo "5. 开启br压缩            6. 关闭br压缩"
 			  echo "7. 开启zstd压缩          8. 关闭zstd压缩"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "0. 返回上一级选单"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  read -e -p "请输入你的选择: " sub_choice
 			  case $sub_choice in
 				  1)
@@ -6906,7 +6907,7 @@ check_docker_app() {
 
 
 check_docker_app_ip() {
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "访问地址:"
 ip_address
 
@@ -7705,14 +7706,14 @@ while true; do
 		check_docker_app_ip
 	fi
 	echo ""
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "1. 安装              2. 更新            3. 卸载"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "5. 添加域名访问      6. 删除域名访问"
 	echo "7. 允许IP+端口访问   8. 阻止IP+端口访问"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "0. 返回上一级选单"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	if [ "${KJ_APP_INTERACTIVE:-}" = "1" ]; then
 		kpanel_app_interactive_choice choice || return 1
 	else
@@ -7850,14 +7851,14 @@ docker_app_plus() {
 			check_docker_app_ip
 		fi
 		echo ""
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "1. 安装             2. 更新             3. 卸载"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "5. 添加域名访问     6. 删除域名访问"
 		echo "7. 允许IP+端口访问  8. 阻止IP+端口访问"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "0. 返回上一级选单"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		if [ "${KJ_APP_INTERACTIVE:-}" = "1" ]; then
 			kpanel_app_interactive_choice choice || return 1
 		else
@@ -8942,7 +8943,7 @@ kpanel_system_tuning_run_item() {
 
 kpanel_system_tuning_menu_item() {
 	local item="$1" index="$2" label="$3"
-	echo "------------------------------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	if ! kpanel_system_tuning_run_item "$item"; then
 		echo -e "[${gl_hong}FAIL${gl_bai}] ${index}/12. ${label}，一条龙调优已停止"
 		return 1
@@ -9226,7 +9227,7 @@ ldnmp_web_on() {
 	  clear
 	  echo "您的 $webname 搭建好了！"
 	  if kpanel_web_http_mode; then echo "http://$yuming:$KJ_WEB_HTTP_PORT"; else echo "https://$yuming"; fi
-	  echo "------------------------"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  echo "$webname 安装信息如下: "
 
 }
@@ -9519,18 +9520,18 @@ stream_panel() {
 		check_docker_image_update $docker_name
 		echo -e "Stream四层代理转发工具 $check_docker $update_status"
 		echo "NGINX Stream 是 NGINX 的 TCP/UDP 代理模块，用于实现高性能的 传输层流量转发和负载均衡。"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		if [ -d "/home/web/stream.d" ]; then
 			list_stream_services
 		fi
 		echo ""
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "1. 安装               2. 更新               3. 卸载"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "4. 添加转发服务       5. 修改转发服务       6. 删除转发服务"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "0. 返回上一级选单"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		read -e -p "输入你的选择: " choice
 		case $choice in
 			1)
@@ -9638,7 +9639,7 @@ ldnmp_Proxy_backend_stream() {
 	docker exec nginx nginx -s reload
 	clear
 	echo "您的 $webname 搭建好了！"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "访问地址:"
 	ip_address
 	if [ -n "$ipv4_address" ]; then
@@ -9811,39 +9812,39 @@ ldnmp_web_status() {
 		clear
 		send_stats "LDNMP站点管理"
 		echo "LDNMP环境"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		ldnmp_v
 
 		echo -e "站点: ${output}（按配置文件计数）"
 		echo -e "------------------------"
 		ldnmp_site_table
 
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo ""
 		echo -e "数据库: ${db_output}"
 		echo -e "------------------------"
 		local dbrootpasswd=$(grep -oP 'MYSQL_ROOT_PASSWORD:\s*\K.*' /home/web/docker-compose.yml | tr -d '[:space:]')
 		docker exec mysql mysql -u root -p"$dbrootpasswd" -e "SHOW DATABASES;" 2> /dev/null | grep -Ev "Database|information_schema|mysql|performance_schema|sys"
 
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo ""
 		echo "站点目录"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo -e "数据 ${gl_hui}/home/web/html${gl_bai}     证书 ${gl_hui}/home/web/certs${gl_bai}     配置 ${gl_hui}/home/web/conf.d${gl_bai}"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo ""
 		echo "操作"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "1.  申请/更新域名证书               2.  克隆站点域名"
 		echo "3.  清理站点缓存                    4.  创建关联站点"
 		echo "5.  查看访问日志                    6.  查看错误日志"
 		echo "7.  编辑全局配置                    8.  编辑站点配置"
 		echo "9.  管理站点数据库                  10. 查看站点分析报告"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "20. 删除指定站点数据"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "0. 返回上一级选单"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		read -e -p "请输入你的选择: " sub_choice
 		case $sub_choice in
 			1)
@@ -9982,11 +9983,11 @@ while true; do
 	echo "官网介绍: $panelurl "
 
 	echo ""
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "1. 安装            2. 管理            3. 卸载"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "0. 返回上一级选单"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	read -e -p "请输入你的选择: " choice
 	 case $choice in
 		1)
@@ -10077,7 +10078,7 @@ EOF
 
 	# 输出生成的信息
 	ip_address
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "客户端部署时需要用的参数"
 	echo "服务IP: $ipv4_address"
 	echo "token: $token"
@@ -10594,21 +10595,21 @@ frpc_panel() {
 		echo "与服务端对接，对接后可创建内网穿透服务到互联网访问"
 		echo "官网介绍: ${gh_https_url}github.com/fatedier/frp/"
 		echo "视频教学: https://www.bilibili.com/video/BV1yMw6e2EwL?t=173.9"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		if [ -d "/home/frp/" ]; then
 			[ -f /home/frp/frpc.toml ] || cp /home/frp/frp_0.61.0_linux_amd64/frpc.toml /home/frp/frpc.toml
 			list_forwarding_services "/home/frp/frpc.toml"
 		fi
 		echo ""
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "1. 安装               2. 更新               3. 卸载"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "4. 添加对外服务       5. 删除对外服务       6. 手动配置服务"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "7. 按外网端口升序排序"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "0. 返回上一级选单"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		read -e -p "输入你的选择: " choice
 		case $choice in
 			1)
@@ -10689,15 +10690,15 @@ frps_panel() {
 			frps_main_ports
 		fi
 		echo ""
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "1. 安装                  2. 更新                  3. 卸载"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "5. 内网服务域名访问      6. 删除域名访问"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "7. 允许IP+端口访问       8. 阻止IP+端口访问"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "00. 刷新服务状态         0. 返回上一级选单"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		read -e -p "输入你的选择: " choice
 		case $choice in
 			1)
@@ -10791,17 +10792,17 @@ yt_menu_pro() {
 		echo -e "yt-dlp $YTDLP_STATUS"
 		echo -e "yt-dlp 是一个功能强大的视频下载工具，支持 YouTube、Bilibili、Twitter 等数千站点。"
 		echo -e "官网地址：${gh_https_url}github.com/yt-dlp/yt-dlp"
-		echo "-------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "已下载视频列表:"
 		ls -td "$VIDEO_DIR"/*/ 2>/dev/null || echo "（暂无）"
-		echo "-------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "1.  安装               2.  更新               3.  卸载"
-		echo "-------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "5.  单个视频下载       6.  批量视频下载       7.  自定义参数下载"
 		echo "8.  下载为MP3音频      9.  删除视频目录       10. Cookie管理（开发中）"
-		echo "-------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "0. 返回上一级选单"
-		echo "-------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		read -e -p "请输入选项编号: " choice
 
 		case $choice in
@@ -11411,10 +11412,10 @@ send_stats "优化DNS"
 while true; do
 	clear
 	echo "优化DNS地址"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "当前DNS地址"
 	cat /etc/resolv.conf
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo ""
 	echo "1. 国外DNS优化: "
 	echo " v4: 1.1.1.1 8.8.8.8"
@@ -11423,9 +11424,9 @@ while true; do
 	echo " v4: 223.5.5.5 183.60.83.19"
 	echo " v6: 2400:3200::1 2400:da00::6666"
 	echo "3. 手动编辑DNS配置"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "0. 返回上一级选单"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	read -e -p "请输入你的选择: " Limiting
 	case "$Limiting" in
 	  1)
@@ -11615,10 +11616,9 @@ add_sshkey() {
 	ip_address
 	echo -e "私钥信息已生成，务必复制保存，可保存成 ${gl_huang}${ipv4_address}_ssh.key${gl_bai} 文件，用于以后的SSH登录"
 
-	echo "--------------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	cat "${HOME}/.ssh/sshkey"
-	echo "--------------------------------"
-
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	sshkey_on
 }
 
@@ -11794,15 +11794,15 @@ sshkey_panel() {
 	  fi
   	  echo -e "用户密钥登录模式 ${IS_KEY_ENABLED}"
   	  echo "进阶玩法: https://blog.kejilion.pro/ssh-key"
-  	  echo "------------------------------------------------"
+  	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
   	  echo "将会生成密钥对，更安全的方式SSH登录"
-	  echo "------------------------"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  echo "1. 生成新密钥对                  2. 手动输入已有公钥"
 	  echo "3. 从GitHub导入已有公钥          4. 从URL导入已有公钥"
 	  echo "5. 编辑公钥文件                  6. 查看本机密钥"
-	  echo "------------------------"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  echo "0. 返回上一级选单"
-	  echo "------------------------"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  read -e -p "请输入你的选择: " host_dns
 	  case $host_dns in
 		  1)
@@ -11836,13 +11836,13 @@ sshkey_panel() {
 
 		  6)
 			send_stats "查看本机密钥"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo "公钥信息"
 			cat ${HOME}/.ssh/authorized_keys
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo "私钥信息"
 			cat ${HOME}/.ssh/sshkey
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			break_end
 			  ;;
 		  *)
@@ -11969,35 +11969,35 @@ dd_xitong() {
 		  while true; do
 			root_use
 			echo "重装系统"
-			echo "--------------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo -e "${gl_hong}注意: ${gl_bai}重装有风险失联，不放心者慎用。重装预计花费15分钟，请提前备份数据。"
 			echo -e "${gl_hui}感谢bin456789大佬和leitbogioro大佬的脚本支持！${gl_bai} "
 			echo -e "${gl_hui}bin456789项目地址: ${gh_https_url}github.com/bin456789/reinstall${gl_bai}"
 			echo -e "${gl_hui}leitbogioro项目地址: ${gh_https_url}github.com/leitbogioro/Tools${gl_bai}"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo "1. Debian 13                  2. Debian 12"
 			echo "3. Debian 11                  4. Debian 10"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo "11. Ubuntu 26.04              12. Ubuntu 24.04"
 			echo "13. Ubuntu 22.04              14. Ubuntu 20.04"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo "21. Rocky Linux 10            22. Rocky Linux 9"
 			echo "23. Alma Linux 10             24. Alma Linux 9"
 			echo "25. oracle Linux 10           26. oracle Linux 9"
 			echo "27. Fedora Linux 44           28. Fedora Linux 43"
 			echo "29. CentOS 10                 30. CentOS 9"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo "31. Alpine Linux              32. Arch Linux"
 			echo "33. Kali Linux                34. openEuler"
 			echo "35. openSUSE Tumbleweed       36. fnos飞牛公测版"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo "41. Windows 11                42. Windows 10"
 			echo "43. Windows 7                 44. Windows Server 2025"
 			echo "45. Windows Server 2022       46. Windows Server 2019"
 			echo "47. Windows 11 ARM"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo "0. 返回上一级选单"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			read -e -p "请选择要重装的系统: " sys_choice
 			case "$sys_choice" in
 
@@ -12552,11 +12552,11 @@ bbrv3() {
 
 				  echo ""
 				  echo "内核管理"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "1. 更新BBRv3内核              2. 卸载BBRv3内核"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "0. 返回上一级选单"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  read -e -p "请输入你的选择: " sub_choice
 
 				  case $sub_choice in
@@ -12577,10 +12577,10 @@ bbrv3() {
 		  clear
 		  echo "设置BBR3加速"
 		  echo "视频介绍: https://www.bilibili.com/video/BV14K421x7BS?t=0.1"
-		  echo "------------------------------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  echo "仅支持Debian/Ubuntu"
 		  echo "请备份数据，将为你升级Linux内核开启BBR3"
-		  echo "------------------------------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  read -e -p "确定继续吗？(Y/N): " choice
 
 		  case "$choice" in
@@ -12650,11 +12650,11 @@ elrepo() {
 
 				  echo ""
 				  echo "内核管理"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "1. 更新elrepo内核              2. 卸载elrepo内核"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "0. 返回上一级选单"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  read -e -p "请输入你的选择: " sub_choice
 
 				  case $sub_choice in
@@ -12685,10 +12685,10 @@ elrepo() {
 		  clear
 		  echo "请备份数据，将为你升级Linux内核"
 		  echo "视频介绍: https://www.bilibili.com/video/BV1mH4y1w7qA?t=529.2"
-		  echo "------------------------------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  echo "仅支持红帽系列发行版 CentOS/RedHat/Alma/Rocky/oracle "
 		  echo "升级Linux内核可提升系统性能和安全，建议有条件的尝试，生产环境谨慎升级！"
-		  echo "------------------------------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  read -e -p "确定继续吗？(Y/N): " choice
 
 		  case "$choice" in
@@ -12897,14 +12897,14 @@ clamav() {
 				clear
 				echo "clamav病毒扫描工具"
 				echo "视频介绍: https://www.bilibili.com/video/BV1TqvZe4EQm?t=0.1"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "是一个开源的防病毒软件工具，主要用于检测和删除各种类型的恶意软件。"
 				echo "包括病毒、特洛伊木马、间谍软件、恶意脚本和其他有害软件。"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo -e "${gl_lv}1. 全盘扫描 ${gl_bai}             ${gl_huang}2. 重要目录扫描 ${gl_bai}            ${gl_kjlan} 3. 自定义目录扫描 ${gl_bai}"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "0. 返回上一级选单"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				read -e -p "请输入你的选择: " sub_choice
 				case $sub_choice in
 					1)
@@ -13300,7 +13300,7 @@ Kernel_optimize() {
 		  echo -e "当前模式: ${gl_hui}未优化${gl_bai}"
 	  fi
 	  echo "视频介绍: https://www.bilibili.com/video/BV1Kb421J7yg?t=0.1"
-	  echo "------------------------------------------------"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  echo "提供多种系统参数调优模式，用户可以根据自身使用场景进行选择切换。"
 	  echo -e "${gl_huang}提示: ${gl_bai}生产环境请谨慎使用！"
 	  echo -e "--------------------"
@@ -13311,9 +13311,9 @@ Kernel_optimize() {
 	  echo -e "5. 游戏服优化模式：     针对游戏服务器优化，低延迟优先。"
 	  echo -e "6. 还原默认设置：       将系统设置还原为默认配置。"
 	  echo -e "7. 自动调优：           根据测试数据自动调优内核参数。${gl_huang}★${gl_bai}"
-	  echo "--------------------"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  echo "0. 返回上一级选单"
-	  echo "--------------------"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  read -e -p "请输入你的选择: " sub_choice
 	  case $sub_choice in
 		  1)
@@ -13422,11 +13422,11 @@ send_stats "切换系统语言"
 while true; do
   clear
   echo "当前系统语言: $LANG"
-  echo "------------------------"
+  echo -e "${gl_line}────────────────────────────────${gl_bai}"
   echo "1. 英文          2. 简体中文          3. 繁体中文"
-  echo "------------------------"
+  echo -e "${gl_line}────────────────────────────────${gl_bai}"
   echo "0. 返回上一级选单"
-  echo "------------------------"
+  echo -e "${gl_line}────────────────────────────────${gl_bai}"
   read -e -p "输入你的选择: " choice
 
   case $choice in
@@ -13477,7 +13477,7 @@ shell_bianse() {
   while true; do
 	clear
 	echo "命令行美化工具"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo -e "1. \033[1;32mroot \033[1;34mlocalhost \033[1;31m~ \033[0m${gl_bai}#"
 	echo -e "2. \033[1;35mroot \033[1;36mlocalhost \033[1;33m~ \033[0m${gl_bai}#"
 	echo -e "3. \033[1;31mroot \033[1;32mlocalhost \033[1;34m~ \033[0m${gl_bai}#"
@@ -13485,9 +13485,9 @@ shell_bianse() {
 	echo -e "5. \033[1;37mroot \033[1;31mlocalhost \033[1;32m~ \033[0m${gl_bai}#"
 	echo -e "6. \033[1;33mroot \033[1;34mlocalhost \033[1;35m~ \033[0m${gl_bai}#"
 	echo -e "7. root localhost ~ #"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "0. 返回上一级选单"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	read -e -p "输入你的选择: " choice
 
 	case $choice in
@@ -13550,14 +13550,14 @@ linux_trash() {
 	clear
 	echo -e "当前回收站 ${trash_status}"
 	echo -e "启用后rm删除的文件先进入回收站，防止误删重要文件！"
-	echo "------------------------------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	ls -l --color=auto "$TRASH_DIR" 2>/dev/null || echo "回收站为空"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "1. 启用回收站          2. 关闭回收站"
 	echo "3. 还原内容            4. 清空回收站"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "0. 返回上一级选单"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	read -e -p "输入你的选择: " choice
 
 	case $choice in
@@ -13723,13 +13723,13 @@ linux_backup() {
 		clear
 		send_stats "系统备份功能"
 		echo "系统备份功能"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		list_backups
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "1. 创建备份        2. 恢复备份        3. 删除备份"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "0. 返回上一级选单"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		read -e -p "请输入你的选择: " choice
 		case $choice in
 			1) create_backup ;;
@@ -13910,9 +13910,9 @@ kj_ssh_read_port() {
 # 显示连接列表
 list_connections() {
 	echo "已保存的连接:"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	cat "$CONFIG_FILE" | awk -F'|' '{print NR " - " $1 " (" $2 ")"}'
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 }
 
 
@@ -13924,7 +13924,7 @@ add_connection() {
 	echo "  - IP地址: 192.168.1.100"
 	echo "  - 用户名: root"
 	echo "  - 端口: 22"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	read -e -p "请输入连接名称: " name
 
 	kj_ssh_read_host_user_port "请输入IP地址: " "请输入用户名 (默认: root): " "请输入端口号 (默认: 22): " "root" "22"
@@ -14023,12 +14023,12 @@ ssh_manager() {
 		clear
 		echo "SSH 远程连接工具"
 		echo "可以通过SSH连接到其他Linux系统上"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		list_connections
 		echo "1. 创建新连接        2. 使用连接        3. 删除连接"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "0. 返回上一级选单"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		read -e -p "请输入你的选择: " choice
 		case $choice in
 			1) add_connection ;;
@@ -14220,14 +14220,14 @@ disk_manager() {
 		clear
 		echo "硬盘分区管理"
 		echo -e "${gl_huang}该功能内部测试阶段，请勿在生产环境使用。${gl_bai}"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		list_partitions
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "1. 挂载分区        2. 卸载分区        3. 查看已挂载分区"
 		echo "4. 格式化分区      5. 检查分区状态"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "0. 返回上一级选单"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		read -e -p "请输入你的选择: " choice
 		case $choice in
 			1) mount_partition ;;
@@ -14247,9 +14247,9 @@ disk_manager() {
 # 显示任务列表
 list_tasks() {
 	echo "已保存的同步任务:"
-	echo "---------------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	awk -F'|' '{print NR " - " $1 " ( " $2 " -> " $3":"$4 " )"}' "$CONFIG_FILE"
-	echo "---------------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 }
 
 # 添加新任务
@@ -14261,7 +14261,7 @@ add_task() {
 	echo "  - 远程地址: user@192.168.1.100"
 	echo "  - 远程目录: /backup/www"
 	echo "  - 端口号 (默认 22)"
-	echo "---------------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	read -e -p "请输入任务名称: " name
 	read -e -p "请输入本地目录: " local_path
 	read -e -p "请输入远程目录: " remote_path
@@ -14446,9 +14446,9 @@ schedule_task() {
 # 查看定时任务
 view_tasks() {
 	echo "当前的定时任务:"
-	echo "---------------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	crontab -l | grep "k rsync_run"
-	echo "---------------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 }
 
 # 删除定时任务
@@ -14474,7 +14474,7 @@ rsync_manager() {
 		clear
 		echo "Rsync 远程同步工具"
 		echo "远程目录之间同步，支持增量同步，高效稳定。"
-		echo "---------------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		list_tasks
 		echo
 		view_tasks
@@ -14482,9 +14482,9 @@ rsync_manager() {
 		echo "1. 创建新任务                 2. 删除任务"
 		echo "3. 执行本地同步到远端         4. 执行远端同步到本地"
 		echo "5. 创建定时任务               6. 删除定时任务"
-		echo "---------------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "0. 返回上一级选单"
-		echo "---------------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		read -e -p "请输入你的选择: " choice
 		case $choice in
 			1) add_task ;;
@@ -14653,8 +14653,7 @@ linux_tools() {
 	  fi
 
 	  echo "📦 使用包管理器: $PM"
-	  echo -e "${gl_kjlan}------------------------${gl_bai}"
-
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  for ((i=0; i<${#tools[@]}; i+=2)); do
 		# 左列
 		if command -v "${tools[i]}" >/dev/null 2>&1; then
@@ -14698,7 +14697,7 @@ linux_tools() {
 	  echo -e "${gl_kjlan}41.  ${gl_bai}安装指定工具                      ${gl_kjlan}42.  ${gl_bai}卸载指定工具"
 	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}0.   ${gl_bai}返回主菜单"
-	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  read -e -p "请输入你的选择: " sub_choice
 
 	  case $sub_choice in
@@ -14943,11 +14942,11 @@ linux_bbr() {
 
 			  echo ""
 			  echo "BBR管理"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "1. 开启BBRv3              2. 关闭BBRv3（会重启）"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "0. 返回上一级选单"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  read -e -p "请输入你的选择: " sub_choice
 
 			  case $sub_choice in
@@ -15268,20 +15267,20 @@ docker_ssh_migration() {
 		send_stats "Docker备份迁移还原"
 		while true; do
 			clear
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo -e "Docker备份/迁移/还原工具"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			list_backups
 			echo -e ""
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo -e "1. 备份docker项目"
 			echo -e "2. 迁移docker项目"
 			echo -e "3. 还原docker项目"
 			echo -e "4. 删除docker项目的备份文件"
 			echo "5. 通用加密备份与恢复 (.kpb，与 KPanel 互通)"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo -e "0. 返回上一级选单"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			read -e -p  "请选择: " choice
 			case $choice in
 				1) backup_docker ;;
@@ -15332,7 +15331,7 @@ linux_docker() {
 	  echo -e "${gl_kjlan}20.  ${gl_bai}卸载Docker环境"
 	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}0.   ${gl_bai}返回主菜单"
-	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  read -e -p "请输入你的选择: " sub_choice
 
 	  case $sub_choice in
@@ -15381,11 +15380,11 @@ linux_docker() {
 				  clear
 				  send_stats "Docker网络管理"
 				  echo "Docker网络列表"
-				  echo "------------------------------------------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  docker network ls
 				  echo ""
 
-				  echo "------------------------------------------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  container_ids=$(docker ps -q)
 				  printf "%-25s %-25s %-25s\n" "容器名称" "网络名称" "IP地址"
 
@@ -15405,14 +15404,14 @@ linux_docker() {
 
 				  echo ""
 				  echo "网络操作"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "1. 创建网络"
 				  echo "2. 加入网络"
 				  echo "3. 退出网络"
 				  echo "4. 删除网络"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "0. 返回上一级选单"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  read -e -p "请输入你的选择: " sub_choice
 
 				  case $sub_choice in
@@ -15462,13 +15461,13 @@ linux_docker() {
 				  docker volume ls
 				  echo ""
 				  echo "卷操作"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "1. 创建新卷"
 				  echo "2. 删除指定卷"
 				  echo "3. 删除所有卷"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "0. 返回上一级选单"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  read -e -p "请输入你的选择: " sub_choice
 
 				  case $sub_choice in
@@ -17823,7 +17822,7 @@ linux_test() {
 	  echo -e "${gl_kjlan}33.  ${gl_bai}nodequality 融合怪测评 ${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}0.   ${gl_bai}返回主菜单"
-	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  read -e -p "请输入你的选择: " sub_choice
 
 	  case $sub_choice in
@@ -17876,7 +17875,7 @@ linux_test() {
 			  clear
 			  send_stats "nxtrace指定IP回程测试脚本"
 			  echo "可参考的IP列表"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "北京电信: 219.141.136.12"
 			  echo "北京联通: 202.106.50.1"
 			  echo "北京移动: 221.179.155.161"
@@ -17892,8 +17891,7 @@ linux_test() {
 			  echo "湖南电信: 36.111.200.100"
 			  echo "湖南联通: 42.48.16.100"
 			  echo "湖南移动: 39.134.254.6"
-			  echo "------------------------"
-
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  read -e -p "输入一个指定IP: " testip
 			  curl nxtrace.org/nt |bash
 			  nexttrace $testip
@@ -17988,7 +17986,7 @@ linux_Oracle() {
 	  echo -e "${gl_kjlan}6.   ${gl_bai}IPV6恢复工具"
 	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}0.   ${gl_bai}返回主菜单"
-	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  read -e -p "请输入你的选择: " sub_choice
 
 	  case $sub_choice in
@@ -18049,7 +18047,7 @@ linux_Oracle() {
 		  3)
 		  clear
 		  echo "重装系统"
-		  echo "--------------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  echo -e "${gl_hong}注意: ${gl_bai}重装有风险失联，不放心者慎用。重装预计花费15分钟，请提前备份数据。"
 		  read -e -p "确定继续吗？(Y/N): " choice
 
@@ -19227,7 +19225,7 @@ ldnmp_environment_menu() {
 	while true; do
 		clear
 		echo "LDNMP 环境管理"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "1. 查看环境状态"
 		echo "2. 安装完整 LDNMP"
 		echo "3. 仅安装 Nginx"
@@ -19238,7 +19236,7 @@ ldnmp_environment_menu() {
 		echo "8. 还原备份"
 		echo "9. 卸载环境"
 		echo "0. 返回"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		read -e -p "请输入你的选择: " choice
 		local action_rc=0 KJ_LDNMP_MENU=1
 		case "$choice" in
@@ -19407,7 +19405,7 @@ linux_ldnmp() {
 	echo -e "${gl_huang}37.  ${gl_bai}更新LDNMP环境                     ${gl_huang}38.  ${gl_bai}卸载LDNMP环境"
 	echo -e "${gl_huang}------------------------"
 	echo -e "${gl_huang}0.   ${gl_bai}返回主菜单"
-	echo -e "${gl_huang}------------------------${gl_bai}"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	fi
 	if [ "${KJ_WEB_NONINTERACTIVE:-0}" = "1" ]; then
 		sub_choice="${KJ_WEB_RECIPE:-}"
@@ -19590,7 +19588,7 @@ linux_ldnmp() {
 	  echo "用户名: $dbuse"
 	  echo "密码: $dbusepasswd"
 	  echo "数据库前缀: mac_"
-	  echo "------------------------"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  echo "安装成功后登录后台地址"
 	  echo "https://$yuming/vip.php"
 
@@ -19642,10 +19640,10 @@ linux_ldnmp() {
 	  echo ""
 	  echo "网站url: https://$yuming"
 	  echo "后台登录路径: /admin"
-	  echo "------------------------"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  echo "用户名: admin"
 	  echo "密码: admin"
-	  echo "------------------------"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  echo "登录时右上角如果出现红色error0请使用如下命令: "
 	  echo "我也很气愤独角数卡为啥这么麻烦，会有这样的问题！"
 	  echo "sed -i 's/ADMIN_HTTPS=false/ADMIN_HTTPS=true/g' /home/web/html/$yuming/dujiaoka/.env"
@@ -20197,7 +20195,7 @@ linux_ldnmp() {
 	  sed -i "s/0.0.0.0/$useip/g" ${useip}_beifen.sh
 	  sed -i "s/123456/$usepasswd/g" ${useip}_beifen.sh
 
-	  echo "------------------------"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  echo "1. 每周备份                 2. 每天备份"
 	  read -e -p "请输入你的选择: " dingshi
 
@@ -20248,10 +20246,10 @@ linux_ldnmp() {
 		  clear
 		  send_stats "更新LDNMP环境"
 		  echo "更新LDNMP环境"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  ldnmp_v
 		  echo "发现新版本的组件"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  check_docker_image_update nginx
 		  if [ -n "$update_status" ]; then
 			echo -e "${gl_huang}nginx $update_status${gl_bai}"
@@ -20268,14 +20266,14 @@ linux_ldnmp() {
 		  if [ -n "$update_status" ]; then
 			echo -e "${gl_huang}redis $update_status${gl_bai}"
 		  fi
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  echo
 		  echo "1. 更新nginx               2. 更新mysql              3. 更新php              4. 更新redis"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  echo "5. 更新完整环境"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  echo "0. 返回上一级选单"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  read -e -p "请输入你的选择: " sub_choice
 		  local update_rc=0
 		  case $sub_choice in
@@ -26366,7 +26364,7 @@ while true; do
 	  echo -e "${gl_kjlan}b.   ${gl_bai}备份全部应用数据                    ${gl_kjlan}r.   ${gl_bai}还原全部应用数据"
 	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}0.   ${gl_bai}返回主菜单"
-	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  read -e -p "请输入你的选择: " sub_choice
 	fi
 
@@ -26571,11 +26569,11 @@ while true; do
 				check_docker_app_ip
 			fi
 			echo ""
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo "1. 使用"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo "0. 返回上一级选单"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			read -e -p "输入你的选择: " choice
 
 			case $choice in
@@ -26664,11 +26662,11 @@ while true; do
 				echo "https://$yuming"
 			fi
 
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo "1. 安装           2. 更新           3. 卸载"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo "0. 返回上一级选单"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			read -e -p "输入你的选择: " choice
 
 			case $choice in
@@ -26678,7 +26676,7 @@ while true; do
 					read -e -p "请设置邮箱域名 例如 mail.yuming.com : " yuming
 					mkdir -p /home/docker
 					echo "$yuming" > /home/docker/mail.txt
-					echo "------------------------"
+					echo -e "${gl_line}────────────────────────────────${gl_bai}"
 					ip_address
 					echo "先解析这些DNS记录"
 					echo "A           mail            $ipv4_address"
@@ -26689,7 +26687,7 @@ while true; do
 					echo "TXT         @               v=spf1 mx ~all"
 					echo "TXT         ?               ?"
 					echo ""
-					echo "------------------------"
+					echo -e "${gl_line}────────────────────────────────${gl_bai}"
 					echo "按任意键继续..."
 					read -n 1 -s -r -p ""
 
@@ -26710,7 +26708,7 @@ while true; do
 
 					clear
 					echo "poste.io已经安装完成"
-					echo "------------------------"
+					echo -e "${gl_line}────────────────────────────────${gl_bai}"
 					echo "您可以使用以下地址访问poste.io:"
 					echo "https://$yuming"
 					echo ""
@@ -26735,7 +26733,7 @@ while true; do
 
 					clear
 					echo "poste.io已经安装完成"
-					echo "------------------------"
+					echo -e "${gl_line}────────────────────────────────${gl_bai}"
 					echo "您可以使用以下地址访问poste.io:"
 					echo "https://$yuming"
 					echo ""
@@ -27060,11 +27058,11 @@ while true; do
 			fi
 			echo ""
 
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo "1. 安装           2. 更新           3. 重置密码           4. 卸载"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo "0. 返回上一级选单"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			read -e -p "输入你的选择: " choice
 
 			case $choice in
@@ -30178,7 +30176,7 @@ discourse,yunsou,ahhhhfs,nsgame,gying" \
 	  	root_use
 	  	send_stats "全部应用还原"
 	  	echo "可用的应用备份"
-	  	echo "-------------------------"
+	  	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  	ls -lt /app*.gz | awk '{print $NF}'
 	  	echo ""
 	  	read -e -p  "回车键还原最新的备份，输入备份文件名还原指定的备份，输入0退出：" filename
@@ -30266,7 +30264,7 @@ linux_work() {
 	  echo -e "${gl_kjlan}24.  ${gl_bai}删除指定工作区"
 	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}0.   ${gl_bai}返回主菜单"
-	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  read -e -p "请输入你的选择: " sub_choice
 
 	  case $sub_choice in
@@ -30354,11 +30352,11 @@ linux_work() {
 			  send_stats "SSH常驻模式 "
 			  echo -e "SSH常驻模式 ${tmux_sshd_status}"
 			  echo "开启后SSH连接后会直接进入常驻模式，直接回到之前的工作状态。"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "1. 开启            2. 关闭"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "0. 返回上一级选单"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  read -e -p "请输入你的选择: " gongzuoqu_del
 			  case "$gongzuoqu_del" in
 				1)
@@ -30485,19 +30483,19 @@ fail2ban_panel() {
 				echo -e "SSH防御程序 $check_f2b_status"
 				echo "fail2ban是一个SSH防止暴力破解工具"
 				echo "官网介绍: ${gh_proxy}github.com/fail2ban/fail2ban"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "1. 安装防御程序"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "2. 查看SSH拦截记录"
 				echo "3. 日志实时监控"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "4. 基础参数配置（封禁时长/时间窗口/重试次数）"
 				echo "5. 编辑配置文件（nano）"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "9. 卸载防御程序"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "0. 返回上一级选单"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				read -e -p "请输入你的选择: " sub_choice
 				case $sub_choice in
 					1)
@@ -30507,9 +30505,9 @@ fail2ban_panel() {
 						break_end
 						;;
 					2)
-						echo "------------------------"
+						echo -e "${gl_line}────────────────────────────────${gl_bai}"
 						f2b_sshd
-						echo "------------------------"
+						echo -e "${gl_line}────────────────────────────────${gl_bai}"
 						break_end
 						;;
 					3)
@@ -30550,7 +30548,7 @@ net_menu() {
 	show_nics() {
 		echo "================ 当前网卡信息 ================"
 		printf "%-18s %-12s %-20s %-26s\n" "网卡名" "状态" "IP地址" "MAC地址"
-		echo "------------------------------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		for nic in $(ls /sys/class/net); do
 			state=$(cat /sys/class/net/$nic/operstate 2>/dev/null)
 			ipaddr=$(ip -4 addr show $nic | awk '/inet /{print $2}' | head -n1)
@@ -35057,7 +35055,7 @@ env_menu() {
 		send_stats "当前已生效环境变量"
 		echo "========== 当前已生效环境变量（节选） =========="
 		printf "%-20s %s\n" "变量名" "值"
-		echo "-----------------------------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		for v in USER HOME SHELL LANG PWD; do
 			printf "%-20s %s\n" "$v" "${!v}"
 		done
@@ -35075,8 +35073,7 @@ env_menu() {
 
 			echo
 			echo ">>> 来源文件：$file"
-			echo "-----------------------------------------------"
-
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			# 提取 export VAR=xxx 或 VAR=xxx
 			grep -Ev '^\s*#|^\s*$' "$file" \
 			| grep -E '^(export[[:space:]]+)?[A-Za-z_][A-Za-z0-9_]*=' \
@@ -35130,16 +35127,16 @@ env_menu() {
 		clear
 		echo "=========== 系统环境变量管理 =========="
 		echo "当前用户：$USER"
-		echo "--------------------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "1. 查看当前常用环境变量"
 		echo "2. 查看 ~/.bashrc"
 		echo "3. 查看 ~/.profile"
 		echo "4. 编辑 ~/.bashrc"
 		echo "5. 编辑 ~/.profile"
 		echo "6. 重新加载环境变量（source）"
-		echo "--------------------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "0. 返回上一级选单"
-		echo "--------------------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		read -erp "请选择操作: " choice
 
 		case "$choice" in
@@ -35280,7 +35277,7 @@ linux_Settings() {
 	  echo -e "${gl_kjlan}101. ${gl_bai}anon命令高级用法 ${gl_huang}★${gl_bai}                    ${gl_kjlan}102. ${gl_bai}卸载 anon-tool 脚本"
 	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}0.   ${gl_bai}返回主菜单"
-	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  read -e -p "请输入你的选择: " sub_choice
 
 	  case $sub_choice in
@@ -35320,7 +35317,7 @@ linux_Settings() {
 			send_stats "py版本管理"
 			echo "python版本管理"
 			echo "视频介绍: https://www.bilibili.com/video/BV1Pm42157cK?t=0.1"
-			echo "---------------------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			echo "该功能可无缝安装python官方支持的任何版本！"
 			local VERSION=$(python3 -V 2>&1 | awk '{print $2}')
 			echo -e "当前python版本号: ${gl_huang}$VERSION${gl_bai}"
@@ -35421,7 +35418,7 @@ EOF
 				# 打印当前的 SSH 端口号
 				echo -e "当前的 SSH 端口号是:  ${gl_huang}$current_port ${gl_bai}"
 
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "端口号范围1到65535之间的数字。（输入0退出）"
 
 				# 提示用户输入新的 SSH 端口号
@@ -35484,9 +35481,7 @@ EOF
 			while true; do
 				clear
 				echo "设置v4/v6优先级"
-				echo "------------------------"
-
-
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				if grep -Eq '^\s*precedence\s+::ffff:0:0/96\s+100\s*$' /etc/gai.conf 2>/dev/null; then
 					echo -e "当前网络优先级设置: ${gl_huang}IPv4${gl_bai} 优先"
 				else
@@ -35494,11 +35489,11 @@ EOF
 				fi
 
 				echo ""
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "1. IPv4 优先          2. IPv6 优先          3. IPv6 修复工具"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "0. 返回上一级选单"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				read -e -p "选择优先的网络: " choice
 
 				case $choice in
@@ -35542,11 +35537,11 @@ EOF
 				local swap_info=$(free -m | awk 'NR==3{used=$3; total=$2; if (total == 0) {percentage=0} else {percentage=used*100/total}; printf "%dM/%dM (%d%%)", used, total, percentage}')
 
 				echo -e "当前虚拟内存: ${gl_huang}$swap_info${gl_bai}"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "1. 分配1024M         2. 分配2048M         3. 分配4096M         4. 自定义大小"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "0. 返回上一级选单"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				read -e -p "请输入你的选择: " choice
 
 				case "$choice" in
@@ -35584,7 +35579,7 @@ EOF
 				root_use
 				send_stats "用户管理"
 				echo "用户列表"
-				echo "----------------------------------------------------------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				printf "%-24s %-34s %-20s %-10s\n" "用户名" "用户权限" "用户组" "sudo权限"
 				while IFS=: read -r username _ userid groupid _ _ homedir shell; do
 					local groups=$(groups "$username" | cut -d : -f 2)
@@ -35600,15 +35595,15 @@ EOF
 
 				  echo ""
 				  echo "账户操作"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "1. 创建普通用户             2. 创建高级用户"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "3. 赋予最高权限             4. 取消最高权限"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "5. 删除账号"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "0. 返回上一级选单"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  read -e -p "请输入你的选择: " sub_choice
 
 				  case $sub_choice in
@@ -35658,7 +35653,7 @@ EOF
 			clear
 			send_stats "用户信息生成器"
 			echo "随机用户名"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			for i in {1..5}; do
 				username="user$(< /dev/urandom tr -dc _a-z0-9 | head -c6)"
 				echo "随机用户名 $i: $username"
@@ -35666,7 +35661,7 @@ EOF
 
 			echo ""
 			echo "随机姓名"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			local first_names=("John" "Jane" "Michael" "Emily" "David" "Sophia" "William" "Olivia" "James" "Emma" "Ava" "Liam" "Mia" "Noah" "Isabella")
 			local last_names=("Smith" "Johnson" "Brown" "Davis" "Wilson" "Miller" "Jones" "Garcia" "Martinez" "Williams" "Lee" "Gonzalez" "Rodriguez" "Hernandez")
 
@@ -35680,7 +35675,7 @@ EOF
 
 			echo ""
 			echo "随机UUID"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			for i in {1..5}; do
 				uuid=$(cat /proc/sys/kernel/random/uuid)
 				echo "随机UUID $i: $uuid"
@@ -35688,7 +35683,7 @@ EOF
 
 			echo ""
 			echo "16位随机密码"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			for i in {1..5}; do
 				local password=$(< /dev/urandom tr -dc _A-Z-a-z-0-9 | head -c16)
 				echo "随机密码 $i: $password"
@@ -35696,7 +35691,7 @@ EOF
 
 			echo ""
 			echo "32位随机密码"
-			echo "------------------------"
+			echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			for i in {1..5}; do
 				local password=$(< /dev/urandom tr -dc _A-Z-a-z-0-9 | head -c32)
 				echo "随机密码 $i: $password"
@@ -35724,28 +35719,28 @@ EOF
 
 				echo ""
 				echo "时区切换"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "亚洲"
 				echo "1.  中国上海时间             2.  中国香港时间"
 				echo "3.  日本东京时间             4.  韩国首尔时间"
 				echo "5.  新加坡时间               6.  印度加尔各答时间"
 				echo "7.  阿联酋迪拜时间           8.  澳大利亚悉尼时间"
 				echo "9.  泰国曼谷时间"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "欧洲"
 				echo "11. 英国伦敦时间             12. 法国巴黎时间"
 				echo "13. 德国柏林时间             14. 俄罗斯莫斯科时间"
 				echo "15. 荷兰尤特赖赫特时间       16. 西班牙马德里时间"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "美洲"
 				echo "21. 美国西部时间             22. 美国东部时间"
 				echo "23. 加拿大时间               24. 墨西哥时间"
 				echo "25. 巴西时间                 26. 阿根廷时间"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "31. UTC全球标准时间"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "0. 返回上一级选单"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				read -e -p "请输入你的选择: " sub_choice
 
 
@@ -35795,7 +35790,7 @@ EOF
 			  clear
 			  local current_hostname=$(uname -n)
 			  echo -e "当前主机名: ${gl_huang}$current_hostname${gl_bai}"
-			  echo "------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  read -e -p "请输入新的主机名（输入0退出）: " new_hostname
 			  if [ -n "$new_hostname" ] && [ "$new_hostname" != "0" ]; then
 				  if [ -f /etc/alpine-release ]; then
@@ -35837,11 +35832,11 @@ EOF
 		  clear
 		  echo "选择更新源区域"
 		  echo "接入LinuxMirrors切换系统更新源"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  echo "1. 中国大陆【默认】          2. 中国大陆【教育网】          3. 海外地区          4. 智能切换更新源"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  echo "0. 返回上一级选单"
-		  echo "------------------------"
+		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		  read -e -p "输入你的选择: " choice
 
 		  case $choice in
@@ -35880,20 +35875,20 @@ EOF
 				  crontab -l
 				  echo ""
 				  echo "操作"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "1. 添加定时任务              2. 删除定时任务              3. 编辑定时任务"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "0. 返回上一级选单"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  read -e -p "请输入你的选择: " sub_choice
 
 				  case $sub_choice in
 					  1)
 						  read -e -p "请输入新任务的执行命令: " newquest
-						  echo "------------------------"
+						  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 						  echo "1. 每月任务                 2. 每周任务"
 						  echo "3. 每天任务                 4. 每小时任务"
-						  echo "------------------------"
+						  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 						  read -e -p "请输入你的选择: " dingshi
 
 						  case $dingshi in
@@ -35946,11 +35941,11 @@ EOF
 				  cat /etc/hosts
 				  echo ""
 				  echo "操作"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "1. 添加新的解析              2. 删除解析地址"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  echo "0. 返回上一级选单"
-				  echo "------------------------"
+				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				  read -e -p "请输入你的选择: " host_dns
 
 				  case $host_dns in
@@ -35984,7 +35979,7 @@ EOF
 				clear
 				echo "限流关机功能"
 				echo "视频介绍: https://www.bilibili.com/video/BV1mC411j7Qd?t=0.1"
-				echo "------------------------------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "当前流量使用情况，重启服务器流量计算会清零！"
 				output_status
 				echo -e "${gl_kjlan}总接收: ${gl_bai}$rx"
@@ -36002,13 +35997,13 @@ EOF
 				fi
 
 				echo
-				echo "------------------------------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "系统每分钟会检测实际流量是否到达阈值，到达后会自动关闭服务器！"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "1. 开启限流关机功能          2. 停用限流关机功能"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				echo "0. 返回上一级选单"
-				echo "------------------------"
+				echo -e "${gl_line}────────────────────────────────${gl_bai}"
 				read -e -p "请输入你的选择: " Limiting
 
 				case "$Limiting" in
@@ -36059,7 +36054,7 @@ EOF
 			  send_stats "电报预警"
 			  echo "TG-bot监控预警功能"
 			  echo "视频介绍: https://youtu.be/vLL-eb3Z_TY"
-			  echo "------------------------------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "您需要配置tg机器人API和接收预警的用户ID，即可实现本机CPU，内存，硬盘，流量，SSH登录的实时监控预警"
 			  echo "到达阈值后会向用户发预警消息"
 			  echo -e "${gl_hui}-关于流量，重启服务器将重新计算-${gl_bai}"
@@ -36208,7 +36203,7 @@ EOF
 			  root_use
 			  send_stats "一条龙调优"
 			  echo "一条龙系统调优"
-			  echo "------------------------------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "将对以下内容进行操作与优化"
 			  echo "1. 优化系统更新源，更新系统到最新"
 			  echo "2. 清理系统垃圾文件"
@@ -36222,7 +36217,7 @@ EOF
 		  	  echo -e "10. 设置网络为${gl_huang}ipv4优先${gl_bai}"
 			  echo -e "11. 安装基础工具${gl_huang}docker wget sudo tar unzip socat btop nano vim${gl_bai}"
 			  echo -e "12. Linux系统内核参数优化${gl_huang}自动根据网络环境调优${gl_bai}"
-			  echo "------------------------------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  read -e -p "确定一键保养吗？(Y/N): " choice
 
 			  case "$choice" in
@@ -36277,14 +36272,14 @@ EOF
 			  echo "隐私与安全"
 			  echo "脚本将收集用户使用功能的数据，优化脚本体验，制作更多好玩好用的功能"
 			  echo "将收集脚本版本号，使用的时间，系统版本，CPU架构，机器所属国家和使用的功能的名称，"
-			  echo "------------------------------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo -e "当前状态: $status_message"
-			  echo "--------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "1. 开启采集"
 			  echo "2. 关闭采集"
-			  echo "--------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "0. 返回上一级选单"
-			  echo "--------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  read -e -p "请输入你的选择: " sub_choice
 			  case $sub_choice in
 				  1)
@@ -36317,7 +36312,7 @@ EOF
 			  clear
 			  send_stats "卸载 anon-tool 脚本"
 			  echo "卸载 anon-tool 脚本"
-			  echo "------------------------------------------------"
+			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 			  echo "将彻底卸载kejilion脚本，不影响你其他功能"
 			  read -e -p "确定继续吗？(Y/N): " choice
 
@@ -36368,23 +36363,23 @@ linux_file() {
 	while true; do
 		clear
 		echo "文件管理器"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "当前路径"
 		pwd
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		ls --color=auto -x
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "1.  进入目录           2.  创建目录             3.  修改目录权限         4.  重命名目录"
 		echo "5.  删除目录           6.  返回上一级选单目录"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "11. 创建文件           12. 编辑文件             13. 修改文件权限         14. 重命名文件"
 		echo "15. 删除文件"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "21. 压缩文件目录       22. 解压文件目录         23. 移动文件目录         24. 复制文件目录"
 		echo "25. 传文件至其他服务器"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo "0.  返回上一级选单"
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		read -e -p "请输入你的选择: " Limiting
 
 		case "$Limiting" in
@@ -36608,18 +36603,18 @@ while true; do
 	  echo "服务器集群控制"
 	  cat ~/cluster/servers.py
 	  echo
-	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  echo -e "${gl_kjlan}服务器列表管理${gl_bai}"
 	  echo -e "${gl_kjlan}1.  ${gl_bai}添加服务器               ${gl_kjlan}2.  ${gl_bai}删除服务器            ${gl_kjlan}3.  ${gl_bai}编辑服务器"
 	  echo -e "${gl_kjlan}4.  ${gl_bai}备份集群                 ${gl_kjlan}5.  ${gl_bai}还原集群"
-	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  echo -e "${gl_kjlan}批量执行任务${gl_bai}"
 	  echo -e "${gl_kjlan}11. ${gl_bai}安装 anon-tool 脚本         ${gl_kjlan}12. ${gl_bai}更新系统              ${gl_kjlan}13. ${gl_bai}清理系统"
 	  echo -e "${gl_kjlan}14. ${gl_bai}安装docker               ${gl_kjlan}15. ${gl_bai}安装BBR3              ${gl_kjlan}16. ${gl_bai}设置1G虚拟内存"
 	  echo -e "${gl_kjlan}17. ${gl_bai}设置时区到上海           ${gl_kjlan}18. ${gl_bai}开放所有端口	       ${gl_kjlan}51. ${gl_bai}自定义指令"
-	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  echo -e "${gl_kjlan}0.  ${gl_bai}返回主菜单"
-	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  read -e -p "请输入你的选择: " sub_choice
 
 	  case $sub_choice in
@@ -36708,13 +36703,13 @@ done
 kejilion_Affiliates() {
 clear
 echo "关于 anon-tool"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo -e "${gl_kjlan}项目地址: ${gl_bai}https://github.com/sincalaway/anon-tool"
 echo -e "${gl_kjlan}一键运行: ${gl_bai}bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool.sh)"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "本项目基于 kejilion/sh (https://github.com/kejilion/sh) 修改，"
 echo "遵循 Apache License 2.0 发布，原作者版权归 kejilion 所有。"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo ""
 }
 
@@ -36731,7 +36726,7 @@ games_server_tools() {
 	  echo -e "${gl_kjlan}2. ${gl_bai}我的世界开服脚本"
 	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}0. ${gl_bai}返回主菜单"
-	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  read -e -p "请输入你的选择: " sub_choice
 
 	  case $sub_choice in
@@ -36811,10 +36806,9 @@ cd ~
 while true; do
 	clear
 	echo "更新日志"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "全部日志: ${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool_log.txt"
-	echo "------------------------"
-
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	curl -s --max-time 15 ${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool_log.txt | tail -n 30
 	# 只下载前5行获取版本号，避免下载整个脚本
 	local sh_v_new=$(curl -s --max-time 15 -r 0-200 ${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool.sh | grep -o 'sh_v="[0-9.]*"' | head -1 | cut -d '"' -f 2)
@@ -36834,15 +36828,15 @@ while true; do
 	local existing_cron=$(crontab -l 2>/dev/null | grep -F "$cron_job")
 
 	if [ -n "$existing_cron" ]; then
-		echo "------------------------"
+		echo -e "${gl_line}────────────────────────────────${gl_bai}"
 		echo -e "${gl_lv}自动更新已开启，每天凌晨2点脚本会自动更新！${gl_bai}"
 	fi
 
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "1. 现在更新            2. 开启自动更新            3. 关闭自动更新"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	echo "0. 返回主菜单"
-	echo "------------------------"
+	echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	read -e -p "请输入你的选择: " choice
 	case "$choice" in
 		1)
@@ -36952,7 +36946,7 @@ node_script_action() {
 	  echo -e "${gl_kjlan}2. ${gl_bai}卸载"
 	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}0. ${gl_bai}返回上一级"
-	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  read -e -p "请输入你的选择: " node_choice
 	  case $node_choice in
 		1) clear ; send_stats "${name}安装" ; install $dep ; eval "$install_cmd" ;;
@@ -37000,7 +36994,7 @@ proxy_node_tools() {
 	  echo -e "${gl_kjlan}14. ${gl_bai}NoBrand: Mieru/Snell/HY2/TUIC/Reality (ike-sh)"
 	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}0.  ${gl_bai}返回主菜单"
-	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
 	  read -e -p "请输入你的选择: " sub_choice
 
 	  case $sub_choice in
@@ -37059,39 +37053,49 @@ local kpanel_menu_status="${gl_huang}★ 推荐${gl_bai}"
 if grep -qxF "kpanel" /home/docker/appno.txt 2>/dev/null; then
 	kpanel_menu_status="${gl_lv}[已安装]${gl_bai}"
 fi
-echo -e "${gl_kjlan}"
-echo "╔═╗╔╗╔╔═╗╔╗╔   ╔╦╗╔═╗╔═╗╦  "
-echo "╠═╣║║║║ ║║║║───║ ║ ║║ ║║  "
-echo "╩ ╩╝╚╝╚═╝╝╚╝    ╩ ╚═╝╚═╝╩═╝"
-echo -e "anon-tool 脚本工具箱 v$sh_v"
-echo -e "命令行输入${gl_huang}anon${gl_kjlan}可快速启动脚本${gl_bai}"
-echo -e "${gl_kjlan}------------------------${gl_bai}"
-echo -e "${gl_kjlan}1.   ${gl_bai}系统信息查询"
-echo -e "${gl_kjlan}2.   ${gl_bai}系统更新"
-echo -e "${gl_kjlan}3.   ${gl_bai}系统清理"
-echo -e "${gl_kjlan}4.   ${gl_bai}基础工具"
-echo -e "${gl_kjlan}5.   ${gl_bai}BBR管理"
-echo -e "${gl_kjlan}6.   ${gl_bai}Docker管理"
-echo -e "${gl_kjlan}7.   ${gl_bai}WARP管理"
-echo -e "${gl_kjlan}8.   ${gl_bai}测试脚本合集"
-echo -e "${gl_kjlan}9.   ${gl_bai}甲骨文云脚本合集"
-echo -e "${gl_huang}10.  ${gl_bai}LDNMP建站"
-echo -e "${gl_kjlan}11.  ${gl_bai}应用市场"
-echo -e "${gl_kjlan}12.  ${gl_bai}后台工作区"
-echo -e "${gl_kjlan}13.  ${gl_bai}系统工具"
-echo -e "${gl_kjlan}14.  ${gl_bai}服务器集群控制"
-echo -e "${gl_kjlan}15.  ${gl_bai}关于本项目"
-echo -e "${gl_kjlan}16.  ${gl_bai}游戏开服脚本合集"
-echo -e "${gl_kjlan}18.  ${gl_bai}节点搭建脚本合集"
-echo -e "${gl_kjlan}------------------------${gl_bai}"
-echo -e "${gl_huang}17.  ${gl_bai}KPanel Web管理面板 ${kpanel_menu_status}"
-echo -e "${gl_hui}     kejilion.sh 的现代化网页管理界面${gl_bai}"
-echo -e "${gl_kjlan}------------------------${gl_bai}"
-echo -e "${gl_kjlan}00.  ${gl_bai}脚本更新"
-echo -e "${gl_kjlan}------------------------${gl_bai}"
-echo -e "${gl_kjlan}0.   ${gl_bai}退出脚本"
-echo -e "${gl_kjlan}------------------------${gl_bai}"
-read -e -p "请输入你的选择: " choice
+local _c1='\033[1;38;5;81m' _c2='\033[1;38;5;114m' _c3='\033[1;38;5;177m' _c4='\033[1;38;5;221m'
+anon_bar() { echo -e "\n\033[48;5;$1m\033[1;38;5;231m ▍$2 \033[0m"; }
+anon_item() { echo -e "  $1$(printf '%-4s' "$2")${gl_bai}$3"; }
+echo
+local _logo=("  ╔═╗╔╗╔╔═╗╔╗╔   ╔╦╗╔═╗╔═╗╦  " "  ╠═╣║║║║ ║║║║───║ ║ ║║ ║║  " "  ╩ ╩╝╚╝╚═╝╝╚╝    ╩ ╚═╝╚═╝╩═╝")
+local _lc=(203 215 221 114 81 177) _i=0 _line _out _ch
+for _line in "${_logo[@]}"; do
+	_out=""
+	for ((_j=0; _j<${#_line}; _j++)); do
+		_ch="${_line:_j:1}"
+		_out+="\033[1;38;5;${_lc[$(( (_j/5 + _i) % 6 ))]}m${_ch}"
+	done
+	echo -e "${_out}\033[0m"
+	_i=$((_i+1))
+done
+echo -e "  ${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"
+anon_bar 24 "系统管理"
+anon_item "$_c1" "1."  "系统信息查询"
+anon_item "$_c1" "2."  "系统更新"
+anon_item "$_c1" "3."  "系统清理"
+anon_item "$_c1" "4."  "基础工具"
+anon_item "$_c1" "5."  "BBR管理"
+anon_item "$_c1" "13." "系统工具"
+anon_bar 22 "容器与建站"
+anon_item "$_c2" "6."  "Docker管理"
+anon_item "$_c2" "10." "LDNMP建站"
+anon_item "$_c2" "11." "应用市场"
+anon_item "$_c2" "12." "后台工作区"
+anon_item "$_c2" "17." "KPanel Web管理面板 ${kpanel_menu_status}"
+anon_bar 54 "网络与节点"
+anon_item "$_c3" "7."  "WARP管理"
+anon_item "$_c3" "8."  "测试脚本合集"
+anon_item "$_c3" "18." "节点搭建脚本合集"
+anon_item "$_c3" "14." "服务器集群控制"
+anon_bar 94 "其他"
+anon_item "$_c4" "9."  "甲骨文云脚本合集"
+anon_item "$_c4" "16." "游戏开服脚本合集"
+anon_item "$_c4" "15." "关于本项目"
+echo
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
+anon_item "$gl_lv" "00." "脚本更新        ${gl_hong}0.  ${gl_bai}退出脚本"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
+read -e -p "$(echo -e "${gl_kjlan}»${gl_bai} 请输入你的选择: ")" choice
 
 case $choice in
   1) linux_info ;;

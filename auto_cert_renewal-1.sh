@@ -62,5 +62,5 @@ for cert_dir in $certs_directory*; do
     fi
 
     # 输出分隔线
-    echo "--------------------------"
+    echo -e "${gl_line}────────────────────────────────${gl_bai}"
 done

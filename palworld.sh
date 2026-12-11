@@ -136,30 +136,30 @@ echo "|                      "
 echo -e "\033[96m幻兽帕鲁开服一键脚本工具v1.0.2  by KEJILION\033[0m"
 echo -e "\033[96m-输入\033[93mp\033[96m可快速启动此脚本-\033[0m"
 echo -e "$container_status $tmux_status"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "1. 安装幻兽帕鲁服务"
 echo "2. 开启幻兽帕鲁服务"
 echo "3. 关闭幻兽帕鲁服务"
 echo "4. 重启幻兽帕鲁服务"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "5. 查看服务器状态"
 echo "6. 设置虚拟内存"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "7. 导出游戏存档"
 echo "8. 导入游戏存档"
 echo "9. 定时备份游戏存档"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "10. 修改游戏配置"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "11. 更新幻兽帕鲁服务"
 echo "12. 卸载幻兽帕鲁服务"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "k. anon-tool 脚本工具箱"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "00. 脚本更新"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo "0. 退出脚本"
-echo "------------------------"
+echo -e "${gl_line}────────────────────────────────${gl_bai}"
 read -p "请输入你的选择: " choice
 
 case $choice in
@@ -291,9 +291,9 @@ case $choice in
   9)
     clear
     echo "幻兽帕鲁游戏存档定时备份"
-    echo "------------------------"
+    echo -e "${gl_line}────────────────────────────────${gl_bai}"
     echo "1. 每周备份       2. 每天备份       3. 每小时备份"
-    echo "------------------------"
+    echo -e "${gl_line}────────────────────────────────${gl_bai}"
     read -p "请输入你的选择: " dingshi
     case $dingshi in
         1)
@@ -326,7 +326,7 @@ case $choice in
     cd ~ && curl -sS -O https://kejilion.pro/PalWorldSettings.ini
 
     echo "配置游戏参数"
-    echo "------------------------"
+    echo -e "${gl_line}────────────────────────────────${gl_bai}"
     read -p "设置加入的密码（回车默认无密码）: " server_password
     read -p "设置游戏难度: （1. 简单    2. 普通    3. 困难）:" Difficulty
       case $Difficulty in
@@ -385,7 +385,7 @@ case $choice in
     sed -i "s/DeathPenalty=All/DeathPenalty=$DeathPenalty/" ~/PalWorldSettings.ini
     sed -i "s/bEnablePlayerToPlayerDamage=False/bEnablePlayerToPlayerDamage=$pal_pvp/" ~/PalWorldSettings.ini
     sed -i "s/bIsPvP=False/bIsPvP=$pal_pvp/" ~/PalWorldSettings.ini
-    echo "------------------------"
+    echo -e "${gl_line}────────────────────────────────${gl_bai}"
     echo "配置文件已更新"
 
     docker exec -it steamcmd bash -c "rm -f /home/steam/Steam/steamapps/common/PalServer/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini"

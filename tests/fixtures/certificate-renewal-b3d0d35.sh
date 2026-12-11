@@ -104,5 +104,5 @@ for cert_file in $certs_directory*_cert.pem; do
     fi
 
     # 输出分隔线
-    echo "--------------------------"
+    echo -e "${gl_line}────────────────────────────────${gl_bai}"
 done

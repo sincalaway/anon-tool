@@ -403,7 +403,7 @@ ai_cli_main() {
 	ai_cli_select "$1" || return 1
 	[ "$(id -u)" = 0 ] || { echo '请以 root 运行 k app，管理服务器上的安装。' >&2; return 1; }
 	declare -F kpanel_app_with_lock >/dev/null && declare -F kpanel_app_update_marker >/dev/null || {
-		echo '请通过最新版 kejilion.sh 的 k app 入口运行。' >&2; return 1;
+		echo '请通过最新版 kejilion.sh 的 anon app 入口运行。' >&2; return 1;
 	}
 	local choice result=0
 	ai_cli_setup_colors

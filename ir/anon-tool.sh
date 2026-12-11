@@ -90,14 +90,14 @@ run_command() {
 
 
 canshu_v6() {
-	if grep -q '^canshu="V6"' /usr/local/bin/k > /dev/null 2>&1; then
+	if grep -q '^canshu="V6"' /usr/local/bin/anon > /dev/null 2>&1; then
 		sed -i 's/^canshu="default"/canshu="V6"/' ~/anon-tool.sh
 	fi
 }
 
 
 CheckFirstRun_true() {
-	if grep -q '^permission_granted="true"' /usr/local/bin/k > /dev/null 2>&1; then
+	if grep -q '^permission_granted="true"' /usr/local/bin/anon > /dev/null 2>&1; then
 		sed -i 's/^permission_granted="false"/permission_granted="true"/' ~/anon-tool.sh
 	fi
 }
@@ -132,7 +132,7 @@ send_stats() {
 
 yinsiyuanquan2() {
 
-if grep -q '^ENABLE_STATS="false"' /usr/local/bin/k > /dev/null 2>&1; then
+if grep -q '^ENABLE_STATS="false"' /usr/local/bin/anon > /dev/null 2>&1; then
 	sed -i 's/^ENABLE_STATS="true"/ENABLE_STATS="false"/' ~/anon-tool.sh
 fi
 
@@ -149,12 +149,12 @@ sed -i '/^alias k=/d' ~/.bashrc > /dev/null 2>&1
 sed -i '/^alias k=/d' ~/.profile > /dev/null 2>&1
 sed -i '/^alias k=/d' ~/.bash_profile > /dev/null 2>&1
 cp -f ./anon-tool.sh ~/anon-tool.sh > /dev/null 2>&1
-cp -f ~/anon-tool.sh /usr/local/bin/k > /dev/null 2>&1
+cp -f ~/anon-tool.sh /usr/local/bin/anon > /dev/null 2>&1
 
 
 
 CheckFirstRun_false() {
-	if grep -q '^permission_granted="false"' /usr/local/bin/k > /dev/null 2>&1; then
+	if grep -q '^permission_granted="false"' /usr/local/bin/anon > /dev/null 2>&1; then
 		UserLicenseAgreement
 	fi
 }
@@ -172,7 +172,7 @@ UserLicenseAgreement() {
 	if [ "$user_input" = "y" ] || [ "$user_input" = "Y" ]; then
 		send_stats "رضایت مجوز"
 		sed -i 's/^permission_granted="false"/permission_granted="true"/' ~/anon-tool.sh
-		sed -i 's/^permission_granted="false"/permission_granted="true"/' /usr/local/bin/k
+		sed -i 's/^permission_granted="false"/permission_granted="true"/' /usr/local/bin/anon
 	else
 		send_stats "رد مجوز"
 		clear
@@ -10339,8 +10339,8 @@ linux_Settings() {
 					   break_end
 					   linux_Settings
 				  fi
-				  find /usr/local/bin/ -type l -exec bash -c 'test "$(readlink -f {})" = "/usr/local/bin/k" && rm -f {}' \;
-				  ln -s /usr/local/bin/k /usr/local/bin/$kuaijiejian
+				  find /usr/local/bin/ -type l -exec bash -c 'test "$(readlink -f {})" = "/usr/local/bin/anon" && rm -f {}' \;
+				  ln -s /usr/local/bin/anon /usr/local/bin/$kuaijiejian
 				  echo "کلیدهای میانبر تنظیم شده اند"
 				  send_stats "کلیدهای میانبر اسکریپت تنظیم شده اند"
 				  break_end
@@ -11424,9 +11424,9 @@ EOF
 			root_use
 			while true; do
 			  clear
-			  if grep -q '^ENABLE_STATS="true"' /usr/local/bin/k > /dev/null 2>&1; then
+			  if grep -q '^ENABLE_STATS="true"' /usr/local/bin/anon > /dev/null 2>&1; then
 			  	local status_message="${gl_lv}正在采集数据${gl_bai}"
-			  elif grep -q '^ENABLE_STATS="false"' /usr/local/bin/k > /dev/null 2>&1; then
+			  elif grep -q '^ENABLE_STATS="false"' /usr/local/bin/anon > /dev/null 2>&1; then
 			  	local status_message="${gl_hui}采集已关闭${gl_bai}"
 			  else
 			  	local status_message="无法确定的状态"
@@ -11447,14 +11447,14 @@ EOF
 			  case $sub_choice in
 				  1)
 					  cd ~
-					  sed -i 's/^ENABLE_STATS="false"/ENABLE_STATS="true"/' /usr/local/bin/k
+					  sed -i 's/^ENABLE_STATS="false"/ENABLE_STATS="true"/' /usr/local/bin/anon
 					  sed -i 's/^ENABLE_STATS="false"/ENABLE_STATS="true"/' ~/anon-tool.sh
 					  echo "مجموعه فعال شده است"
 					  send_stats "جمع آوری حریم خصوصی و امنیت فعال شده است"
 					  ;;
 				  2)
 					  cd ~
-					  sed -i 's/^ENABLE_STATS="true"/ENABLE_STATS="false"/' /usr/local/bin/k
+					  sed -i 's/^ENABLE_STATS="true"/ENABLE_STATS="false"/' /usr/local/bin/anon
 					  sed -i 's/^ENABLE_STATS="true"/ENABLE_STATS="false"/' ~/anon-tool.sh
 					  echo "مجموعه بسته"
 					  send_stats "حریم خصوصی و امنیت برای جمع آوری بسته شده است"
@@ -11483,7 +11483,7 @@ EOF
 				[Yy])
 				  clear
 				  (crontab -l | grep -v "anon-tool.sh") | crontab -
-				  rm -f /usr/local/bin/k
+				  rm -f /usr/local/bin/anon
 				  rm ~/anon-tool.sh
 				  echo "فیلمنامه حذف شده است ، خداحافظ!"
 				  break_end
@@ -11942,7 +11942,7 @@ while true; do
 			canshu_v6
 			CheckFirstRun_true
 			yinsiyuanquan2
-			cp -f ~/anon-tool.sh /usr/local/bin/k > /dev/null 2>&1
+			cp -f ~/anon-tool.sh /usr/local/bin/anon > /dev/null 2>&1
 			echo -e "${gl_lv}اسکریپت به آخرین نسخه به روز شده است!${gl_huang}v$sh_v_new${gl_bai}"
 			send_stats "فیلمنامه به روز است$sh_v_new"
 			break_end
@@ -12062,13 +12062,13 @@ echo "نصب بسته نرم افزاری k نصب nano wget | k اضافه کر
 echo "بسته بندی k حذف nano wget | K Del Nano Wget | k حذف نانو wget | k حذف نانو wget"
 echo "به روزرسانی سیستم K به روزرسانی | k به روزرسانی"
 echo "زباله های سیستم تمیز K Clean | k تمیز"
-echo "نصب مجدد صفحه سیستم k dd | k نصب مجدد"
-echo "کنترل پنل BBR3 K BBR3 | k bbrv3"
+echo "نصب مجدد صفحه سیستم anon dd | k نصب مجدد"
+echo "کنترل پنل BBR3 K BBR3 | anon bbrv3"
 echo "پنل تنظیم هسته K NHYH | بهینه سازی هسته"
 echo "تنظیم حافظه مجازی k مبادله 2048"
 echo "تنظیم منطقه زمانی مجازی k زمان آسیا/شانگهای | k منطقه زمانی آسیا/شانگهای"
 echo "سطل زباله بازیافت سیستم | K HSZ | سطل بازیافت k"
-echo "عملکرد پشتیبان گیری از سیستم K Backup | k bf | پشتیبان گیری K"
+echo "عملکرد پشتیبان گیری از سیستم K Backup | anon bf | پشتیبان گیری K"
 echo "ابزار اتصال از راه دور SSH K SSH | k اتصال از راه دور"
 echo "ابزار همگام سازی از راه دور RSYNC K RSYNC | k هماهنگ سازی از راه دور"
 echo "ابزار مدیریت دیسک سخت دیسک k | مدیریت دیسک سخت"
@@ -12078,16 +12078,16 @@ echo "نرم افزار شروع K شروع SSHD | k شروع SSHD"
 echo "نرم افزار STOP K STOP SSHD | k متوقف SSHD"
 echo "راه اندازی مجدد نرم افزار K Restart SSHD | k راه اندازی مجدد SSHD"
 echo "مشاهده وضعیت نرم افزار وضعیت K SSHD | K وضعیت SSHD"
-echo "نرم افزار بوت K فعال کردن Docker | k autostart docke | k Docker Startup"
+echo "نرم افزار بوت K فعال کردن Docker | anon autostart docke | anon Docker Startup"
 echo "گواهی نام دامنه برنامه K SSL"
-echo "نام دامنه گواهینامه انقضاء k ssl ps"
+echo "نام دامنه گواهینامه انقضاء anon ssl ps"
 echo "نصب محیط Docker نصب K Docker | K Docker نصب"
 echo "Docker Container Management K Docker PS | K Docker Container"
-echo "docker镜像管理      k docker img |k docker 镜像"
+echo "docker镜像管理      anon docker img |anon docker 镜像"
 echo "مدیریت سایت LDNMP K وب"
 echo "پاک کردن حافظه پنهان LDNMP k حافظه نهان"
-echo "نصب وردپرس k wp | k وردپرس | k wp xxx.com"
-echo "پروکسی معکوس k fd | k rp | k anti-generation | k fd xxx.com"
+echo "نصب وردپرس anon wp | k وردپرس | anon wp xxx.com"
+echo "پروکسی معکوس anon fd | anon rp | anon anti-generation | anon fd xxx.com"
 echo "نصب بار تعادل K LoadBalance | K متعادل کننده بار"
 echo "صفحه فایروال K FHQ | K فایروال"
 echo "Open Port K DKDK 8080 | K درگاه باز 8080"

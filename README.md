@@ -18,11 +18,11 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/anon
 bash <(curl -sL https://ghfast.top/https://raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool.sh)
 ```
 
-首次运行后输入 `k` 即可再次打开主菜单（可在菜单 101 中自定义快捷命令）。
+首次运行后输入 `anon` 即可再次打开主菜单（菜单 101 可再加自定义快捷命令，比如 `k`）。
 
 ## 与上游的区别
 
-- 品牌改为 anon-tool，脚本文件为 `anon-tool.sh`
+- 品牌改为 anon-tool，脚本文件为 `anon-tool.sh`，快捷命令为 `anon`
 - 自更新、更新日志、辅助脚本均从本仓库下载
 - 移除使用统计上报
 - 国内 / IPv6 模式的 GitHub 加速代理可通过环境变量 `ANON_GH_PROXY` 自定义

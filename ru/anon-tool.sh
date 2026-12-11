@@ -90,14 +90,14 @@ run_command() {
 
 
 canshu_v6() {
-	if grep -q '^canshu="V6"' /usr/local/bin/k > /dev/null 2>&1; then
+	if grep -q '^canshu="V6"' /usr/local/bin/anon > /dev/null 2>&1; then
 		sed -i 's/^canshu="default"/canshu="V6"/' ~/anon-tool.sh
 	fi
 }
 
 
 CheckFirstRun_true() {
-	if grep -q '^permission_granted="true"' /usr/local/bin/k > /dev/null 2>&1; then
+	if grep -q '^permission_granted="true"' /usr/local/bin/anon > /dev/null 2>&1; then
 		sed -i 's/^permission_granted="false"/permission_granted="true"/' ~/anon-tool.sh
 	fi
 }
@@ -132,7 +132,7 @@ send_stats() {
 
 yinsiyuanquan2() {
 
-if grep -q '^ENABLE_STATS="false"' /usr/local/bin/k > /dev/null 2>&1; then
+if grep -q '^ENABLE_STATS="false"' /usr/local/bin/anon > /dev/null 2>&1; then
 	sed -i 's/^ENABLE_STATS="true"/ENABLE_STATS="false"/' ~/anon-tool.sh
 fi
 
@@ -149,12 +149,12 @@ sed -i '/^alias k=/d' ~/.bashrc > /dev/null 2>&1
 sed -i '/^alias k=/d' ~/.profile > /dev/null 2>&1
 sed -i '/^alias k=/d' ~/.bash_profile > /dev/null 2>&1
 cp -f ./anon-tool.sh ~/anon-tool.sh > /dev/null 2>&1
-cp -f ~/anon-tool.sh /usr/local/bin/k > /dev/null 2>&1
+cp -f ~/anon-tool.sh /usr/local/bin/anon > /dev/null 2>&1
 
 
 
 CheckFirstRun_false() {
-	if grep -q '^permission_granted="false"' /usr/local/bin/k > /dev/null 2>&1; then
+	if grep -q '^permission_granted="false"' /usr/local/bin/anon > /dev/null 2>&1; then
 		UserLicenseAgreement
 	fi
 }
@@ -172,7 +172,7 @@ UserLicenseAgreement() {
 	if [ "$user_input" = "y" ] || [ "$user_input" = "Y" ]; then
 		send_stats "Лицензионное согласие"
 		sed -i 's/^permission_granted="false"/permission_granted="true"/' ~/anon-tool.sh
-		sed -i 's/^permission_granted="false"/permission_granted="true"/' /usr/local/bin/k
+		sed -i 's/^permission_granted="false"/permission_granted="true"/' /usr/local/bin/anon
 	else
 		send_stats "Отказ от разрешения"
 		clear
@@ -10367,8 +10367,8 @@ linux_Settings() {
 					   break_end
 					   linux_Settings
 				  fi
-				  find /usr/local/bin/ -type l -exec bash -c 'test "$(readlink -f {})" = "/usr/local/bin/k" && rm -f {}' \;
-				  ln -s /usr/local/bin/k /usr/local/bin/$kuaijiejian
+				  find /usr/local/bin/ -type l -exec bash -c 'test "$(readlink -f {})" = "/usr/local/bin/anon" && rm -f {}' \;
+				  ln -s /usr/local/bin/anon /usr/local/bin/$kuaijiejian
 				  echo "Клавиши для сочетания установлены"
 				  send_stats "Клавиши для сценария были установлены"
 				  break_end
@@ -11453,9 +11453,9 @@ EOF
 			root_use
 			while true; do
 			  clear
-			  if grep -q '^ENABLE_STATS="true"' /usr/local/bin/k > /dev/null 2>&1; then
+			  if grep -q '^ENABLE_STATS="true"' /usr/local/bin/anon > /dev/null 2>&1; then
 			  	local status_message="${gl_lv}正在采集数据${gl_bai}"
-			  elif grep -q '^ENABLE_STATS="false"' /usr/local/bin/k > /dev/null 2>&1; then
+			  elif grep -q '^ENABLE_STATS="false"' /usr/local/bin/anon > /dev/null 2>&1; then
 			  	local status_message="${gl_hui}采集已关闭${gl_bai}"
 			  else
 			  	local status_message="无法确定的状态"
@@ -11476,14 +11476,14 @@ EOF
 			  case $sub_choice in
 				  1)
 					  cd ~
-					  sed -i 's/^ENABLE_STATS="false"/ENABLE_STATS="true"/' /usr/local/bin/k
+					  sed -i 's/^ENABLE_STATS="false"/ENABLE_STATS="true"/' /usr/local/bin/anon
 					  sed -i 's/^ENABLE_STATS="false"/ENABLE_STATS="true"/' ~/anon-tool.sh
 					  echo "Коллекция была включена"
 					  send_stats "Конфиденциальность и сбор безопасности были включены"
 					  ;;
 				  2)
 					  cd ~
-					  sed -i 's/^ENABLE_STATS="true"/ENABLE_STATS="false"/' /usr/local/bin/k
+					  sed -i 's/^ENABLE_STATS="true"/ENABLE_STATS="false"/' /usr/local/bin/anon
 					  sed -i 's/^ENABLE_STATS="true"/ENABLE_STATS="false"/' ~/anon-tool.sh
 					  echo "Коллекция закрыта"
 					  send_stats "Конфиденциальность и безопасность были закрыты для сбора"
@@ -11512,7 +11512,7 @@ EOF
 				[Yy])
 				  clear
 				  (crontab -l | grep -v "anon-tool.sh") | crontab -
-				  rm -f /usr/local/bin/k
+				  rm -f /usr/local/bin/anon
 				  rm ~/anon-tool.sh
 				  echo "Сценарий был удален, прощай!"
 				  break_end
@@ -11971,7 +11971,7 @@ while true; do
 			canshu_v6
 			CheckFirstRun_true
 			yinsiyuanquan2
-			cp -f ~/anon-tool.sh /usr/local/bin/k > /dev/null 2>&1
+			cp -f ~/anon-tool.sh /usr/local/bin/anon > /dev/null 2>&1
 			echo -e "${gl_lv}Сценарий был обновлен до последней версии!${gl_huang}v$sh_v_new${gl_bai}"
 			send_stats "Сценарий обновлен$sh_v_new"
 			break_end
@@ -12094,34 +12094,34 @@ echo "Чистая система мусор k чистый | k Чистый"
 echo "Переустановить системную панель K DD | k Переустановка"
 echo "BBR3 Панель управления K BBR3 | K BBRV3"
 echo "Панель настройки ядра K NHYH | K Оптимизация ядра"
-echo "Установить виртуальную память k Swap 2048"
-echo "Установить виртуальный часовой пояс K Time Asia/Shanghai | k Tome Rota Asia/Shanghai"
+echo "Установить виртуальную память anon Swap 2048"
+echo "Установить виртуальный часовой пояс K Time Asia/Shanghai | anon Tome Rota Asia/Shanghai"
 echo "Система переработка мусорного мусора K HSZ | К утилизация корзины"
-echo "Функция резервного копирования системы K резервное копирование | k bf | K резервная копия"
+echo "Функция резервного копирования системы K резервное копирование | anon bf | K резервная копия"
 echo "SSH Удаленное соединение инструмент K SSH | k Удаленное соединение"
-echo "rsync удаленной синхронизационной инструмент k rsync | K Удаленная синхронизация"
+echo "rsync удаленной синхронизационной инструмент anon rsync | K Удаленная синхронизация"
 echo "Инструмент управления жесткими дисками k диск | k Управление жестким диском"
-echo "Интранет проникновение (сторона сервера) k FRP"
+echo "Интранет проникновение (сторона сервера) anon FRP"
 echo "Интранет проникновение (клиент) K FRPC"
-echo "Программное обеспечение Start K Start SSHD | k Start SSHD"
-echo "Программное обеспечение Stop K Stop SSHD | k Stop SSHD"
+echo "Программное обеспечение Start K Start SSHD | anon Start SSHD"
+echo "Программное обеспечение Stop K Stop SSHD | anon Stop SSHD"
 echo "Программное обеспечение перезапустить K перезапустить SSHD | K перезапустить SSHD"
 echo "Статус программного обеспечения Просмотр k Статус SSHD | k Статус SSHD"
 echo "Программное обеспечение Boot K Enable Docker | K AutoStart Docke | K стартап Docker"
-echo "Доменное имя сертификат приложение k ssl"
-echo "Сертификат доменного имени Сертификат Запрос k SSL PS"
+echo "Доменное имя сертификат приложение anon ssl"
+echo "Сертификат доменного имени Сертификат Запрос anon SSL PS"
 echo "Установка среды Docker K Docker Установка | K Docker Установка"
 echo "Docker Container Management K Docker PS | K Docker Container"
 echo "Docker Image Management K Docker IMG | K Docker Image"
 echo "LDNMP Управление сайтами K Интернет"
 echo "Очистка кэша LDNMP K веб -кэш"
 echo "Установите WordPress K WP | K WordPress | K WP XXX.com"
-echo "Установите обратный прокси k fd | k rp | k антигенерация | k fd xxx.com"
+echo "Установите обратный прокси anon fd | anon rp | k антигенерация | anon fd xxx.com"
 echo "Установите балансировку нагрузки K LoadBalance | K Балансировка нагрузки"
-echo "Панель брандмауэра k fhq | k брандмауэр"
+echo "Панель брандмауэра anon fhq | k брандмауэр"
 echo "Открытый порт K DKDK 8080 | K Open Port 8080"
 echo "Закрыть порт K GBDK 7800 | K Close Port 7800"
-echo "Выпустить ip k fxip 127.0.0.0/8 | k Выпуск IP 127.0.0.0/8"
+echo "Выпустить ip anon fxip 127.0.0.0/8 | k Выпуск IP 127.0.0.0/8"
 echo "Block IP K Zzip 177.5.25.36 | K Block IP 177.5.25.36"
 
 

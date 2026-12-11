@@ -66,6 +66,16 @@ def transform_sh(t: str) -> str:
     m = re.search(r"^kejilion_Affiliates\(\) \{\n.*?^\}\n", t, flags=re.S | re.M)
     if m:
         t = t[:m.start()] + ABOUT_FUNC + t[m.end():]
+    # 6. shortcut command k -> anon
+    t = re.sub(r"/usr/local/bin/k\b(?![-.\w])", "/usr/local/bin/anon", t)
+    t = re.sub(r"/usr/bin/k\b(?![-.\w])", "/usr/bin/anon", t)
+    t = t.replace("k命令", "anon命令")
+    t = t.replace('K_COMMAND="${DEEPSEEK_HARNESS_K_COMMAND:-k}"', 'K_COMMAND="${DEEPSEEK_HARNESS_K_COMMAND:-anon}"')
+    t = re.sub(r'(启动脚本 +)k"', r'\1anon"', t)
+    t = t.replace("命令行输入${gl_huang}k${gl_kjlan}", "命令行输入${gl_huang}anon${gl_kjlan}")
+    def _echo_fix(m):
+        return re.sub(r'(?<=[\s"|:：(])k (?=[A-Za-z\u4e00-\u9fff<])', "anon ", m.group(0))
+    t = re.sub(r"^[ \t]*(?:\*\)[ \t]*)?echo\b.*$", _echo_fix, t, flags=re.M)
     return t
 
 def main():

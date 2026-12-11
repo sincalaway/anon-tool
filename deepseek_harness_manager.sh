@@ -35,7 +35,7 @@ APP_MARKER_FILE="${DEEPSEEK_HARNESS_APP_MARKER_FILE:-/home/docker/appno.txt}"
 WEBUI_DOMAINS_FILE="${DEEPSEEK_HARNESS_WEBUI_DOMAINS_FILE:-$DSH_HOME/kejilion-webui-domains}"
 WEB_CONF_DIR="${DEEPSEEK_HARNESS_WEB_CONF_DIR:-/home/web/conf.d}"
 WEB_CERT_DIR="${DEEPSEEK_HARNESS_WEB_CERT_DIR:-/home/web/certs}"
-K_COMMAND="${DEEPSEEK_HARNESS_K_COMMAND:-k}"
+K_COMMAND="${DEEPSEEK_HARNESS_K_COMMAND:-anon}"
 NPM_PACKAGE="@deepseek-ai/dsh"
 NPM_INSTALL_SCRIPT_ALLOWLIST="@deepseek-ai/dsh-subprocess-local,koffi,node-pty,@google/genai,protobufjs"
 DEEPSEEK_BASE_URL="https://api.deepseek.com/anthropic"
@@ -416,7 +416,7 @@ create_webui_domain() {
 		return 1
 	fi
 	command -v "$K_COMMAND" >/dev/null 2>&1 || {
-		echo -e "${RED}找不到 k 命令，无法调用 k fd 创建反向代理。${NC}"
+		echo -e "${RED}找不到 anon 命令，无法调用 anon fd 创建反向代理。${NC}"
 		return 1
 	}
 	ensure_webui_acl_tool || {

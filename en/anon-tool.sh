@@ -1716,7 +1716,7 @@ run_command() {
 
 
 canshu_v6() {
-	if grep -q '^canshu="V6"' /usr/local/bin/k > /dev/null 2>&1; then
+	if grep -q '^canshu="V6"' /usr/local/bin/anon > /dev/null 2>&1; then
 		sed -i 's/^canshu="default"/canshu="V6"/' ~/anon-tool.sh
 	elif grep -q '^canshu="V6"' ~/anon-tool.sh.bak > /dev/null 2>&1; then
 		sed -i 's/^canshu="default"/canshu="V6"/' ~/anon-tool.sh
@@ -1725,7 +1725,7 @@ canshu_v6() {
 
 
 CheckFirstRun_true() {
-	if grep -q '^permission_granted="true"' /usr/local/bin/k > /dev/null 2>&1; then
+	if grep -q '^permission_granted="true"' /usr/local/bin/anon > /dev/null 2>&1; then
 		sed -i 's/^permission_granted="false"/permission_granted="true"/' ~/anon-tool.sh
 	elif grep -q '^permission_granted="true"' ~/anon-tool.sh.bak > /dev/null 2>&1; then
 		sed -i 's/^permission_granted="false"/permission_granted="true"/' ~/anon-tool.sh
@@ -1779,7 +1779,7 @@ send_stats() {
 
 yinsiyuanquan2() {
 
-if grep -q '^ENABLE_STATS="false"' /usr/local/bin/k > /dev/null 2>&1; then
+if grep -q '^ENABLE_STATS="false"' /usr/local/bin/anon > /dev/null 2>&1; then
 	sed -i 's/^ENABLE_STATS="true"/ENABLE_STATS="false"/' ~/anon-tool.sh
 elif grep -q '^ENABLE_STATS="false"' ~/anon-tool.sh.bak > /dev/null 2>&1; then
 	sed -i 's/^ENABLE_STATS="true"/ENABLE_STATS="false"/' ~/anon-tool.sh
@@ -1798,14 +1798,14 @@ if ! kpanel_protocol_active; then
 	sed -i '/^alias k=/d' ~/.profile > /dev/null 2>&1
 	sed -i '/^alias k=/d' ~/.bash_profile > /dev/null 2>&1
 	cp -f ./anon-tool.sh ~/anon-tool.sh > /dev/null 2>&1
-	cp -f ~/anon-tool.sh /usr/local/bin/k > /dev/null 2>&1
-	ln -sf /usr/local/bin/k /usr/bin/k > /dev/null 2>&1
+	cp -f ~/anon-tool.sh /usr/local/bin/anon > /dev/null 2>&1
+	ln -sf /usr/local/bin/anon /usr/bin/anon > /dev/null 2>&1
 fi
 
 
 
 CheckFirstRun_false() {
-	if grep -q '^permission_granted="false"' /usr/local/bin/k > /dev/null 2>&1; then
+	if grep -q '^permission_granted="false"' /usr/local/bin/anon > /dev/null 2>&1; then
 		UserLicenseAgreement
 	fi
 }
@@ -1823,7 +1823,7 @@ UserLicenseAgreement() {
 	if [ "$user_input" = "y" ] || [ "$user_input" = "Y" ]; then
 		send_stats "许可同意"
 		sed -i 's/^permission_granted="false"/permission_granted="true"/' ~/anon-tool.sh
-		sed -i 's/^permission_granted="false"/permission_granted="true"/' /usr/local/bin/k
+		sed -i 's/^permission_granted="false"/permission_granted="true"/' /usr/local/bin/anon
 	else
 		send_stats "许可拒绝"
 		clear
@@ -5355,7 +5355,7 @@ nginx_update_transaction() {
     pending=$(nginx_config_update pending-full /home/web /home/web/backups/nginx-update all "${gh_proxy:-https://}") || return 1
     if [ -n "$pending" ]; then
       if [ ! -t 0 ] || kpanel_protocol_active; then
-        echo "上次完整更新中断。请在 k 的「更新完整环境」菜单确认保留当前数据后，再重试完整更新。" >&2
+        echo "上次完整更新中断。请在 anon 的「更新完整环境」菜单确认保留当前数据后，再重试完整更新。" >&2
         return 1
       fi
       echo "上次完整更新中断，数据库之后可能已接收新写入。正在检查当前环境与冷备。"
@@ -6055,7 +6055,7 @@ shared_waf() {
             shared_waf_runtime "$1" ;;
         status|ban-status|plan|apply|configure|doctor|rollback|refresh-ips|retire-jails|existing-filters|rotation|trust-cloudflare|ban-preflight|ban-install|ban-clear|ban-remove|cf-on|cf-off)
             shared_waf_runtime run "$@" ;;
-        *) echo "用法: k web waf <action>；共享包更新: k web waf package-update" >&2; return 2 ;;
+        *) echo "用法: anon web waf <action>；共享包更新: anon web waf package-update" >&2; return 2 ;;
     esac
 }
 
@@ -6612,7 +6612,7 @@ web_security() {
 					  if web_cf_enable "$cfuser" "$cftoken"; then
 						  echo "CF封禁模式已配置，事件按分钟同步，源站封禁持续有效"
 					  else
-						  echo "CF同步未完成，请检查 k web waf ban-status" >&2
+						  echo "CF同步未完成，请检查 anon web waf ban-status" >&2
 					  fi
 					  unset cfuser cftoken
 					  ;;
@@ -8180,7 +8180,7 @@ kpanel_f2b_dispatch() {
 			kpanel_f2b_status
 			;;
 		*)
-			echo "用法: k f2b [status|enable|disable]" >&2
+			echo "用法: anon f2b [status|enable|disable]" >&2
 			return 2
 			;;
 	esac
@@ -12347,7 +12347,7 @@ kpanel_bbrv3_dispatch() {
 			printf '%s\n' "$status_line"
 			;;
 		*)
-			echo "用法: k bbrv3 [status|install|update|uninstall]" >&2
+			echo "用法: anon bbrv3 [status|install|update|uninstall]" >&2
 			return 2
 			;;
 	esac
@@ -12814,7 +12814,7 @@ kpanel_virus_scan_dispatch() {
 		probe) [ "$#" -eq 0 ] || return 2; kpanel_virus_scan_emit ready; return 0 ;;
 		update-db) [ "$#" -eq 0 ] || return 2 ;;
 		scan) [ "$#" -ge 1 ] || return 2 ;;
-		*) echo "用法: k kpanel virus-scan <probe|update-db|scan mode [paths...]>" >&2; return 2 ;;
+		*) echo "用法: anon kpanel virus-scan <probe|update-db|scan mode [paths...]>" >&2; return 2 ;;
 	esac
 	lock_file="/var/lock/kejilion-virus-scan.lock"
 	install -d -m 755 /var/lock || return 1
@@ -17370,7 +17370,7 @@ kpanel_node_join() {
 		if [ -f "$KPANEL_NODE_CONFIG" ] && [ ! -L "$KPANEL_NODE_CONFIG" ] && [ -x "$KPANEL_NODE_BINARY" ]; then
 			update_mode=update
 		else
-			echo "本机存在不完整的 KPanel 节点配置；请先执行 k kpanel node uninstall。" >&2
+			echo "本机存在不完整的 KPanel 节点配置；请先执行 anon kpanel node uninstall。" >&2
 			return 1
 		fi
 	fi
@@ -17579,7 +17579,7 @@ kpanel_node_dispatch() {
 		update) kpanel_node_update ;;
 		uninstall|remove) kpanel_node_uninstall ;;
 		*)
-			echo "用法: k kpanel node join <授权> | status | update | uninstall" >&2
+			echo "用法: anon kpanel node join <授权> | status | update | uninstall" >&2
 			return 2
 			;;
 	esac
@@ -18327,7 +18327,7 @@ kpanel_run_web_recipe_cli() {
 			return 64
 		fi
 	elif [ "$#" -ne 2 ]; then
-		echo "用法: k <建站命令> <域名>"
+		echo "用法: anon <建站命令> <域名>"
 		return 64
 	fi
 	KJ_WEB_NONINTERACTIVE=1
@@ -35250,7 +35250,7 @@ linux_Settings() {
 	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}61.  ${gl_bai}留言板                             ${gl_kjlan}66.  ${gl_bai}一条龙系统调优 ${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}99.  ${gl_bai}重启服务器                         ${gl_kjlan}100. ${gl_bai}隐私与安全"
-	  echo -e "${gl_kjlan}101. ${gl_bai}k命令高级用法 ${gl_huang}★${gl_bai}                    ${gl_kjlan}102. ${gl_bai}卸载 anon-tool 脚本"
+	  echo -e "${gl_kjlan}101. ${gl_bai}anon命令高级用法 ${gl_huang}★${gl_bai}                    ${gl_kjlan}102. ${gl_bai}卸载 anon-tool 脚本"
 	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}0.   ${gl_bai}返回主菜单"
 	  echo -e "${gl_kjlan}------------------------${gl_bai}"
@@ -35265,11 +35265,11 @@ linux_Settings() {
 					   break_end
 					   linux_Settings
 				  fi
-				  find /usr/local/bin/ -type l -exec bash -c 'test "$(readlink -f {})" = "/usr/local/bin/k" && rm -f {}' \;
+				  find /usr/local/bin/ -type l -exec bash -c 'test "$(readlink -f {})" = "/usr/local/bin/anon" && rm -f {}' \;
 				  if [ "$kuaijiejian" != "k" ]; then
-					  ln -sf /usr/local/bin/k /usr/local/bin/$kuaijiejian
+					  ln -sf /usr/local/bin/anon /usr/local/bin/$kuaijiejian
 				  fi
-				  ln -sf /usr/local/bin/k /usr/bin/$kuaijiejian > /dev/null 2>&1
+				  ln -sf /usr/local/bin/anon /usr/bin/$kuaijiejian > /dev/null 2>&1
 				  echo "快捷键已设置"
 				  send_stats "脚本快捷键已设置"
 				  break_end
@@ -36239,9 +36239,9 @@ EOF
 			root_use
 			while true; do
 			  clear
-			  if grep -q '^ENABLE_STATS="true"' /usr/local/bin/k > /dev/null 2>&1; then
+			  if grep -q '^ENABLE_STATS="true"' /usr/local/bin/anon > /dev/null 2>&1; then
 			  	local status_message="${gl_lv}正在采集数据${gl_bai}"
-			  elif grep -q '^ENABLE_STATS="false"' /usr/local/bin/k > /dev/null 2>&1; then
+			  elif grep -q '^ENABLE_STATS="false"' /usr/local/bin/anon > /dev/null 2>&1; then
 			  	local status_message="${gl_hui}采集已关闭${gl_bai}"
 			  else
 			  	local status_message="无法确定的状态"
@@ -36262,14 +36262,14 @@ EOF
 			  case $sub_choice in
 				  1)
 					  cd ~
-					  sed -i 's/^ENABLE_STATS="false"/ENABLE_STATS="true"/' /usr/local/bin/k
+					  sed -i 's/^ENABLE_STATS="false"/ENABLE_STATS="true"/' /usr/local/bin/anon
 					  sed -i 's/^ENABLE_STATS="false"/ENABLE_STATS="true"/' ~/anon-tool.sh
 					  echo "已开启采集"
 					  send_stats "隐私与安全已开启采集"
 					  ;;
 				  2)
 					  cd ~
-					  sed -i 's/^ENABLE_STATS="true"/ENABLE_STATS="false"/' /usr/local/bin/k
+					  sed -i 's/^ENABLE_STATS="true"/ENABLE_STATS="false"/' /usr/local/bin/anon
 					  sed -i 's/^ENABLE_STATS="true"/ENABLE_STATS="false"/' ~/anon-tool.sh
 					  echo "已关闭采集"
 					  send_stats "隐私与安全已关闭采集"
@@ -36298,7 +36298,7 @@ EOF
 				[Yy])
 				  clear
 				  (crontab -l | grep -v "anon-tool.sh") | crontab -
-				  rm -f /usr/local/bin/k
+				  rm -f /usr/local/bin/anon
 				  rm ~/anon-tool.sh
 				  echo "脚本已卸载，再见！"
 				  break_end
@@ -36817,8 +36817,8 @@ while true; do
 				canshu_v6
 				CheckFirstRun_true
 				yinsiyuanquan2
-				cp -f ~/anon-tool.sh /usr/local/bin/k > /dev/null 2>&1
-				ln -sf /usr/local/bin/k /usr/bin/k > /dev/null 2>&1
+				cp -f ~/anon-tool.sh /usr/local/bin/anon > /dev/null 2>&1
+				ln -sf /usr/local/bin/anon /usr/bin/anon > /dev/null 2>&1
 				echo -e "${gl_lv}脚本已更新到最新版本！${gl_huang}v$sh_v_new${gl_bai}"
 				send_stats "脚本已经最新$sh_v_new"
 			else
@@ -36858,8 +36858,8 @@ while true; do
 			fi
 			# 从旧脚本恢复 permission_granted 和 ENABLE_STATS 设置
 			SH_Update_task="$SH_Update_task && grep -q 'permission_granted=\"true\"' ~/anon-tool.sh.bak 2>/dev/null && sed -i 's/permission_granted=\"false\"/permission_granted=\"true\"/' ~/anon-tool.sh; grep -q 'ENABLE_STATS=\"false\"' ~/anon-tool.sh.bak 2>/dev/null && sed -i 's/ENABLE_STATS=\"true\"/ENABLE_STATS=\"false\"/' ~/anon-tool.sh"
-			# 部署到 /usr/local/bin/k 和 /usr/bin/k
-			SH_Update_task="$SH_Update_task; cp -f ~/anon-tool.sh /usr/local/bin/k 2>/dev/null; ln -sf /usr/local/bin/k /usr/bin/k 2>/dev/null"
+			# 部署到 /usr/local/bin/anon 和 /usr/bin/anon
+			SH_Update_task="$SH_Update_task; cp -f ~/anon-tool.sh /usr/local/bin/anon 2>/dev/null; ln -sf /usr/local/bin/anon /usr/bin/anon 2>/dev/null"
 			# 下载失败时清理临时文件
 			SH_Update_task="$SH_Update_task || rm -f \"\$tmp\" 2>/dev/null"
 
@@ -36901,7 +36901,7 @@ echo "╔═╗╔╗╔╔═╗╔╗╔   ╔╦╗╔═╗╔═╗╦  "
 echo "╠═╣║║║║ ║║║║───║ ║ ║║ ║║  "
 echo "╩ ╩╝╚╝╚═╝╝╚╝    ╩ ╚═╝╚═╝╩═╝"
 echo -e "anon-tool 脚本工具箱 v$sh_v"
-echo -e "命令行输入${gl_huang}k${gl_kjlan}可快速启动脚本${gl_bai}"
+echo -e "命令行输入${gl_huang}anon${gl_kjlan}可快速启动脚本${gl_bai}"
 echo -e "${gl_kjlan}------------------------${gl_bai}"
 echo -e "${gl_kjlan}1.   ${gl_bai}系统信息查询"
 echo -e "${gl_kjlan}2.   ${gl_bai}系统更新"
@@ -36959,58 +36959,58 @@ done
 
 
 k_info() {
-send_stats "k命令参考用例"
+send_stats "anon命令参考用例"
 echo "-------------------"
 echo "视频介绍: https://www.bilibili.com/video/BV1ib421E7it?t=0.1"
-echo "以下是k命令参考用例："
-echo "启动脚本            k"
-echo "安装软件包          k install nano wget | k add nano wget | k 安装 nano wget"
-echo "卸载软件包          k remove nano wget | k del nano wget | k uninstall nano wget | k 卸载 nano wget"
-echo "更新系统            k update | k 更新"
-echo "清理系统垃圾        k clean | k 清理"
-echo "重装系统面板        k dd | k 重装"
-echo "bbr3控制面板        k bbr3 | k bbrv3"
-echo "内核调优面板        k nhyh | k 内核优化"
-echo "设置虚拟内存        k swap 2048"
-echo "设置虚拟时区        k time Asia/Shanghai | k 时区 Asia/Shanghai"
-echo "系统回收站          k trash | k hsz | k 回收站"
-echo "系统备份功能        k backup | k bf | k 备份"
-echo "ssh远程连接工具     k ssh | k 远程连接"
-echo "rsync远程同步工具   k rsync | k 远程同步"
-echo "硬盘管理工具        k disk | k 硬盘管理"
-echo "内网穿透（服务端）  k frps"
-echo "内网穿透（客户端）  k frpc"
-echo "软件启动            k start sshd | k 启动 sshd "
-echo "软件停止            k stop sshd | k 停止 sshd "
-echo "软件重启            k restart sshd | k 重启 sshd "
-echo "软件状态查看        k status sshd | k 状态 sshd "
-echo "软件开机启动        k enable docker | k autostart docke | k 开机启动 docker "
-echo "域名证书申请        k ssl"
-echo "域名证书到期查询    k ssl ps"
-echo "docker管理平面      k docker"
-echo "docker环境安装      k docker install |k docker 安装"
-echo "docker容器管理      k docker ps |k docker 容器"
-echo "docker镜像管理      k docker img |k docker 镜像"
-echo "LDNMP站点管理       k web"
-echo "LDNMP缓存清理       k web cache"
-echo "安装WordPress       k wp |k wordpress |k wp xxx.com"
-echo "安装反向代理        k fd |k rp |k 反代 |k fd xxx.com"
-echo "安装负载均衡        k loadbalance |k 负载均衡"
-echo "安装L4负载均衡      k stream |k L4负载均衡"
-echo "防火墙面板          k fhq |k 防火墙"
-echo "开放端口            k dkdk 8080 |k 打开端口 8080"
-echo "关闭端口            k gbdk 7800 |k 关闭端口 7800"
-echo "放行IP              k fxip 127.0.0.0/8 |k 放行IP 127.0.0.0/8"
-echo "阻止IP              k zzip 177.5.25.36 |k 阻止IP 177.5.25.36"
-echo "命令收藏夹          k fav | k 命令收藏夹"
-echo "应用市场管理        k app"
-echo "应用编号快捷管理    k app 26 | k app 1panel | k app npm"
-echo "KPanel管理          k app kpanel"
-echo "fail2ban管理        k fail2ban | k f2b [status|enable|disable]"
-echo "显示系统信息        k info"
-echo "ROOT密钥管理        k sshkey"
-echo "SSH公钥导入(URL)    k sshkey <url>"
-echo "SSH公钥导入(GitHub) k sshkey github <user> "
+echo "以下是anon命令参考用例："
+echo "启动脚本            anon"
+echo "安装软件包          anon install nano wget | anon add nano wget | anon 安装 nano wget"
+echo "卸载软件包          anon remove nano wget | anon del nano wget | anon uninstall nano wget | anon 卸载 nano wget"
+echo "更新系统            anon update | anon 更新"
+echo "清理系统垃圾        anon clean | anon 清理"
+echo "重装系统面板        anon dd | anon 重装"
+echo "bbr3控制面板        anon bbr3 | anon bbrv3"
+echo "内核调优面板        anon nhyh | anon 内核优化"
+echo "设置虚拟内存        anon swap 2048"
+echo "设置虚拟时区        anon time Asia/Shanghai | anon 时区 Asia/Shanghai"
+echo "系统回收站          anon trash | anon hsz | anon 回收站"
+echo "系统备份功能        anon backup | anon bf | anon 备份"
+echo "ssh远程连接工具     anon ssh | anon 远程连接"
+echo "rsync远程同步工具   anon rsync | anon 远程同步"
+echo "硬盘管理工具        anon disk | anon 硬盘管理"
+echo "内网穿透（服务端）  anon frps"
+echo "内网穿透（客户端）  anon frpc"
+echo "软件启动            anon start sshd | anon 启动 sshd "
+echo "软件停止            anon stop sshd | anon 停止 sshd "
+echo "软件重启            anon restart sshd | anon 重启 sshd "
+echo "软件状态查看        anon status sshd | anon 状态 sshd "
+echo "软件开机启动        anon enable docker | anon autostart docke | anon 开机启动 docker "
+echo "域名证书申请        anon ssl"
+echo "域名证书到期查询    anon ssl ps"
+echo "docker管理平面      anon docker"
+echo "docker环境安装      anon docker install |anon docker 安装"
+echo "docker容器管理      anon docker ps |anon docker 容器"
+echo "docker镜像管理      anon docker img |anon docker 镜像"
+echo "LDNMP站点管理       anon web"
+echo "LDNMP缓存清理       anon web cache"
+echo "安装WordPress       anon wp |anon wordpress |anon wp xxx.com"
+echo "安装反向代理        anon fd |anon rp |anon 反代 |anon fd xxx.com"
+echo "安装负载均衡        anon loadbalance |anon 负载均衡"
+echo "安装L4负载均衡      anon stream |anon L4负载均衡"
+echo "防火墙面板          anon fhq |anon 防火墙"
+echo "开放端口            anon dkdk 8080 |anon 打开端口 8080"
+echo "关闭端口            anon gbdk 7800 |anon 关闭端口 7800"
+echo "放行IP              anon fxip 127.0.0.0/8 |anon 放行IP 127.0.0.0/8"
+echo "阻止IP              anon zzip 177.5.25.36 |anon 阻止IP 177.5.25.36"
+echo "命令收藏夹          anon fav | anon 命令收藏夹"
+echo "应用市场管理        anon app"
+echo "应用编号快捷管理    anon app 26 | anon app 1panel | anon app npm"
+echo "KPanel管理          anon app kpanel"
+echo "fail2ban管理        anon fail2ban | anon f2b [status|enable|disable]"
+echo "显示系统信息        anon info"
+echo "ROOT密钥管理        anon sshkey"
+echo "SSH公钥导入(URL)    anon sshkey <url>"
+echo "SSH公钥导入(GitHub) anon sshkey github <user> "
 
 }
 
@@ -37378,7 +37378,7 @@ else
 				shift
 				kpanel_virus_scan_dispatch "$@"
 			else
-				echo "用法: k kpanel node ... | system-resource ... | disk-management ... | network-operations ... | account-management ... | system-tuning ... | virus-scan ..." >&2
+				echo "用法: anon kpanel node ... | system-resource ... | disk-management ... | network-operations ... | account-management ... | system-tuning ... | virus-scan ..." >&2
 				return 2 2>/dev/null || exit 2
 			fi
 			;;
@@ -37433,10 +37433,10 @@ else
 				* )
 					echo "错误：未知参数 '$1'"
 					echo "用法："
-					echo "  k sshkey                  进入交互菜单"
-					echo "  k sshkey \"<pubkey>\"     直接导入 SSH 公钥"
-					echo "  k sshkey <url>            从 URL 导入 SSH 公钥"
-					echo "  k sshkey github <user>    从 GitHub 导入 SSH 公钥"
+					echo "  anon sshkey                  进入交互菜单"
+					echo "  anon sshkey \"<pubkey>\"     直接导入 SSH 公钥"
+					echo "  anon sshkey <url>            从 URL 导入 SSH 公钥"
+					echo "  anon sshkey github <user>    从 GitHub 导入 SSH 公钥"
 					;;
 			esac
 

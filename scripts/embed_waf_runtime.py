@@ -38,7 +38,7 @@ shared_waf() {
             shared_waf_runtime "$1" ;;
         status|ban-status|plan|apply|configure|doctor|rollback|refresh-ips|retire-jails|existing-filters|rotation|trust-cloudflare|ban-preflight|ban-install|ban-clear|ban-remove|cf-on|cf-off)
             shared_waf_runtime run "$@" ;;
-        *) echo "用法: k web waf <action>；共享包更新: k web waf package-update" >&2; return 2 ;;
+        *) echo "用法: anon web waf <action>；共享包更新: anon web waf package-update" >&2; return 2 ;;
     esac
 }
 

@@ -10,4 +10,5 @@ Changes from upstream (applied by tools/rebrand.py):
 - Usage statistics (send_stats) removed and disabled by default
 - CN/IPv6 GitHub proxy is configurable via ANON_GH_PROXY (default https://ghfast.top/)
 - Advertising/affiliate menu replaced with an About page
+- Shortcut command k -> anon
 - Upstream CI workflows and translated READMEs removed

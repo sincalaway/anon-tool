@@ -36,12 +36,41 @@ echo ""
 }}
 '''
 
-NODE_FUNC = r"""proxy_node_tools() {
+NODE_FUNC = r"""node_script_action() {
+	# $1 名称  $2 安装命令  $3 卸载命令  $4 依赖
+	local name="$1" install_cmd="$2" uninstall_cmd="$3" dep="${4:-curl}"
+	while true; do
+	  clear
+	  echo -e "${gl_kjlan}${name}${gl_bai}"
+	  echo -e "${gl_kjlan}------------------------"
+	  echo -e "${gl_kjlan}1. ${gl_bai}安装 / 管理"
+	  echo -e "${gl_kjlan}2. ${gl_bai}卸载"
+	  echo -e "${gl_kjlan}------------------------"
+	  echo -e "${gl_kjlan}0. ${gl_bai}返回上一级"
+	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  read -e -p "请输入你的选择: " node_choice
+	  case $node_choice in
+		1) clear ; send_stats "${name}安装" ; install $dep ; eval "$install_cmd" ;;
+		2) clear
+		   read -e -p "确定卸载 ${name} 吗？(y/N): " node_confirm
+		   case "$node_confirm" in
+			 [Yy]) send_stats "${name}卸载" ; install $dep ; eval "$uninstall_cmd" ;;
+			 *) echo "已取消" ;;
+		   esac
+		   ;;
+		0) return ;;
+		*) echo "无效的输入!" ;;
+	  esac
+	  break_end
+	done
+}
+
+proxy_node_tools() {
 
 	while true; do
 	  clear
 	  echo -e "节点搭建脚本合集"
-	  echo -e "${gl_huang}以下均为第三方开源一键脚本，运行前请自行了解其项目与用途，遵守当地法律法规${gl_bai}"
+	  echo -e "${gl_huang}以下均为第三方开源一键脚本，选择后可安装或卸载；运行前请自行了解其项目与用途，遵守当地法律法规${gl_bai}"
 	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}面板类"
 	  echo -e "${gl_kjlan}1.  ${gl_bai}3X-UI 面板 (MHSanaei)"
@@ -70,52 +99,51 @@ NODE_FUNC = r"""proxy_node_tools() {
 	  read -e -p "请输入你的选择: " sub_choice
 
 	  case $sub_choice in
-		  1) clear ; send_stats "3X-UI" ; install curl
-			 bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh)
-			 ;;
-		  2) clear ; send_stats "S-UI" ; install curl
-			 bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/alireza0/s-ui/master/install.sh)
-			 ;;
-		  3) clear ; send_stats "v2ray-agent" ; install wget
-			 wget -P /root -N --no-check-certificate "${gh_proxy}raw.githubusercontent.com/mack-a/v2ray-agent/master/install.sh" && chmod 700 /root/install.sh && /root/install.sh
-			 ;;
-		  4) clear ; send_stats "233boy sing-box" ; install wget
-			 bash <(wget -qO- -o- ${gh_proxy}github.com/233boy/sing-box/raw/main/install.sh)
-			 ;;
-		  5) clear ; send_stats "233boy Xray" ; install wget
-			 bash <(wget -qO- -o- ${gh_proxy}github.com/233boy/Xray/raw/main/install.sh)
-			 ;;
-		  6) clear ; send_stats "fscarmen sing-box" ; install wget
-			 bash <(wget -qO- ${gh_proxy}raw.githubusercontent.com/fscarmen/sing-box/main/sing-box.sh)
-			 ;;
-		  7) clear ; send_stats "sing-box-yg" ; install curl
-			 bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/yonggekkk/sing-box-yg/main/sb.sh)
-			 ;;
-		  8) clear ; send_stats "Hysteria2" ; install curl
-			 bash <(curl -fsSL https://get.hy2.sh/)
-			 ;;
-		  9) clear ; send_stats "ArgoX" ; install wget
-			 bash <(wget -qO- ${gh_proxy}raw.githubusercontent.com/fscarmen/argox/main/argox.sh)
-			 ;;
-		  10) clear ; send_stats "ArgoSBX" ; install curl
-			 bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/yonggekkk/argosbx/main/argosbx.sh)
-			 ;;
-		  11) clear ; send_stats "eooce sing-box" ; install curl
-			 bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/eooce/sing-box/main/sing-box.sh)
-			 ;;
-		  12) clear ; send_stats "Snell" ; install curl
-			 bash <(curl -fsSL https://menu.jinqians.com)
-			 ;;
-		  13) clear ; send_stats "Xray_bash_onekey" ; install curl
-			 bash <(curl -fsSL ${gh_proxy}github.com/hello-yunshu/Xray_bash_onekey/releases/latest/download/install.sh)
-			 ;;
-		  14) clear ; send_stats "NoBrand-OneClick" ; install curl ; cd ~
-			 curl -fsSLO ${gh_proxy}github.com/ike-sh/NoBrand-OneClick/releases/latest/download/install-nobrand.sh && bash install-nobrand.sh
-			 ;;
+		  1) node_script_action "3X-UI 面板" \
+				'bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh)' \
+				'x-ui uninstall' ;;
+		  2) node_script_action "S-UI 面板" \
+				'bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/alireza0/s-ui/master/install.sh)' \
+				's-ui uninstall' ;;
+		  3) node_script_action "v2ray-agent 八合一" \
+				'wget -P /root -N --no-check-certificate "${gh_proxy}raw.githubusercontent.com/mack-a/v2ray-agent/master/install.sh" && chmod 700 /root/install.sh && /root/install.sh' \
+				'echo -e "${gl_huang}即将打开 v2ray-agent 菜单，请选择 20 卸载脚本${gl_bai}"; sleep 2; if command -v vasma >/dev/null 2>&1; then vasma; else echo "未检测到 v2ray-agent"; fi' wget ;;
+		  4) node_script_action "sing-box (233boy)" \
+				'bash <(wget -qO- -o- ${gh_proxy}github.com/233boy/sing-box/raw/main/install.sh)' \
+				'if [ -d /etc/sing-box/sh ]; then sing-box uninstall; else echo "未检测到 233boy sing-box"; fi' wget ;;
+		  5) node_script_action "Xray (233boy)" \
+				'bash <(wget -qO- -o- ${gh_proxy}github.com/233boy/Xray/raw/main/install.sh)' \
+				'if [ -d /etc/xray/sh ]; then xray uninstall; else echo "未检测到 233boy Xray"; fi' wget ;;
+		  6) node_script_action "sing-box 全家桶 (fscarmen)" \
+				'bash <(wget -qO- ${gh_proxy}raw.githubusercontent.com/fscarmen/sing-box/main/sing-box.sh)' \
+				'bash <(wget -qO- ${gh_proxy}raw.githubusercontent.com/fscarmen/sing-box/main/sing-box.sh) -u' wget ;;
+		  7) node_script_action "sing-box-yg (yonggekkk)" \
+				'bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/yonggekkk/sing-box-yg/main/sb.sh)' \
+				'echo -e "${gl_huang}即将打开 sing-box-yg 菜单，请选择 2 删除卸载 Sing-box${gl_bai}"; sleep 2; bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/yonggekkk/sing-box-yg/main/sb.sh)' ;;
+		  8) node_script_action "Hysteria2 官方" \
+				'bash <(curl -fsSL https://get.hy2.sh/)' \
+				'bash <(curl -fsSL https://get.hy2.sh/) --remove; rm -rf /etc/hysteria; userdel -r hysteria 2>/dev/null; rm -f /etc/systemd/system/hysteria-server*.service; systemctl daemon-reload' ;;
+		  9) node_script_action "ArgoX (fscarmen)" \
+				'bash <(wget -qO- ${gh_proxy}raw.githubusercontent.com/fscarmen/argox/main/argox.sh)' \
+				'bash <(wget -qO- ${gh_proxy}raw.githubusercontent.com/fscarmen/argox/main/argox.sh) -u' wget ;;
+		  10) node_script_action "ArgoSBX (yonggekkk)" \
+				'echo "ArgoSBX 通过协议变量安装，例如: vlpt=\"\" hypt=\"\" anpt=\"\" （值留空为随机端口）"; read -e -p "输入协议变量 (回车默认 vlpt=\"\" hypt=\"\" anpt=\"\"): " agsbx_vars; [ -z "$agsbx_vars" ] && agsbx_vars="vlpt= hypt= anpt="; eval "export $agsbx_vars"; bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/yonggekkk/argosbx/main/argosbx.sh)' \
+				'bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/yonggekkk/argosbx/main/argosbx.sh) del' ;;
+		  11) node_script_action "sing-box 四合一 (老王 eooce)" \
+				'bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/eooce/sing-box/main/sing-box.sh)' \
+				'bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/eooce/sing-box/main/sing-box.sh) -u' ;;
+		  12) node_script_action "Snell (jinqians)" \
+				'bash <(curl -fsSL https://menu.jinqians.com)' \
+				'echo -e "${gl_huang}即将打开 Snell 菜单：5 卸载 Snell，6 卸载 SS-2022，7 卸载 ShadowTLS${gl_bai}"; sleep 2; bash <(curl -fsSL https://menu.jinqians.com)' ;;
+		  13) node_script_action "Xray_bash_onekey (hello-yunshu)" \
+				'bash <(curl -fsSL ${gh_proxy}github.com/hello-yunshu/Xray_bash_onekey/releases/latest/download/install.sh)' \
+				'bash <(curl -fsSL ${gh_proxy}github.com/hello-yunshu/Xray_bash_onekey/releases/latest/download/install.sh) --uninstall' ;;
+		  14) node_script_action "NoBrand (ike-sh)" \
+				'cd ~ && curl -fsSLO ${gh_proxy}github.com/ike-sh/NoBrand-OneClick/releases/latest/download/install-nobrand.sh && bash install-nobrand.sh' \
+				'if command -v nobrand >/dev/null 2>&1; then nobrand uninstall; else echo "未检测到 NoBrand"; fi' ;;
 		  0) kejilion ;;
 		  *) echo "无效的输入!" ;;
 	  esac
-	  break_end
 	done
 }
 

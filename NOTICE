@@ -1,0 +1,13 @@
+anon-tool
+Copyright 2026 sincalaway
+
+This product is a modified version of KEJILION.SH (https://github.com/kejilion/sh),
+Copyright kejilion, licensed under the Apache License, Version 2.0.
+
+Changes from upstream (applied by tools/rebrand.py):
+- Renamed main script kejilion.sh -> anon-tool.sh and rebranded menu/logo text
+- Self-update, changelog and helper-script downloads point to github.com/sincalaway/anon-tool
+- Usage statistics (send_stats) removed and disabled by default
+- CN/IPv6 GitHub proxy is configurable via ANON_GH_PROXY (default https://ghfast.top/)
+- Advertising/affiliate menu replaced with an About page
+- Upstream CI workflows and translated READMEs removed

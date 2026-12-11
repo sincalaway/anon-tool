@@ -313,7 +313,7 @@ echo
 echo -e "${gl_line}────────────────────────────────${gl_bai}"
 anon_item "$gl_lv" "00." "脚本更新        ${gl_hong}0.  ${gl_bai}退出脚本"
 echo -e "${gl_line}────────────────────────────────${gl_bai}"
-read -e -p "$(echo -e "${gl_kjlan}»${gl_bai} 请输入你的选择: ")" choice
+read -e -p $'\001\033[1;38;5;81m\002»\001\033[0m\002 请输入你的选择: ' choice
 '''
 
 def apply_ui(t: str) -> str:
@@ -400,6 +400,19 @@ def apply_oracle_fw(t: str) -> str:
 
 PINS = {}
 
+def apply_tty(t: str) -> str:
+    # When stdin is not the keyboard (curl | bash, redirected, EOF), every read returned at
+    # once and the main menu redrew forever: "无效的输入" + 按任意键无效 + heavy CPU.
+    # Run the interactive menu with input from the real terminal, and quit on EOF.
+    t = t.replace('\tkejilion_sh\nelse', '\tif [ ! -t 0 ] && (: < /dev/tty) 2>/dev/null; then\n\t\tkejilion_sh < /dev/tty\n\telse\n\t\tkejilion_sh\n\tfi\nelse', 1)
+    t = re.sub(r'(?m)^(\t  read -n 1 -s -r -p "")$', r'\1 || exit 0', t, count=1)
+    start = t.find("\nkejilion_sh() {")
+    if start != -1:
+        m = re.compile(r'(?m)^(read -e -p .*\bchoice)$').search(t, start)
+        if m and m.start() - start < 8000:
+            t = t[:m.end()] + " || { echo; exit 0; }" + t[m.end():]
+    return t
+
 def transform_sh(t: str) -> str:
     # 1. self-hosted files -> own repo (main branch only; commit-pinned refs stay upstream)
     t = t.replace("raw.githubusercontent.com/kejilion/sh/refs/heads/main/", RAW)
@@ -455,6 +468,8 @@ def transform_sh(t: str) -> str:
     t = apply_fixes(t)
     # 11. Oracle menu: one-click system firewall removal
     t = apply_oracle_fw(t)
+    # 12. no-tty / EOF safety for interactive reads
+    t = apply_tty(t)
     return t
 
 def main():

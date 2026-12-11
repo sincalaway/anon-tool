@@ -2070,7 +2070,7 @@ break_end() {
 		  echo -e "${gl_hong}操作失败，请检查上方错误${gl_bai}"
 	  fi
 	  echo "按任意键继续..."
-	  read -n 1 -s -r -p ""
+	  read -n 1 -s -r -p "" || exit 0
 	  echo ""
 	  clear
 }
@@ -37105,7 +37105,7 @@ echo
 echo -e "${gl_line}────────────────────────────────${gl_bai}"
 anon_item "$gl_lv" "00." "脚本更新        ${gl_hong}0.  ${gl_bai}退出脚本"
 echo -e "${gl_line}────────────────────────────────${gl_bai}"
-read -e -p "$(echo -e "${gl_kjlan}»${gl_bai} 请输入你的选择: ")" choice
+read -e -p $'\001\033[1;38;5;81m\002»\001\033[0m\002 请输入你的选择: ' choice || { echo; exit 0; }
 
 case $choice in
   1) linux_info ;;
@@ -37211,7 +37211,11 @@ kpanel_backup_center_dispatch() {
 
 if [ "$#" -eq 0 ]; then
 	# 如果没有参数，运行交互式逻辑
-	kejilion_sh
+	if [ ! -t 0 ] && (: < /dev/tty) 2>/dev/null; then
+		kejilion_sh < /dev/tty
+	else
+		kejilion_sh
+	fi
 else
 	# 如果有参数，执行相应函数
 	case $1 in

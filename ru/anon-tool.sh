@@ -374,7 +374,7 @@ enable() {
 break_end() {
 	  echo -e "${gl_lv}Операция завершена${gl_bai}"
 	  echo "Нажмите любую клавишу, чтобы продолжить ..."
-	  read -n 1 -s -r -p ""
+	  read -n 1 -s -r -p "" || exit 0
 	  echo ""
 	  clear
 }
@@ -12079,7 +12079,7 @@ echo -e "${gl_kjlan}00.  ${gl_bai}Обновление скрипта"
 echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo -e "${gl_kjlan}0.   ${gl_bai}Выход сценария"
 echo -e "${gl_line}────────────────────────────────${gl_bai}"
-read -e -p "Пожалуйста, введите свой выбор:" choice
+read -e -p "Пожалуйста, введите свой выбор:" choice || { echo; exit 0; }
 
 case $choice in
   1) linux_ps ;;
@@ -12162,7 +12162,11 @@ echo "Block IP K Zzip 177.5.25.36 | K Block IP 177.5.25.36"
 
 if [ "$#" -eq 0 ]; then
 	# Если параметров нет, запустите интерактивную логику
-	kejilion_sh
+	if [ ! -t 0 ] && (: < /dev/tty) 2>/dev/null; then
+		kejilion_sh < /dev/tty
+	else
+		kejilion_sh
+	fi
 else
 	# Если есть параметры, выполните соответствующую функцию
 	case $1 in

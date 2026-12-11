@@ -374,7 +374,7 @@ enable() {
 break_end() {
 	  echo -e "${gl_lv}عملیات کامل شد${gl_bai}"
 	  echo "برای ادامه ... هر کلید را فشار دهید ..."
-	  read -n 1 -s -r -p ""
+	  read -n 1 -s -r -p "" || exit 0
 	  echo ""
 	  clear
 }
@@ -12050,7 +12050,7 @@ echo -e "${gl_kjlan}00.  ${gl_bai}به روزرسانی اسکریپت"
 echo -e "${gl_line}────────────────────────────────${gl_bai}"
 echo -e "${gl_kjlan}0.   ${gl_bai}اسکریپت خروجی"
 echo -e "${gl_line}────────────────────────────────${gl_bai}"
-read -e -p "لطفا انتخاب خود را وارد کنید:" choice
+read -e -p "لطفا انتخاب خود را وارد کنید:" choice || { echo; exit 0; }
 
 case $choice in
   1) linux_ps ;;
@@ -12133,7 +12133,11 @@ echo "Block IP K Zzip 177.5.25.36 | K بلوک IP 177.5.25.36"
 
 if [ "$#" -eq 0 ]; then
 	# اگر پارامتری وجود ندارد ، منطق تعاملی را اجرا کنید
-	kejilion_sh
+	if [ ! -t 0 ] && (: < /dev/tty) 2>/dev/null; then
+		kejilion_sh < /dev/tty
+	else
+		kejilion_sh
+	fi
 else
 	# اگر پارامترهایی وجود دارد ، عملکرد مربوطه را اجرا کنید
 	case $1 in

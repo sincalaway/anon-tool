@@ -36929,6 +36929,12 @@ proxy_node_tools() {
 	  echo -e "${gl_kjlan}9.  ${gl_bai}ArgoX: Argo 隧道 + Xray (fscarmen)"
 	  echo -e "${gl_kjlan}10. ${gl_bai}ArgoSBX 无交互小钢炮 (yonggekkk)"
 	  echo -e "${gl_kjlan}------------------------"
+	  echo -e "${gl_kjlan}近期新增"
+	  echo -e "${gl_kjlan}11. ${gl_bai}sing-box 四合一 Reality/HY2/TUIC/Argo (老王 eooce)"
+	  echo -e "${gl_kjlan}12. ${gl_bai}Snell v4/v5/v6 + SS2022 + ShadowTLS (jinqians)"
+	  echo -e "${gl_kjlan}13. ${gl_bai}Xray Reality/TLS/xHTTP + Nginx 管理脚本 (hello-yunshu)"
+	  echo -e "${gl_kjlan}14. ${gl_bai}NoBrand: Mieru/Snell/HY2/TUIC/Reality (ike-sh)"
+	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}0.  ${gl_bai}返回主菜单"
 	  echo -e "${gl_kjlan}------------------------${gl_bai}"
 	  read -e -p "请输入你的选择: " sub_choice
@@ -36963,6 +36969,18 @@ proxy_node_tools() {
 			 ;;
 		  10) clear ; send_stats "ArgoSBX" ; install curl
 			 bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/yonggekkk/argosbx/main/argosbx.sh)
+			 ;;
+		  11) clear ; send_stats "eooce sing-box" ; install curl
+			 bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/eooce/sing-box/main/sing-box.sh)
+			 ;;
+		  12) clear ; send_stats "Snell" ; install curl
+			 bash <(curl -fsSL https://menu.jinqians.com)
+			 ;;
+		  13) clear ; send_stats "Xray_bash_onekey" ; install curl
+			 bash <(curl -fsSL ${gh_proxy}github.com/hello-yunshu/Xray_bash_onekey/releases/latest/download/install.sh)
+			 ;;
+		  14) clear ; send_stats "NoBrand-OneClick" ; install curl ; cd ~
+			 curl -fsSLO ${gh_proxy}github.com/ike-sh/NoBrand-OneClick/releases/latest/download/install-nobrand.sh && bash install-nobrand.sh
 			 ;;
 		  0) kejilion ;;
 		  *) echo "无效的输入!" ;;

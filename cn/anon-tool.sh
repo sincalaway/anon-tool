@@ -36906,6 +36906,71 @@ done
 
 
 
+proxy_node_tools() {
+
+	while true; do
+	  clear
+	  echo -e "节点搭建脚本合集"
+	  echo -e "${gl_huang}以下均为第三方开源一键脚本，运行前请自行了解其项目与用途，遵守当地法律法规${gl_bai}"
+	  echo -e "${gl_kjlan}------------------------"
+	  echo -e "${gl_kjlan}面板类"
+	  echo -e "${gl_kjlan}1.  ${gl_bai}3X-UI 面板 (MHSanaei)"
+	  echo -e "${gl_kjlan}2.  ${gl_bai}S-UI 面板 (sing-box 内核, alireza0)"
+	  echo -e "${gl_kjlan}------------------------"
+	  echo -e "${gl_kjlan}多协议一键脚本"
+	  echo -e "${gl_kjlan}3.  ${gl_bai}v2ray-agent 八合一脚本 (mack-a)"
+	  echo -e "${gl_kjlan}4.  ${gl_bai}sing-box 一键脚本 (233boy)"
+	  echo -e "${gl_kjlan}5.  ${gl_bai}Xray 一键脚本 (233boy)"
+	  echo -e "${gl_kjlan}6.  ${gl_bai}sing-box 全家桶 (fscarmen)"
+	  echo -e "${gl_kjlan}7.  ${gl_bai}sing-box-yg 精装桶 (yonggekkk)"
+	  echo -e "${gl_kjlan}------------------------"
+	  echo -e "${gl_kjlan}单协议 / 隧道"
+	  echo -e "${gl_kjlan}8.  ${gl_bai}Hysteria2 官方安装脚本"
+	  echo -e "${gl_kjlan}9.  ${gl_bai}ArgoX: Argo 隧道 + Xray (fscarmen)"
+	  echo -e "${gl_kjlan}10. ${gl_bai}ArgoSBX 无交互小钢炮 (yonggekkk)"
+	  echo -e "${gl_kjlan}------------------------"
+	  echo -e "${gl_kjlan}0.  ${gl_bai}返回主菜单"
+	  echo -e "${gl_kjlan}------------------------${gl_bai}"
+	  read -e -p "请输入你的选择: " sub_choice
+
+	  case $sub_choice in
+		  1) clear ; send_stats "3X-UI" ; install curl
+			 bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh)
+			 ;;
+		  2) clear ; send_stats "S-UI" ; install curl
+			 bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/alireza0/s-ui/master/install.sh)
+			 ;;
+		  3) clear ; send_stats "v2ray-agent" ; install wget
+			 wget -P /root -N --no-check-certificate "${gh_proxy}raw.githubusercontent.com/mack-a/v2ray-agent/master/install.sh" && chmod 700 /root/install.sh && /root/install.sh
+			 ;;
+		  4) clear ; send_stats "233boy sing-box" ; install wget
+			 bash <(wget -qO- -o- ${gh_proxy}github.com/233boy/sing-box/raw/main/install.sh)
+			 ;;
+		  5) clear ; send_stats "233boy Xray" ; install wget
+			 bash <(wget -qO- -o- ${gh_proxy}github.com/233boy/Xray/raw/main/install.sh)
+			 ;;
+		  6) clear ; send_stats "fscarmen sing-box" ; install wget
+			 bash <(wget -qO- ${gh_proxy}raw.githubusercontent.com/fscarmen/sing-box/main/sing-box.sh)
+			 ;;
+		  7) clear ; send_stats "sing-box-yg" ; install curl
+			 bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/yonggekkk/sing-box-yg/main/sb.sh)
+			 ;;
+		  8) clear ; send_stats "Hysteria2" ; install curl
+			 bash <(curl -fsSL https://get.hy2.sh/)
+			 ;;
+		  9) clear ; send_stats "ArgoX" ; install wget
+			 bash <(wget -qO- ${gh_proxy}raw.githubusercontent.com/fscarmen/argox/main/argox.sh)
+			 ;;
+		  10) clear ; send_stats "ArgoSBX" ; install curl
+			 bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/yonggekkk/argosbx/main/argosbx.sh)
+			 ;;
+		  0) kejilion ;;
+		  *) echo "无效的输入!" ;;
+	  esac
+	  break_end
+	done
+}
+
 kejilion_sh() {
 while true; do
 clear
@@ -36936,6 +37001,7 @@ echo -e "${gl_kjlan}13.  ${gl_bai}系统工具"
 echo -e "${gl_kjlan}14.  ${gl_bai}服务器集群控制"
 echo -e "${gl_kjlan}15.  ${gl_bai}关于本项目"
 echo -e "${gl_kjlan}16.  ${gl_bai}游戏开服脚本合集"
+echo -e "${gl_kjlan}18.  ${gl_bai}节点搭建脚本合集"
 echo -e "${gl_kjlan}------------------------${gl_bai}"
 echo -e "${gl_huang}17.  ${gl_bai}KPanel Web管理面板 ${kpanel_menu_status}"
 echo -e "${gl_hui}     kejilion.sh 的现代化网页管理界面${gl_bai}"
@@ -36965,6 +37031,7 @@ case $choice in
   14) linux_cluster ;;
   15) kejilion_Affiliates ;;
   16) games_server_tools ;;
+  18) proxy_node_tools ;;
   17) linux_panel kpanel ;;
   00) kejilion_update ;;
   0) clear ; exit ;;

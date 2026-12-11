@@ -330,6 +330,36 @@ def apply_ui(t: str) -> str:
             t = t[:a] + MAIN_MENU_CN + t[b:]
     return t
 
+def apply_fixes(t: str) -> str:
+    # iptables_open: upstream saved the OLD rules before flushing, so @reboot restored the
+    # old REJECT rules (e.g. Oracle Cloud images). Save after opening instead.
+    old = """	install iptables || return 1
+	save_iptables_rules || return 1
+	iptables -P INPUT ACCEPT || return 1
+	iptables -P FORWARD ACCEPT || return 1
+	iptables -P OUTPUT ACCEPT || return 1
+	iptables -F || return 1
+
+	ip6tables -P INPUT ACCEPT || return 1
+	ip6tables -P FORWARD ACCEPT || return 1
+	ip6tables -P OUTPUT ACCEPT || return 1
+	ip6tables -F || return 1
+"""
+    new = """	install iptables || return 1
+	iptables -P INPUT ACCEPT || return 1
+	iptables -P FORWARD ACCEPT || return 1
+	iptables -P OUTPUT ACCEPT || return 1
+	iptables -F || return 1
+
+	ip6tables -P INPUT ACCEPT || return 1
+	ip6tables -P FORWARD ACCEPT || return 1
+	ip6tables -P OUTPUT ACCEPT || return 1
+	ip6tables -F || return 1
+	# anon-tool: 先放行再保存，避免重启后恢复旧的拦截规则
+	save_iptables_rules || return 1
+"""
+    return t.replace(old, new)
+
 PINS = {}
 
 def transform_sh(t: str) -> str:
@@ -383,6 +413,8 @@ def transform_sh(t: str) -> str:
     t = apply_supply_chain(t)
     # 9. UI: palette, thin separators, grouped Chinese main menu
     t = apply_ui(t)
+    # 10. bug fixes
+    t = apply_fixes(t)
     return t
 
 def main():

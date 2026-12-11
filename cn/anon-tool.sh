@@ -2591,7 +2591,6 @@ iptables_open() {
 		kpanel_app_with_lock system iptables_open "$@"; return $?
 	fi
 	install iptables || return 1
-	save_iptables_rules || return 1
 	iptables -P INPUT ACCEPT || return 1
 	iptables -P FORWARD ACCEPT || return 1
 	iptables -P OUTPUT ACCEPT || return 1
@@ -2601,6 +2600,8 @@ iptables_open() {
 	ip6tables -P FORWARD ACCEPT || return 1
 	ip6tables -P OUTPUT ACCEPT || return 1
 	ip6tables -F || return 1
+	# anon-tool: 先放行再保存，避免重启后恢复旧的拦截规则
+	save_iptables_rules || return 1
 
 }
 

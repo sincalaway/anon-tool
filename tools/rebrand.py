@@ -292,8 +292,8 @@ def _menu_block(W, ncol, COL=24, ind="\t"):
         txt = f"{num:<4}{label}"
         out = f"\\033[1;38;5;{color}m{num:<4}\\033[0m{label}"
         return out if last else out + " " * max(1, COL - 2 - _dw(txt))
-    L = [f"_P=$(( (_cols - {W}) / 2 )); (( _P < 0 )) && _P=0", "printf -v _pad '%*s' \"$_P\" ''", "echo"]
-    lp = " " * ((W - max(_dw(x) for x in MENU_LOGO)) // 2)
+    L = ["_P=0  # anon-tool: 全部菜单统一靠左", "printf -v _pad '%*s' \"$_P\" ''", "echo"]
+    lp = ""
     L.append(r"""_i=0
 for _line in "${_logo[@]}"; do
 	_out=""
@@ -307,11 +307,11 @@ done""".replace("@LP@", lp))
     if ncol == 1:
         s1 = "anon-tool 脚本工具箱 vX.X.XX"
         s2 = "输入 anon 快速启动"
-        L.append('echo -e "${_pad}%s${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_bai}"' % (" " * max(0, (W - _dw(s1)) // 2)))
-        L.append('echo -e "${_pad}%s${gl_hui}输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"' % (" " * max(0, (W - _dw(s2)) // 2)))
+        L.append('echo -e "${_pad}%s${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_bai}"' % "")
+        L.append('echo -e "${_pad}%s${gl_hui}输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"' % "")
     else:
         sub = "anon-tool 脚本工具箱 vX.X.XX  ·  输入 anon 快速启动"
-        sp = " " * max(0, (W - _dw(sub)) // 2)
+        sp = ""
         L.append('echo -e "${_pad}%s${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"' % sp)
     for bg, col, title, items in MENU_SECS:
         bar = f" ▍{title}"
@@ -324,12 +324,12 @@ done""".replace("@LP@", lp))
             else:
                 rows[-1].append((num, lab))
         for r in rows:
-            line = "  " + "".join(cell(col, *c, last=(i == len(r) - 1)) for i, c in enumerate(r))
+            line = "".join(cell(col, *c, last=(i == len(r) - 1)) for i, c in enumerate(r))
             L.append(f'echo -e "${{_pad}}{line}"')
     sep = "─" * W
     L.append('echo')
     L.append(f'echo -e "${{_pad}}${{gl_line}}{sep}${{gl_bai}}"')
-    L.append('echo -e "${_pad}  ' + cell("114", "00.", "脚本更新") + cell("203", "0.", "退出脚本", last=True) + '"')
+    L.append('echo -e "${_pad}' + cell("114", "00.", "脚本更新") + cell("203", "0.", "退出脚本", last=True) + '"')
     L.append(f'echo -e "${{_pad}}${{gl_line}}{sep}${{gl_bai}}"')
     return "\n".join(ind + x.replace("\n", "\n" + ind) for x in L)
 
@@ -345,7 +345,7 @@ def _build_main_menu_cn():
     L.append("else")
     L.append(_menu_block(36, 1))
     L.append("fi")
-    L.append("read -e -p \"$_pad  \"$'\\001\\033[1;38;5;81m\\002»\\001\\033[0m\\002 请输入你的选择: ' choice")
+    L.append("read -e -p \"$_pad\"$'\\001\\033[1;38;5;81m\\002»\\001\\033[0m\\002 请输入你的选择: ' choice")
     return "\n".join(L) + "\n"
 
 MAIN_MENU_CN = _build_main_menu_cn()

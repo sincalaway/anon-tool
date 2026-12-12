@@ -787,6 +787,50 @@ def apply_app_block(t: str) -> str:
                   'resolve_app_config() {\n\tlocal name="$1" local_only=0\n\tanon_app_blocked "${name#local:}" && { echo -e "${gl_hong}错误: ${gl_bai}${name} 已从应用市场移除" >&2; return 1; }\n', 1)
     return t
 
+# user request 2026-12-12: drop app market 76/77 and the terminal games in 基础工具
+REMOVE_ITEMS = [("linux_tools", ["26", "27", "28"], []), ("linux_panel", ["76", "77"], ["dosgame", "xunlei"])]
+
+def _func_span(L, name):
+    s = next((i for i, l in enumerate(L) if re.match(rf'^{name}\(\) \{{', l)), -1)
+    if s < 0:
+        return -1, -1
+    e = next((i for i in range(s + 1, len(L)) if L[i] == "}"), -1)
+    return s, e
+
+def apply_remove_items(t: str) -> str:
+    L = t.split("\n")
+    for fn, nums, names in REMOVE_ITEMS:
+        s, e = _func_span(L, fn)
+        if s < 0:
+            continue
+        seg = r'(?:' + "|".join(nums) + r')'
+        item_re = re.compile(r'\$\{gl_kjlan\}' + seg + r'\.[ \t]*\$\{(?:gl_bai|color\d+)\}.*?(?=\$\{gl_kjlan\}\d+\.|"[ \t]*$)')
+        lab_re = re.compile(r'^[ \t]*' + seg + (r'(?:\|(?:' + "|".join(names) + r'))?' if names else '') + r'\)[ \t]*$')
+        out, i = [], s
+        while i <= e:
+            l = L[i]
+            if l.lstrip().startswith('echo -e "${gl_kjlan}') and item_re.search(l):
+                nl = item_re.sub("", l)
+                body = re.match(r'^[ \t]*echo -e "(.*)"[ \t]*$', nl)
+                if body and not re.sub(r'\$\{gl_\w+\}', '', body.group(1)).strip():
+                    i += 1; continue
+                out.append(nl.rstrip()); i += 1; continue
+            if lab_re.match(l):
+                depth, j = 0, i + 1
+                while j <= e:
+                    x = L[j].strip()
+                    if re.match(r'^case\b', x): depth += 1
+                    elif x == "esac": depth -= 1
+                    elif x == ";;" and depth == 0: break
+                    j += 1
+                i = j + 1; continue
+            out.append(l); i += 1
+        L = L[:s] + out + L[e + 1:]
+    t = "\n".join(L)
+    t = t.replace(" cmatrix sl bastet nsnake ninvaders ", " cmatrix sl ")
+    t = t.replace("全部安装（不含屏保和游戏）", "全部安装（不含屏保）")
+    return t
+
 def apply_submenu_ui(t: str) -> str:
     if "\nkejilion_sh() {" not in t or "anon_title() {" in t:
         return t
@@ -912,6 +956,7 @@ def transform_sh(t: str) -> str:
     # 14. AllinSSL restart policy, Dufs login
     t = apply_v3(t)
     # 15. submenus: title bars, adaptive thin lines, colored numbers, » prompt
+    t = apply_remove_items(t)
     t = apply_submenu_ui(t)
     # 15b. app market: removed apps
     t = apply_app_block(t)

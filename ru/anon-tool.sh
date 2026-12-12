@@ -6043,7 +6043,7 @@ linux_tools() {
 	  anon_line
 	  anon_items "${gl_kjlan}11." "BTOP Modern Monitoring Tools${gl_huang}★${gl_bai}" "${gl_kjlan}12." "Инструмент управления файлами диапазона" "${gl_kjlan}13." "инструмент просмотра диска NCDU" "${gl_kjlan}14." "FZF Global Search Tool" "${gl_kjlan}15." "VIM Текстовый редактор" "${gl_kjlan}16." "Нано текстовый редактор${gl_huang}★${gl_bai}" "${gl_kjlan}17." "система управления версией GIT"
 	  anon_line
-	  anon_items "${gl_kjlan}21." "Гарантия экрана матрицы" "${gl_kjlan}22." "Охрана экрана поезда" "${gl_kjlan}26." "Tetris игра" "${gl_kjlan}27." "Игра змеи" "${gl_kjlan}28." "Space Invader Game"
+	  anon_items "${gl_kjlan}21." "Гарантия экрана матрицы" "${gl_kjlan}22." "Охрана экрана поезда"
 	  anon_line
 	  anon_items "${gl_kjlan}31." "Установить все" "${gl_kjlan}32." "Все инсталляции (за исключением экранов и игр)${gl_huang}★${gl_bai}" "${gl_kjlan}33." "Удалить все"
 	  anon_line
@@ -6211,32 +6211,11 @@ linux_tools() {
 			  sl
 			  send_stats "Установить Sl"
 			  ;;
-			26)
-			  clear
-			  install bastet
-			  clear
-			  bastet
-			  send_stats "Установите Bastet"
-			  ;;
-			27)
-			  clear
-			  install nsnake
-			  clear
-			  nsnake
-			  send_stats "Установите NSNake"
-			  ;;
-			28)
-			  clear
-			  install ninvaders
-			  clear
-			  ninvaders
-			  send_stats "Установите Ninvaders"
-			  ;;
 
 		  31)
 			  clear
 			  send_stats "Установить все"
-			  install curl wget sudo socat htop iftop unzip tar tmux ffmpeg btop ranger ncdu fzf cmatrix sl bastet nsnake ninvaders vim nano git
+			  install curl wget sudo socat htop iftop unzip tar tmux ffmpeg btop ranger ncdu fzf cmatrix sl vim nano git
 			  ;;
 
 		  32)
@@ -6249,7 +6228,7 @@ linux_tools() {
 		  33)
 			  clear
 			  send_stats "Удалить все"
-			  remove htop iftop tmux ffmpeg btop ranger ncdu fzf cmatrix sl bastet nsnake ninvaders vim nano git
+			  remove htop iftop tmux ffmpeg btop ranger ncdu fzf cmatrix sl vim nano git
 			  ;;
 
 		  41)

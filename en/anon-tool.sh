@@ -14701,9 +14701,9 @@ linux_tools() {
 	  anon_line
 	  anon_items "${gl_kjlan}11." "btop 现代化监控工具 ${gl_huang}★${gl_bai}" "${gl_kjlan}12." "ranger 文件管理工具" "${gl_kjlan}13." "ncdu 磁盘占用查看工具" "${gl_kjlan}14." "fzf 全局搜索工具" "${gl_kjlan}15." "vim 文本编辑器" "${gl_kjlan}16." "nano 文本编辑器 ${gl_huang}★${gl_bai}" "${gl_kjlan}17." "git 版本控制系统"
 	  anon_line
-	  anon_items "${gl_kjlan}21." "黑客帝国屏保" "${gl_kjlan}22." "跑火车屏保" "${gl_kjlan}26." "俄罗斯方块小游戏" "${gl_kjlan}27." "贪吃蛇小游戏" "${gl_kjlan}28." "太空入侵者小游戏"
+	  anon_items "${gl_kjlan}21." "黑客帝国屏保" "${gl_kjlan}22." "跑火车屏保"
 	  anon_line
-	  anon_items "${gl_kjlan}31." "全部安装" "${gl_kjlan}32." "全部安装（不含屏保和游戏）${gl_huang}★${gl_bai}" "${gl_kjlan}33." "全部卸载"
+	  anon_items "${gl_kjlan}31." "全部安装" "${gl_kjlan}32." "全部安装（不含屏保）${gl_huang}★${gl_bai}" "${gl_kjlan}33." "全部卸载"
 	  anon_line
 	  anon_items "${gl_kjlan}41." "安装指定工具" "${gl_kjlan}42." "卸载指定工具"
 	  anon_line
@@ -14869,33 +14869,12 @@ linux_tools() {
 			  sl
 			  send_stats "安装sl"
 			  ;;
-			26)
-			  clear
-			  install bastet
-			  clear
-			  bastet
-			  send_stats "安装bastet"
-			  ;;
-			27)
-			  clear
-			  install nsnake
-			  clear
-			  nsnake
-			  send_stats "安装nsnake"
-			  ;;
 
-			28)
-			  clear
-			  install ninvaders
-			  clear
-			  ninvaders
-			  send_stats "安装ninvaders"
-			  ;;
 
 		  31)
 			  clear
 			  send_stats "全部安装"
-			  install curl wget sudo socat htop iftop unzip tar tmux ffmpeg btop ranger ncdu fzf cmatrix sl bastet nsnake ninvaders vim nano git
+			  install curl wget sudo socat htop iftop unzip tar tmux ffmpeg btop ranger ncdu fzf cmatrix sl vim nano git
 			  ;;
 
 		  32)
@@ -14908,7 +14887,7 @@ linux_tools() {
 		  33)
 			  clear
 			  send_stats "全部卸载"
-			  remove htop iftop tmux ffmpeg btop ranger ncdu fzf cmatrix sl bastet nsnake ninvaders vim nano git
+			  remove htop iftop tmux ffmpeg btop ranger ncdu fzf cmatrix sl vim nano git
 			  ;;
 
 		  41)
@@ -26204,7 +26183,7 @@ while true; do
 	  anon_line
 	  anon_items "${gl_kjlan}61." "${color61}在线翻译服务器" "${gl_kjlan}62." "${color62}RAGFlow大模型知识库" "${gl_kjlan}63." "${color63}OpenWebUI自托管AI平台 ${gl_huang}★${gl_bai}" "${gl_kjlan}64." "${color64}it-tools工具箱" "${gl_kjlan}65." "${color65}n8n自动化工作流平台 ${gl_huang}★${gl_bai}" "${gl_kjlan}66." "${color66}yt-dlp视频下载工具" "${gl_kjlan}67." "${color67}ddns-go动态DNS管理工具 ${gl_huang}★${gl_bai}" "${gl_kjlan}68." "${color68}AllinSSL证书管理平台" "${gl_kjlan}69." "${color69}SFTPGo文件传输工具" "${gl_kjlan}70." "${color70}AstrBot聊天机器人框架"
 	  anon_line
-	  anon_items "${gl_kjlan}71." "${color71}Navidrome私有音乐服务器" "${gl_kjlan}72." "${color72}bitwarden密码管理器 ${gl_huang}★${gl_bai}" "${gl_kjlan}73." "${color73}LibreTV私有影视" "${gl_kjlan}74." "${color74}MoonTV私有影视" "${gl_kjlan}75." "${color75}Melody音乐精灵" "${gl_kjlan}76." "${color76}在线DOS老游戏" "${gl_kjlan}77." "${color77}迅雷离线下载工具" "${gl_kjlan}78." "${color78}PandaWiki智能文档管理系统" "${gl_kjlan}79." "${color79}Beszel服务器监控" "${gl_kjlan}80." "${color80}linkwarden书签管理"
+	  anon_items "${gl_kjlan}71." "${color71}Navidrome私有音乐服务器" "${gl_kjlan}72." "${color72}bitwarden密码管理器 ${gl_huang}★${gl_bai}" "${gl_kjlan}73." "${color73}LibreTV私有影视" "${gl_kjlan}74." "${color74}MoonTV私有影视" "${gl_kjlan}75." "${color75}Melody音乐精灵" "${gl_kjlan}78." "${color78}PandaWiki智能文档管理系统" "${gl_kjlan}79." "${color79}Beszel服务器监控" "${gl_kjlan}80." "${color80}linkwarden书签管理"
 	  anon_line
 	  anon_items "${gl_kjlan}81." "${color81}JitsiMeet视频会议" "${gl_kjlan}82." "${color82}gpt-load高性能AI透明代理" "${gl_kjlan}83." "${color83}komari服务器监控工具" "${gl_kjlan}84." "${color84}Wallos个人财务管理工具" "${gl_kjlan}85." "${color85}immich图片视频管理器" "${gl_kjlan}86." "${color86}jellyfin媒体管理系统" "${gl_kjlan}87." "${color87}SyncTV一起看片神器" "${gl_kjlan}88." "${color88}Owncast自托管直播平台" "${gl_kjlan}89." "${color89}FileCodeBox文件快递" "${gl_kjlan}90." "${color90}matrix去中心化聊天协议"
 	  anon_line
@@ -28465,65 +28444,7 @@ while true; do
 		  ;;
 
 
-	  76|dosgame)
 
-		local app_id="76"
-		local docker_name="dosgame"
-		local docker_img="oldiy/dosgame-web-docker:latest"
-		local docker_port=8076
-
-		docker_rum() {
-			docker run -d \
-				--name dosgame \
-				--restart=always \
-				-p ${docker_port}:262 \
-				oldiy/dosgame-web-docker:latest
-
-		}
-
-		local docker_describe="是一个中文DOS游戏合集网站"
-		local docker_url="官网介绍: ${gh_https_url}github.com/rwv/chinese-dos-games"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="2"
-		docker_app
-
-
-		  ;;
-
-	  77|xunlei)
-
-		local app_id="77"
-		local docker_name="xunlei"
-		local docker_img="cnk3x/xunlei"
-		local docker_port=8077
-
-		docker_rum() {
-
-			read -e -p "${ANON_PS}设置登录用户名: " app_use
-			read -e -p "${ANON_PS}设置登录密码: " app_passwd
-
-			docker run -d \
-			  --name xunlei \
-			  --restart=always \
-			  --privileged \
-			  -e XL_DASHBOARD_USERNAME=${app_use} \
-			  -e XL_DASHBOARD_PASSWORD=${app_passwd} \
-			  -v /home/docker/xunlei/data:/xunlei/data \
-			  -v /home/docker/xunlei/downloads:/xunlei/downloads \
-			  -p ${docker_port}:2345 \
-			  cnk3x/xunlei
-
-		}
-
-		local docker_describe="迅雷你的离线高速BT磁力下载工具"
-		local docker_url="官网介绍: ${gh_https_url}github.com/cnk3x/xunlei"
-		local docker_use="echo \"手机登录迅雷，再输入邀请码，邀请码: 迅雷牛通\""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-
-		  ;;
 
 
 

@@ -73,7 +73,7 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 | --- | --- | --- |
 | 6 | Docker管理 | 安装和更新 Docker，管理容器、镜像、网络、卷，更换镜像源，开关 IPv6，备份迁移还原整个 Docker 环境 |
 | 10 | LDNMP建站 | 一键搭建 Nginx + MySQL + PHP + Redis 环境，安装 WordPress、Discuz、Typecho、Halo、苹果CMS、可道云、Bitwarden 等网站；支持反向代理、负载均衡、四层转发、站点重定向、全站备份还原、定时远程备份、WAF 防护 |
-| 11 | 应用市场 | 123 款内置应用加 50 款第三方应用一键部署，如宝塔、1Panel、哪吒探针、OpenList、Vaultwarden、Beszel 等，详见下方「应用市场」 |
+| 11 | 应用市场 | 121 款内置应用加 50 款第三方应用一键部署，如宝塔、1Panel、哪吒探针、OpenList、Vaultwarden、Beszel 等，详见下方「应用市场」 |
 | 12 | 后台工作区 | 基于 tmux 的后台会话，断开 SSH 后任务继续跑；可开 10 个工作区、SSH 常驻模式、向后台注入命令 |
 | 17 | KPanel Web管理面板 | 安装上游 kejilion 的网页版管理面板，用浏览器管理服务器 |
 
@@ -183,8 +183,6 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 | 73 | LibreTV私有影视 | 私有影视聚合播放站 | 1 GB |
 | 74 | MoonTV私有影视 | 私有影视聚合播放站，支持多源搜索 | 2 GB |
 | 75 | Melody音乐精灵 | 音乐下载与歌单管理工具 | 1 GB |
-| 76 | 在线DOS老游戏 | 浏览器里玩 DOS 老游戏 | 2 GB |
-| 77 | 迅雷离线下载工具 | 迅雷离线下载 | 1 GB |
 | 78 | PandaWiki智能文档管理系统 | AI 驱动的知识库与文档管理 | 2 GB |
 | 79 | Beszel服务器监控 | 轻量服务器监控，支持多机与告警 | 1 GB |
 | 80 | linkwarden书签管理 | 书签收藏与网页存档 | 3 GB |

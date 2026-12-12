@@ -6012,7 +6012,7 @@ linux_tools() {
 	  anon_line
 	  anon_items "${gl_kjlan}11." "ابزارهای نظارت مدرن BTOP${gl_huang}★${gl_bai}" "${gl_kjlan}12." "ابزار مدیریت پرونده" "${gl_kjlan}13." "ابزار مشاهده اشغال دیسک NCDU" "${gl_kjlan}14." "ابزار جستجوی جهانی FZF" "${gl_kjlan}15." "ویرایشگر متن VIM" "${gl_kjlan}16." "ویرایشگر متن نانو${gl_huang}★${gl_bai}" "${gl_kjlan}17." "سیستم کنترل نسخه GIT"
 	  anon_line
-	  anon_items "${gl_kjlan}21." "ضمانت صفحه ماتریس" "${gl_kjlan}22." "امنیت صفحه نمایش" "${gl_kjlan}26." "بازی تتریس" "${gl_kjlan}27." "بازی خوردن مار" "${gl_kjlan}28." "بازی مهاجم فضا"
+	  anon_items "${gl_kjlan}21." "ضمانت صفحه ماتریس" "${gl_kjlan}22." "امنیت صفحه نمایش"
 	  anon_line
 	  anon_items "${gl_kjlan}31." "همه را نصب کنید" "${gl_kjlan}32." "همه نصب ها (به استثنای ذخیره کننده های صفحه نمایش و بازی)${gl_huang}★${gl_bai}" "${gl_kjlan}33." "حذف همه"
 	  anon_line
@@ -6180,32 +6180,11 @@ linux_tools() {
 			  sl
 			  send_stats "نصب SL"
 			  ;;
-			26)
-			  clear
-			  install bastet
-			  clear
-			  bastet
-			  send_stats "باست را نصب کنید"
-			  ;;
-			27)
-			  clear
-			  install nsnake
-			  clear
-			  nsnake
-			  send_stats "nsnake را نصب کنید"
-			  ;;
-			28)
-			  clear
-			  install ninvaders
-			  clear
-			  ninvaders
-			  send_stats "ninvaders را نصب کنید"
-			  ;;
 
 		  31)
 			  clear
 			  send_stats "همه را نصب کنید"
-			  install curl wget sudo socat htop iftop unzip tar tmux ffmpeg btop ranger ncdu fzf cmatrix sl bastet nsnake ninvaders vim nano git
+			  install curl wget sudo socat htop iftop unzip tar tmux ffmpeg btop ranger ncdu fzf cmatrix sl vim nano git
 			  ;;
 
 		  32)
@@ -6218,7 +6197,7 @@ linux_tools() {
 		  33)
 			  clear
 			  send_stats "حذف همه"
-			  remove htop iftop tmux ffmpeg btop ranger ncdu fzf cmatrix sl bastet nsnake ninvaders vim nano git
+			  remove htop iftop tmux ffmpeg btop ranger ncdu fzf cmatrix sl vim nano git
 			  ;;
 
 		  41)

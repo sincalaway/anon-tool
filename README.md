@@ -20,7 +20,7 @@ curl -sL -o anon-tool.sh https://ghfast.top/https://raw.githubusercontent.com/si
 
 首次运行后输入 `anon` 即可再次打开主菜单（系统工具里可再加自定义快捷命令）。旧的 `bash <(curl ...)` 写法也能用，脚本会自动补装 `anon` 命令。
 
-> 如果输入 `k` 打开的是菜单，那是机器上以前装过的原版科技lion脚本，与本项目无关，可在它的菜单里卸载，或保留。
+> 如果输入 `k` 也能打开某个菜单，那是机器上以前装的其他工具箱（原版科技lion 或 eooce ssh_tool 等），与本项目无关。
 
 主菜单会按终端宽度自动排版：宽屏三栏、普通两栏、手机等窄屏单栏。
 

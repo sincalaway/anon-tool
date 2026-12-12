@@ -597,7 +597,7 @@ def main():
         PINS = json.load(open(pins_path))
     if os.path.exists(DST):
         for n in os.listdir(DST):
-            if n in (".git", ".github", "README.md", "NOTICE", "tools", "uninstall.sh"):
+            if n in (".git", ".github", "README.md", "NOTICE", "tools", "uninstall.sh", "docs"):
                 continue
             p = os.path.join(DST, n)
             shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)

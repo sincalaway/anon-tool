@@ -12,8 +12,9 @@ fi
 hermes_menu_anon_w() { local w; w=$(tput cols 2>/dev/null); [[ "$w" =~ ^[0-9]+$ ]] || w=80; ((w>72)) && w=72; ((w<32)) && w=32; echo "$w"; }
 hermes_menu_title() {
     local w tw pad; w=$(hermes_menu_anon_w); tw=$(printf '%s' "$1" | wc -L 2>/dev/null); [[ "$tw" =~ ^[0-9]+$ ]] || tw=${#1}
-    pad=$((w - tw - 3)); ((pad < 1)) && pad=1
-    if [ -n "$NC" ]; then printf '\033[48;5;24m\033[1;38;5;231m ▍%s%*s\033[0m\n' "$1" "$pad" ''; else printf '\n== %s ==\n' "$1"; fi
+    pad=$((w - tw - 2)); ((pad < 1)) && pad=1
+    local bgs=(24 22 54 94 30 89 58 130 60 124 25 64) h; h=$(printf '%s' "$1" | cksum 2>/dev/null); h=${h%% *}; [[ "$h" =~ ^[0-9]+$ ]] || h=0
+    if [ -n "$NC" ]; then printf '\033[48;5;%sm\033[1;38;5;231m ▍%s%*s\033[0m\n' "${bgs[h % 12]}" "$1" "$pad" ''; else printf '\n== %s ==\n' "$1"; fi
 }
 hermes_menu_separator() {
     local s; printf -v s '%*s' "$(hermes_menu_anon_w)" ''; s=${s// /─}

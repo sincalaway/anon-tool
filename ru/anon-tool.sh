@@ -12,20 +12,56 @@ gl_zi='\033[38;5;177m'
 gl_kjlan='\033[1;38;5;81m'
 gl_line='\033[38;5;239m'
 
-# anon-tool: 二级菜单统一样式（标题条 / 细分隔线 / 彩色提示符）
-ANON_W=$(tput cols 2>/dev/null); [[ "$ANON_W" =~ ^[0-9]+$ ]] || ANON_W=80
-(( ANON_W > 72 )) && ANON_W=72; (( ANON_W < 32 )) && ANON_W=32
+# anon-tool: 子菜单统一样式（与首页一致：彩色标题条 / 细分隔线 / 自适应分栏 / 彩色提示符）
+ANON_COLS=$(tput cols 2>/dev/null); [[ "$ANON_COLS" =~ ^[0-9]+$ ]] || ANON_COLS=80
+if (( ANON_COLS >= 76 )); then ANON_W=68; elif (( ANON_COLS >= 50 )); then ANON_W=48; else ANON_W=36; fi
 printf -v ANON_SEP '%*s' "$ANON_W" ''; ANON_SEP=${ANON_SEP// /─}
 ANON_PS=$'\001\033[1;38;5;81m\002» \001\033[0m\002'
+ANON_BGS=(24 22 54 94 30 89 58 130 60 124 25 64)
 anon_line() { echo -e "${gl_line}${ANON_SEP}${gl_bai}"; }
+anon_dw() {
+	local LC_ALL=C.UTF-8 s="$1" re=$'\033''\[[0-9;]*m' wide
+	while [[ $s =~ $re ]]; do s=${s/"${BASH_REMATCH[0]}"/}; done
+	wide=${s//[^　-〿ぁ-ヿ一-鿿가-힯＀-｠]/}
+	echo $(( ${#s} + ${#wide} ))
+}
 anon_title() {
-	local s plain w pad bar=$'\033[48;5;24m\033[1;38;5;231m'
+	local s plain w pad h bar
 	s=$(printf '%b' "$*")
 	plain=$(printf '%s' "$s" | sed 's/\x1b\[[0-9;]*m//g')
+	h=$(printf '%s' "$plain" | cksum 2>/dev/null); h=${h%% *}; [[ "$h" =~ ^[0-9]+$ ]] || h=0
+	bar=$'\033[48;5;'"${ANON_BGS[h % ${#ANON_BGS[@]}]}"$'m\033[1;38;5;231m'
 	w=$(printf '%s' "$plain" | wc -L 2>/dev/null); [[ "$w" =~ ^[0-9]+$ ]] || w=${#plain}
-	pad=$(( ANON_W - w - 3 )); (( pad < 1 )) && pad=1
+	pad=$(( ANON_W - w - 2 )); (( pad < 1 )) && pad=1
 	s=${s//$'\033[0m'/$'\033[0m'$bar}
 	printf '%s ▍%s%*s\033[0m\n' "$bar" "$s" "$pad" ''
+	ANON_MCOLS=0
+}
+# anon_items "<彩色编号>" "<文字>" ...  按屏宽自动排成 3/2/1 栏（行优先）
+anon_items() {
+	local -a N T NW TW; local i c cnt maxn=0 maxw=0 cols=1 cw line="" R
+	R=$(printf '%b' "${gl_bai:-\033[0m}")
+	while (( $# >= 2 )); do N+=("$(printf '%b' "$1")"); T+=("$(printf '%b' "$2")"); shift 2; done
+	cnt=${#N[@]}; (( cnt == 0 )) && return 0
+	for ((i = 0; i < cnt; i++)); do
+		NW[i]=$(anon_dw "${N[i]}"); TW[i]=$(anon_dw "${T[i]}")
+		[[ "${NW[i]}" =~ ^[0-9]+$ ]] || NW[i]=3; [[ "${TW[i]}" =~ ^[0-9]+$ ]] || TW[i]=20
+		(( NW[i] > maxn )) && maxn=${NW[i]}
+	done
+	(( maxn < 3 )) && maxn=3
+	for ((i = 0; i < cnt; i++)); do (( maxn + 1 + TW[i] > maxw )) && maxw=$(( maxn + 1 + TW[i] )); done
+	for c in 3 2; do (( maxw + 2 <= ANON_W / c )) && { cols=$c; break; }; done
+	# 同一菜单内各组栏数保持一致（以第一组为准，放不下才减少）
+	if (( ${ANON_MCOLS:-0} > 0 )); then (( cols > ANON_MCOLS )) && cols=$ANON_MCOLS; else ANON_MCOLS=$cols; fi
+	cw=$(( ANON_W / cols ))
+	for ((i = 0; i < cnt; i++)); do
+		line+="${N[i]}${R}$(printf '%*s' $(( maxn - NW[i] + 1 )) '')${T[i]}${R}"
+		if (( (i + 1) % cols == 0 || i == cnt - 1 )); then
+			printf '%s\n' "$line"; line=""
+		else
+			line+=$(printf '%*s' $(( cw - maxn - 1 - TW[i] )) '')
+		fi
+	done
 }
 
 
@@ -587,17 +623,13 @@ while true; do
 	echo ""
 	echo "Работа контейнера"
 	anon_line
-	echo -e "${gl_kjlan}1.${gl_bai} Создать новый контейнер"
+	ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Создать новый контейнер"
 	anon_line
-	echo -e "${gl_kjlan}2.${gl_bai} Запустите указанный контейнер 6. Запустите все контейнеры"
-	echo -e "${gl_kjlan}3.${gl_bai} Остановите указанный контейнер 7. Остановите все контейнеры"
-	echo -e "${gl_kjlan}4.${gl_bai} Удалить указанный контейнер 8. Удалить все контейнеры"
-	echo -e "${gl_kjlan}5.${gl_bai} Перезагрузите указанный контейнер 9. Перезапустите все контейнеры"
+	anon_items "${gl_kjlan}2." "Запустите указанный контейнер 6. Запустите все контейнеры" "${gl_kjlan}3." "Остановите указанный контейнер 7. Остановите все контейнеры" "${gl_kjlan}4." "Удалить указанный контейнер 8. Удалить все контейнеры" "${gl_kjlan}5." "Перезагрузите указанный контейнер 9. Перезапустите все контейнеры"
 	anon_line
-	echo -e "${gl_kjlan}11.${gl_bai} Введите указанный контейнер 12. Просмотреть журнал контейнера"
-	echo -e "${gl_kjlan}13.${gl_bai} Просмотреть сеть контейнеров 14. Просмотреть занятость контейнера"
+	anon_items "${gl_kjlan}11." "Введите указанный контейнер 12. Просмотреть журнал контейнера" "${gl_kjlan}13." "Просмотреть сеть контейнеров 14. Просмотреть занятость контейнера"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+	anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 	anon_line
 	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 	case $sub_choice in
@@ -704,10 +736,9 @@ while true; do
 	echo ""
 	echo "Зеркальная операция"
 	anon_line
-	echo -e "${gl_kjlan}1.${gl_bai} Получите указанное изображение 3. Удалить указанное изображение"
-	echo -e "${gl_kjlan}2.${gl_bai} Обновите указанное изображение 4. Удалить все изображения"
+	ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Получите указанное изображение 3. Удалить указанное изображение" "${gl_kjlan}2." "Обновите указанное изображение 4. Удалить все изображения"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+	anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 	anon_line
 	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 	case $sub_choice in
@@ -1174,20 +1205,17 @@ iptables_panel() {
 		  echo ""
 		  echo "Управление брандмауэром"
 		  anon_line
-		  echo -e "${gl_kjlan}1.${gl_bai} Откройте указанный порт 2. Закройте указанный порт"
-		  echo -e "${gl_kjlan}3.${gl_bai} Откройте все порты 4. Закройте все порты"
+		  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Откройте указанный порт 2. Закройте указанный порт" "${gl_kjlan}3." "Откройте все порты 4. Закройте все порты"
 		  anon_line
-		  echo -e "${gl_kjlan}5.${gl_bai} IP WhiteList 6. IP Blacklist"
-		  echo -e "${gl_kjlan}7.${gl_bai} Очистить указанный IP"
+		  anon_items "${gl_kjlan}5." "IP WhiteList 6. IP Blacklist" "${gl_kjlan}7." "Очистить указанный IP"
 		  anon_line
-		  echo -e "${gl_kjlan}11.${gl_bai} разрешить пинг 12. Отключить пинг"
+		  anon_items "${gl_kjlan}11." "разрешить пинг 12. Отключить пинг"
 		  anon_line
-		  echo -e "${gl_kjlan}13.${gl_bai} Начать защиту DDOS 14. Выключите защиту DDOS"
+		  anon_items "${gl_kjlan}13." "Начать защиту DDOS 14. Выключите защиту DDOS"
 		  anon_line
-		  echo -e "${gl_kjlan}15.${gl_bai} Блок Указанный страна IP 16. Разрешены только указанная страна IPS"
-		  echo -e "${gl_kjlan}17.${gl_bai} Выпустите ограничения IP в назначенных странах"
+		  anon_items "${gl_kjlan}15." "Блок Указанный страна IP 16. Разрешены только указанная страна IPS" "${gl_kjlan}17." "Выпустите ограничения IP в назначенных странах"
 		  anon_line
-		  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+		  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 		  anon_line
 		  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 		  case $sub_choice in
@@ -2258,12 +2286,11 @@ while true; do
 	fi
 	echo ""
 	anon_line
-	echo -e "${gl_kjlan}1.${gl_bai} Установите 2. Обновление 3. Удалить"
+	ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Установите 2. Обновление 3. Удалить"
 	anon_line
-	echo -e "${gl_kjlan}5.${gl_bai} Добавьте доменное имя доступа 6. Удалить домен и имя домена"
-	echo -e "${gl_kjlan}7.${gl_bai} Разрешить IP+ Port Access 8. Block IP+ Access Access"
+	anon_items "${gl_kjlan}5." "Добавьте доменное имя доступа 6. Удалить домен и имя домена" "${gl_kjlan}7." "Разрешить IP+ Port Access 8. Block IP+ Access Access"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+	anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 	anon_line
 	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 	 case $choice in
@@ -2357,12 +2384,11 @@ docker_app_plus() {
 		fi
 		echo ""
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} Установите 2. Обновление 3. Удалить"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Установите 2. Обновление 3. Удалить"
 		anon_line
-		echo -e "${gl_kjlan}5.${gl_bai} Добавьте доменное имя доступа 6. Удалить домен и имя домена"
-		echo -e "${gl_kjlan}7.${gl_bai} Разрешить IP+ Port Access 8. Block IP+ Access Access"
+		anon_items "${gl_kjlan}5." "Добавьте доменное имя доступа 6. Удалить домен и имя домена" "${gl_kjlan}7." "Разрешить IP+ Port Access 8. Block IP+ Access Access"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+		anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 		anon_line
 		read -e -p "${ANON_PS}Введите свой выбор:" choice
 		case $choice in
@@ -2895,15 +2921,11 @@ ldnmp_web_status() {
 		echo ""
 		echo "работать"
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} Подать заявку на/обновить сертификат доменного имени. 2. Измените имя домена Сайта"
-		echo -e "${gl_kjlan}3.${gl_bai} Очистите кэш сайта 4. Создайте связанный сайт"
-		echo -e "${gl_kjlan}5.${gl_bai} Просмотреть журнал доступа 6. Просмотреть журнал ошибок"
-		echo -e "${gl_kjlan}7.${gl_bai} Редактировать глобальную конфигурацию 8. Редактировать конфигурацию сайта"
-		echo -e "${gl_kjlan}9.${gl_bai} Управление базой данных сайта 10. Просмотреть отчет об анализе сайтов"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Подать заявку на/обновить сертификат доменного имени. 2. Измените имя домена Сайта" "${gl_kjlan}3." "Очистите кэш сайта 4. Создайте связанный сайт" "${gl_kjlan}5." "Просмотреть журнал доступа 6. Просмотреть журнал ошибок" "${gl_kjlan}7." "Редактировать глобальную конфигурацию 8. Редактировать конфигурацию сайта" "${gl_kjlan}9." "Управление базой данных сайта 10. Просмотреть отчет об анализе сайтов"
 		anon_line
-		echo -e "${gl_kjlan}20.${gl_bai} Удалить указанные данные сайта"
+		anon_items "${gl_kjlan}20." "Удалить указанные данные сайта"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+		anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 		anon_line
 		read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 		case $sub_choice in
@@ -3051,9 +3073,9 @@ while true; do
 
 	echo ""
 	anon_line
-	echo -e "${gl_kjlan}1.${gl_bai} Установить 2. Управление 3. Удалить"
+	ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Установить 2. Управление 3. Удалить"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+	anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 	anon_line
 	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 	 case $choice in
@@ -3416,13 +3438,13 @@ frps_panel() {
 		fi
 		echo ""
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} Установите 2. Обновление 3. Удалить"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Установите 2. Обновление 3. Удалить"
 		anon_line
-		echo -e "${gl_kjlan}5.${gl_bai} Доступ к имени доменного имени для интранет -службы 6. Удалить доменное имя"
+		anon_items "${gl_kjlan}5." "Доступ к имени доменного имени для интранет -службы 6. Удалить доменное имя"
 		anon_line
-		echo -e "${gl_kjlan}7.${gl_bai} Разрешить IP+ Port Access 8. Block IP+ Access Access"
+		anon_items "${gl_kjlan}7." "Разрешить IP+ Port Access 8. Block IP+ Access Access"
 		anon_line
-		echo -e "${gl_kjlan}00.${gl_bai} Статус обслуживания обновления 0. Вернитесь в предыдущее меню"
+		anon_items "${gl_kjlan}00." "Статус обслуживания обновления 0. Вернитесь в предыдущее меню"
 		anon_line
 		read -e -p "${ANON_PS}Введите свой выбор:" choice
 		case $choice in
@@ -3506,11 +3528,11 @@ frpc_panel() {
 		fi
 		echo ""
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} Установите 2. Обновление 3. Удалить"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Установите 2. Обновление 3. Удалить"
 		anon_line
-		echo -e "${gl_kjlan}4.${gl_bai} Добавить внешние службы 5. Удалить внешние сервисы 6. Настроить сервисы вручную"
+		anon_items "${gl_kjlan}4." "Добавить внешние службы 5. Удалить внешние сервисы 6. Настроить сервисы вручную"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+		anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 		anon_line
 		read -e -p "${ANON_PS}Введите свой выбор:" choice
 		case $choice in
@@ -3590,12 +3612,11 @@ yt_menu_pro() {
 		echo "Скачанный список видео:"
 		ls -td "$VIDEO_DIR"/*/ 2>/dev/null || echo "(Пока нет)"
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} Установите 2. Обновление 3. Удалить"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Установите 2. Обновление 3. Удалить"
 		anon_line
-		echo -e "${gl_kjlan}5.${gl_bai} Скачать одно видео 6. Скачать пакетное видео 7. Скачать пользовательский параметр"
-		echo -e "${gl_kjlan}8.${gl_bai} Скачать как mp3 Audio 9. Удалить видео каталог 10. Управление cookie (в разрабатывании)"
+		anon_items "${gl_kjlan}5." "Скачать одно видео 6. Скачать пакетное видео 7. Скачать пользовательский параметр" "${gl_kjlan}8." "Скачать как mp3 Audio 9. Удалить видео каталог 10. Управление cookie (в разрабатывании)"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+		anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 		anon_line
 		read -e -p "${ANON_PS}Пожалуйста, введите номер опции:" choice
 
@@ -3859,15 +3880,15 @@ while true; do
 	cat /etc/resolv.conf
 	anon_line
 	echo ""
-	echo -e "${gl_kjlan}1.${gl_bai} Оптимизация иностранных DNS:"
+	ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Оптимизация иностранных DNS:"
 	echo " v4: 1.1.1.1 8.8.8.8"
 	echo " v6: 2606:4700:4700::1111 2001:4860:4860::8888"
-	echo -e "${gl_kjlan}2.${gl_bai} Оптимизация DNS DNS:"
+	anon_items "${gl_kjlan}2." "Оптимизация DNS DNS:"
 	echo " v4: 223.5.5.5 183.60.83.19"
 	echo " v6: 2400:3200::1 2400:da00::6666"
-	echo -e "${gl_kjlan}3.${gl_bai} Редактировать конфигурацию DNS вручную"
+	anon_items "${gl_kjlan}3." "Редактировать конфигурацию DNS вручную"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+	anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 	anon_line
 	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" Limiting
 	case "$Limiting" in
@@ -4076,28 +4097,18 @@ dd_xitong() {
 			echo -e "${gl_hong}Уведомление:${gl_bai}Установка рискованно потерять контакт, и те, кто обеспокоен, должны использовать его с осторожностью. Ожидается, что переустановка займет 15 минут, пожалуйста, резервную копию данных заранее."
 			echo -e "${gl_hui}Спасибо Моллилау и BIN456789 за поддержку сценария!${gl_bai} "
 			anon_line
-			echo -e "${gl_kjlan}1.${gl_bai} Debian 12                  ${gl_kjlan}2.${gl_bai} Debian 11"
-			echo -e "${gl_kjlan}3.${gl_bai} Debian 10                  ${gl_kjlan}4.${gl_bai} Debian 9"
+			ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Debian 12" "${gl_kjlan}2." "Debian 11" "${gl_kjlan}3." "Debian 10" "${gl_kjlan}4." "Debian 9"
 			anon_line
-			echo -e "${gl_kjlan}11.${gl_bai} Ubuntu 24.04              ${gl_kjlan}12.${gl_bai} Ubuntu 22.04"
-			echo -e "${gl_kjlan}13.${gl_bai} Ubuntu 20.04              ${gl_kjlan}14.${gl_bai} Ubuntu 18.04"
+			anon_items "${gl_kjlan}11." "Ubuntu 24.04" "${gl_kjlan}12." "Ubuntu 22.04" "${gl_kjlan}13." "Ubuntu 20.04" "${gl_kjlan}14." "Ubuntu 18.04"
 			anon_line
-			echo -e "${gl_kjlan}21.${gl_bai} Rocky Linux 9             ${gl_kjlan}22.${gl_bai} Rocky Linux 8"
-			echo -e "${gl_kjlan}23.${gl_bai} Alma Linux 9              ${gl_kjlan}24.${gl_bai} Alma Linux 8"
-			echo -e "${gl_kjlan}25.${gl_bai} oracle Linux 9            ${gl_kjlan}26.${gl_bai} oracle Linux 8"
-			echo -e "${gl_kjlan}27.${gl_bai} Fedora Linux 41           ${gl_kjlan}28.${gl_bai} Fedora Linux 40"
-			echo -e "${gl_kjlan}29.${gl_bai} CentOS 10                 ${gl_kjlan}30.${gl_bai} CentOS 9"
+			anon_items "${gl_kjlan}21." "Rocky Linux 9" "${gl_kjlan}22." "Rocky Linux 8" "${gl_kjlan}23." "Alma Linux 9" "${gl_kjlan}24." "Alma Linux 8" "${gl_kjlan}25." "oracle Linux 9" "${gl_kjlan}26." "oracle Linux 8" "${gl_kjlan}27." "Fedora Linux 41" "${gl_kjlan}28." "Fedora Linux 40" "${gl_kjlan}29." "CentOS 10" "${gl_kjlan}30." "CentOS 9"
 			anon_line
-			echo -e "${gl_kjlan}31.${gl_bai} Alpine Linux              ${gl_kjlan}32.${gl_bai} Arch Linux"
-			echo -e "${gl_kjlan}33.${gl_bai} Kali Linux                ${gl_kjlan}34.${gl_bai} openEuler"
+			anon_items "${gl_kjlan}31." "Alpine Linux" "${gl_kjlan}32." "Arch Linux" "${gl_kjlan}33." "Kali Linux" "${gl_kjlan}34." "openEuler"
 			echo "35."
 			anon_line
-			echo -e "${gl_kjlan}41.${gl_bai} Windows 11                ${gl_kjlan}42.${gl_bai} Windows 10"
-			echo -e "${gl_kjlan}43.${gl_bai} Windows 7                 ${gl_kjlan}44.${gl_bai} Windows Server 2022"
-			echo -e "${gl_kjlan}45.${gl_bai} Windows Server 2019       ${gl_kjlan}46.${gl_bai} Windows Server 2016"
-			echo -e "${gl_kjlan}47.${gl_bai} Windows 11 ARM"
+			anon_items "${gl_kjlan}41." "Windows 11" "${gl_kjlan}42." "Windows 10" "${gl_kjlan}43." "Windows 7" "${gl_kjlan}44." "Windows Server 2022" "${gl_kjlan}45." "Windows Server 2019" "${gl_kjlan}46." "Windows Server 2016" "${gl_kjlan}47." "Windows 11 ARM"
 			anon_line
-			echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+			anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 			anon_line
 			read -e -p "${ANON_PS}Пожалуйста, выберите систему для переустановки:" sys_choice
 			case "$sys_choice" in
@@ -4369,9 +4380,9 @@ bbrv3() {
 				  echo ""
 				  echo "Управление ядрами"
 				  anon_line
-				  echo -e "${gl_kjlan}1.${gl_bai} Обновите ядро ​​BBRV3. Установите ядро ​​BBRV3"
+				  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Обновите ядро ​​BBRV3. Установите ядро ​​BBRV3"
 				  anon_line
-				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				  anon_line
 				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -4524,9 +4535,9 @@ elrepo() {
 				  echo ""
 				  echo "Управление ядрами"
 				  anon_line
-				  echo -e "${gl_kjlan}1.${gl_bai} Обновите ядро ​​Elrepo 2. Удалить ядро ​​Эльрепо"
+				  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Обновите ядро ​​Elrepo 2. Удалить ядро ​​Эльрепо"
 				  anon_line
-				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				  anon_line
 				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -4648,9 +4659,9 @@ clamav() {
 				echo "Это антивирусный программный инструмент с открытым исходным кодом, который в основном используется для обнаружения и удаления различных типов вредоносных программ."
 				echo "Включая вирусы, троянских лошадей, шпионских программ, вредоносных сценариев и другого вредного программного обеспечения."
 				anon_line
-				echo -e "${gl_lv}1. Полное сканирование диска${gl_bai}             ${gl_huang}2. Сканируйте важный каталог${gl_bai}            ${gl_kjlan}3. Сканирование пользовательского каталога${gl_bai}"
+				ANON_MCOLS=0; anon_items "${gl_lv}1." "Полное сканирование диска${gl_bai}" "${gl_huang}2." "Сканируйте важный каталог${gl_bai}" "${gl_kjlan}3." "Сканирование пользовательского каталога${gl_bai}"
 				anon_line
-				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				anon_line
 				read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 				case $sub_choice in
@@ -4867,14 +4878,11 @@ Kernel_optimize() {
 	  echo "Представлены различные режимы настройки систем, и пользователи могут выбирать и переключаться в соответствии со своими сценариями использования."
 	  echo -e "${gl_huang}намекать:${gl_bai}Пожалуйста, используйте его с осторожностью в производственной среде!"
 	  anon_line
-	  echo -e "${gl_kjlan}1.${gl_bai} Режим высокопроизводительной оптимизации: максимизировать производительность системы и оптимизировать дескрипторы файлов, виртуальную память, настройки сети, управление кэшем и настройки ЦП."
-	  echo -e "${gl_kjlan}2.${gl_bai} Сбалансированный режим оптимизации: баланс между производительностью и потреблением ресурсов, подходит для ежедневного использования."
-	  echo -e "${gl_kjlan}3.${gl_bai} Режим оптимизации веб -сайта: оптимизируйте для сервера веб -сайта для улучшения возможностей одновременной обработки соединений, скорости отклика и общей производительности."
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Режим высокопроизводительной оптимизации: максимизировать производительность системы и оптимизировать дескрипторы файлов, виртуальную память, настройки сети, управление кэшем и настройки ЦП." "${gl_kjlan}2." "Сбалансированный режим оптимизации: баланс между производительностью и потреблением ресурсов, подходит для ежедневного использования." "${gl_kjlan}3." "Режим оптимизации веб -сайта: оптимизируйте для сервера веб -сайта для улучшения возможностей одновременной обработки соединений, скорости отклика и общей производительности."
 	  echo "4."
-	  echo -e "${gl_kjlan}5.${gl_bai} Режим оптимизации игрового сервера: оптимизируйте для игровых серверов для улучшения возможностей параллельной обработки и скорости отклика."
-	  echo -e "${gl_kjlan}6.${gl_bai} Восстановите настройки по умолчанию: восстановить настройки системы в конфигурацию по умолчанию."
+	  anon_items "${gl_kjlan}5." "Режим оптимизации игрового сервера: оптимизируйте для игровых серверов для улучшения возможностей параллельной обработки и скорости отклика." "${gl_kjlan}6." "Восстановите настройки по умолчанию: восстановить настройки системы в конфигурацию по умолчанию."
 	  anon_line
-	  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+	  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 	  anon_line
 	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 	  case $sub_choice in
@@ -4976,9 +4984,9 @@ while true; do
   clear
   anon_title "Текущий язык системы:$LANG"
   anon_line
-  echo -e "${gl_kjlan}1.${gl_bai} Английский 2. Упрощенный китайский 3. Традиционный китайский"
+  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Английский 2. Упрощенный китайский 3. Традиционный китайский"
   anon_line
-  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
   anon_line
   read -e -p "${ANON_PS}Введите свой выбор:" choice
 
@@ -5039,7 +5047,7 @@ shell_bianse() {
 	echo -e "6. \033[1;33mroot \033[1;34mlocalhost \033[1;35m~ \033[0m${gl_bai}#"
 	echo -e "7. root localhost ~ #"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+	ANON_MCOLS=0; anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 	anon_line
 	read -e -p "${ANON_PS}Введите свой выбор:" choice
 
@@ -5106,10 +5114,9 @@ linux_trash() {
 	anon_line
 	ls -l --color=auto "$TRASH_DIR" 2>/dev/null || echo "Мусорная корзина пуста"
 	anon_line
-	echo -e "${gl_kjlan}1.${gl_bai} Включить корзин."
-	echo -e "${gl_kjlan}3.${gl_bai} Восстановить содержание 4. Очистить корзин"
+	ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Включить корзин." "${gl_kjlan}3." "Восстановить содержание 4. Очистить корзин"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+	anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 	anon_line
 	read -e -p "${ANON_PS}Введите свой выбор:" choice
 
@@ -5276,9 +5283,9 @@ linux_backup() {
 		anon_line
 		list_backups
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} Создайте резервную копию 2. Восстановите резервное копирование 3. Удалить резервную копию"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Создайте резервную копию 2. Восстановите резервное копирование 3. Удалить резервную копию"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+		anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 		anon_line
 		read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 		case $choice in
@@ -5325,8 +5332,7 @@ add_connection() {
 	local port=${port:-22}  # 如果用户未输入，则使用默认值 22
 
 	echo "Пожалуйста, выберите метод аутентификации:"
-	echo -e "${gl_kjlan}1.${gl_bai} Пароль"
-	echo -e "${gl_kjlan}2.${gl_bai} Ключ"
+	anon_items "${gl_kjlan}1." "Пароль" "${gl_kjlan}2." "Ключ"
 	read -e -p "${ANON_PS}Пожалуйста, введите выбор (1/2):" auth_choice
 
 	case $auth_choice in
@@ -5455,9 +5461,9 @@ ssh_manager() {
 		echo "Может быть подключен к другим системам Linux через SSH"
 		anon_line
 		list_connections
-		echo -e "${gl_kjlan}1.${gl_bai} Создайте новое соединение 2. Используйте соединение 3. Удалить соединение"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Создайте новое соединение 2. Используйте соединение 3. Удалить соединение"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+		anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 		anon_line
 		read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 		case $choice in
@@ -5567,10 +5573,7 @@ format_partition() {
 
 	# Выберите тип файловой системы
 	echo "Пожалуйста, выберите тип файловой системы:"
-	echo -e "${gl_kjlan}1.${gl_bai} ext4"
-	echo -e "${gl_kjlan}2.${gl_bai} xfs"
-	echo -e "${gl_kjlan}3.${gl_bai} ntfs"
-	echo -e "${gl_kjlan}4.${gl_bai} vfat"
+	anon_items "${gl_kjlan}1." "ext4" "${gl_kjlan}2." "xfs" "${gl_kjlan}3." "ntfs" "${gl_kjlan}4." "vfat"
 	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" FS_CHOICE
 
 	case $FS_CHOICE in
@@ -5625,10 +5628,9 @@ disk_manager() {
 		anon_line
 		list_partitions
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} Установите раздел 2. Удалить раздел 3. Посмотреть на установленное разделение"
-		echo -e "${gl_kjlan}4.${gl_bai} Форматируйте раздел 5. Проверьте статус разделения"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Установите раздел 2. Удалить раздел 3. Посмотреть на установленное разделение" "${gl_kjlan}4." "Форматируйте раздел 5. Проверьте статус разделения"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+		anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 		anon_line
 		read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 		case $choice in
@@ -5672,8 +5674,7 @@ add_task() {
 	port=${port:-22}
 
 	echo "Пожалуйста, выберите метод аутентификации:"
-	echo -e "${gl_kjlan}1.${gl_bai} Пароль"
-	echo -e "${gl_kjlan}2.${gl_bai} Ключ"
+	anon_items "${gl_kjlan}1." "Пароль" "${gl_kjlan}2." "Ключ"
 	read -e -p "${ANON_PS}Пожалуйста, выберите (1/2):" auth_choice
 
 	case $auth_choice in
@@ -5715,8 +5716,7 @@ add_task() {
 	esac
 
 	echo "Пожалуйста, выберите режим синхронизации:"
-	echo -e "${gl_kjlan}1.${gl_bai} Стандартный режим (-AVZ)"
-	echo -e "${gl_kjlan}2.${gl_bai} Удалить целевой файл (-avz-delete)"
+	anon_items "${gl_kjlan}1." "Стандартный режим (-AVZ)" "${gl_kjlan}2." "Удалить целевой файл (-avz-delete)"
 	read -e -p "${ANON_PS}Пожалуйста, выберите (1/2):" mode
 	case $mode in
 		1) options="-avz" ;;
@@ -5909,11 +5909,9 @@ rsync_manager() {
 		echo
 		view_tasks
 		echo
-		echo -e "${gl_kjlan}1.${gl_bai} Создайте новую задачу 2. Удалить задачу"
-		echo -e "${gl_kjlan}3.${gl_bai} Выполните локальную синхронизацию с удаленным конец 4. Выполните удаленную синхронизацию до локального конца"
-		echo -e "${gl_kjlan}5.${gl_bai} Создайте задачу времени 6. Удалить задачу времени"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Создайте новую задачу 2. Удалить задачу" "${gl_kjlan}3." "Выполните локальную синхронизацию с удаленным конец 4. Выполните удаленную синхронизацию до локального конца" "${gl_kjlan}5." "Создайте задачу времени 6. Удалить задачу времени"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+		anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 		anon_line
 		read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 		case $choice in
@@ -6041,27 +6039,17 @@ linux_tools() {
 	  # send_stats "Основные инструменты"
 	  anon_title "Основные инструменты"
 	  anon_line
-	  echo -e "${gl_kjlan}1.   ${gl_bai}Керл загрузок инструмент${gl_huang}★${gl_bai}          ${gl_kjlan}2.   ${gl_bai}Wget Download Tool${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}3.   ${gl_bai}Инструмент разрешения Sudo Super Management${gl_kjlan}4.   ${gl_bai}Инструмент соединения SOCAT Communication"
-	  echo -e "${gl_kjlan}5.   ${gl_bai}Инструмент мониторинга системы HTOP${gl_kjlan}6.   ${gl_bai}Инструмент мониторинга сетевого трафика IFTOP"
-	  echo -e "${gl_kjlan}7.   ${gl_bai}Инструмент декомпрессии сжатия на молнии${gl_kjlan}8.   ${gl_bai}инструмент декомпрессии сжатия TAR GZ"
-	  echo -e "${gl_kjlan}9.   ${gl_bai}Multi-Channel Founk Found${gl_kjlan}10.  ${gl_bai}FFMPEG Video Codiing Live Streaming Tool"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Керл загрузок инструмент${gl_huang}★${gl_bai}" "${gl_kjlan}2." "Wget Download Tool${gl_huang}★${gl_bai}" "${gl_kjlan}3." "Инструмент разрешения Sudo Super Management" "${gl_kjlan}4." "Инструмент соединения SOCAT Communication" "${gl_kjlan}5." "Инструмент мониторинга системы HTOP" "${gl_kjlan}6." "Инструмент мониторинга сетевого трафика IFTOP" "${gl_kjlan}7." "Инструмент декомпрессии сжатия на молнии" "${gl_kjlan}8." "инструмент декомпрессии сжатия TAR GZ" "${gl_kjlan}9." "Multi-Channel Founk Found" "${gl_kjlan}10." "FFMPEG Video Codiing Live Streaming Tool"
 	  anon_line
-	  echo -e "${gl_kjlan}11.  ${gl_bai}BTOP Modern Monitoring Tools${gl_huang}★${gl_bai}      ${gl_kjlan}12.  ${gl_bai}Инструмент управления файлами диапазона"
-	  echo -e "${gl_kjlan}13.  ${gl_bai}инструмент просмотра диска NCDU${gl_kjlan}14.  ${gl_bai}FZF Global Search Tool"
-	  echo -e "${gl_kjlan}15.  ${gl_bai}VIM Текстовый редактор${gl_kjlan}16.  ${gl_bai}Нано текстовый редактор${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}17.  ${gl_bai}система управления версией GIT"
+	  anon_items "${gl_kjlan}11." "BTOP Modern Monitoring Tools${gl_huang}★${gl_bai}" "${gl_kjlan}12." "Инструмент управления файлами диапазона" "${gl_kjlan}13." "инструмент просмотра диска NCDU" "${gl_kjlan}14." "FZF Global Search Tool" "${gl_kjlan}15." "VIM Текстовый редактор" "${gl_kjlan}16." "Нано текстовый редактор${gl_huang}★${gl_bai}" "${gl_kjlan}17." "система управления версией GIT"
 	  anon_line
-	  echo -e "${gl_kjlan}21.  ${gl_bai}Гарантия экрана матрицы${gl_kjlan}22.  ${gl_bai}Охрана экрана поезда"
-	  echo -e "${gl_kjlan}26.  ${gl_bai}Tetris игра${gl_kjlan}27.  ${gl_bai}Игра змеи"
-	  echo -e "${gl_kjlan}28.  ${gl_bai}Space Invader Game"
+	  anon_items "${gl_kjlan}21." "Гарантия экрана матрицы" "${gl_kjlan}22." "Охрана экрана поезда" "${gl_kjlan}26." "Tetris игра" "${gl_kjlan}27." "Игра змеи" "${gl_kjlan}28." "Space Invader Game"
 	  anon_line
-	  echo -e "${gl_kjlan}31.  ${gl_bai}Установить все${gl_kjlan}32.  ${gl_bai}Все инсталляции (за исключением экранов и игр)${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}33.  ${gl_bai}Удалить все"
+	  anon_items "${gl_kjlan}31." "Установить все" "${gl_kjlan}32." "Все инсталляции (за исключением экранов и игр)${gl_huang}★${gl_bai}" "${gl_kjlan}33." "Удалить все"
 	  anon_line
-	  echo -e "${gl_kjlan}41.  ${gl_bai}Установите указанный инструмент${gl_kjlan}42.  ${gl_bai}Удалить указанный инструмент"
+	  anon_items "${gl_kjlan}41." "Установите указанный инструмент" "${gl_kjlan}42." "Удалить указанный инструмент"
 	  anon_line
-	  echo -e "${gl_hong}0.   ${gl_bai}Вернуться в главное меню"
+	  anon_items "${gl_hong}0." "Вернуться в главное меню"
 	  anon_line
 	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -6307,9 +6295,9 @@ linux_bbr() {
 			  echo ""
 			  echo "Управление BBR"
 			  anon_line
-			  echo -e "${gl_kjlan}1.${gl_bai} Поверните BBRV3 2. Выключите BBRV3 (перезапуск)"
+			  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Поверните BBRV3 2. Выключите BBRV3 (перезапуск)"
 			  anon_line
-			  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+			  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 			  anon_line
 			  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -6351,26 +6339,21 @@ linux_docker() {
 	  anon_title "Docker Management"
 	  docker_tato
 	  anon_line
-	  echo -e "${gl_kjlan}1.   ${gl_bai}Установить и обновить среду Docker${gl_huang}★${gl_bai}"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Установить и обновить среду Docker${gl_huang}★${gl_bai}"
 	  anon_line
-	  echo -e "${gl_kjlan}2.   ${gl_bai}Посмотреть глобальный статус Docker${gl_huang}★${gl_bai}"
+	  anon_items "${gl_kjlan}2." "Посмотреть глобальный статус Docker${gl_huang}★${gl_bai}"
 	  anon_line
-	  echo -e "${gl_kjlan}3.   ${gl_bai}Управление контейнерами Docker${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}4.   ${gl_bai}Docker Management"
-	  echo -e "${gl_kjlan}5.   ${gl_bai}Docker Network Management"
-	  echo -e "${gl_kjlan}6.   ${gl_bai}Управление томом Docker"
+	  anon_items "${gl_kjlan}3." "Управление контейнерами Docker${gl_huang}★${gl_bai}" "${gl_kjlan}4." "Docker Management" "${gl_kjlan}5." "Docker Network Management" "${gl_kjlan}6." "Управление томом Docker"
 	  anon_line
-	  echo -e "${gl_kjlan}7.   ${gl_bai}Очистите бесполезные контейнеры Docker и зеркальные сетевые объемы данных"
+	  anon_items "${gl_kjlan}7." "Очистите бесполезные контейнеры Docker и зеркальные сетевые объемы данных"
 	  anon_line
-	  echo -e "${gl_kjlan}8.   ${gl_bai}Замените источник Docker"
-	  echo -e "${gl_kjlan}9.   ${gl_bai}Редактировать файл Daemon.json"
+	  anon_items "${gl_kjlan}8." "Замените источник Docker" "${gl_kjlan}9." "Редактировать файл Daemon.json"
 	  anon_line
-	  echo -e "${gl_kjlan}11.  ${gl_bai}Включить доступ Docker-IPV6"
-	  echo -e "${gl_kjlan}12.  ${gl_bai}Закрыть доступ к Docker-IPV6"
+	  anon_items "${gl_kjlan}11." "Включить доступ Docker-IPV6" "${gl_kjlan}12." "Закрыть доступ к Docker-IPV6"
 	  anon_line
-	  echo -e "${gl_kjlan}20.  ${gl_bai}Удалить окружающую среду Docker"
+	  anon_items "${gl_kjlan}20." "Удалить окружающую среду Docker"
 	  anon_line
-	  echo -e "${gl_hong}0.   ${gl_bai}Вернуться в главное меню"
+	  anon_items "${gl_hong}0." "Вернуться в главное меню"
 	  anon_line
 	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -6445,12 +6428,9 @@ linux_docker() {
 				  echo ""
 				  echo "Сетевая операция"
 				  anon_line
-				  echo -e "${gl_kjlan}1.${gl_bai} Создать сеть"
-				  echo -e "${gl_kjlan}2.${gl_bai} Присоединяйтесь к Интернету"
-				  echo -e "${gl_kjlan}3.${gl_bai} Выйдите из сети"
-				  echo -e "${gl_kjlan}4.${gl_bai} Удалить сеть"
+				  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Создать сеть" "${gl_kjlan}2." "Присоединяйтесь к Интернету" "${gl_kjlan}3." "Выйдите из сети" "${gl_kjlan}4." "Удалить сеть"
 				  anon_line
-				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				  anon_line
 				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -6502,11 +6482,9 @@ linux_docker() {
 				  echo ""
 				  echo "Объем операций"
 				  anon_line
-				  echo -e "${gl_kjlan}1.${gl_bai} Создайте новый том"
-				  echo -e "${gl_kjlan}2.${gl_bai} Удалить указанный объем"
-				  echo -e "${gl_kjlan}3.${gl_bai} Удалить все объемы"
+				  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Создайте новый том" "${gl_kjlan}2." "Удалить указанный объем" "${gl_kjlan}3." "Удалить все объемы"
 				  anon_line
-				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				  anon_line
 				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -6631,33 +6609,21 @@ linux_test() {
 	  anon_title "Коллекция тестовых скриптов"
 	  anon_line
 	  echo -e "${gl_kjlan}Обнаружение состояния IP и разблокировки"
-	  echo -e "${gl_kjlan}1.   ${gl_bai}Обнаружение статуса разблокировки CHATGPT"
-	  echo -e "${gl_kjlan}2.   ${gl_bai}Тест разблокировки потоковой передачи региона"
-	  echo -e "${gl_kjlan}3.   ${gl_bai}Да, обнаружение разблокировки потоковых медиа"
-	  echo -e "${gl_kjlan}4.   ${gl_bai}xykt ip Quality Examcamination Script${gl_huang}★${gl_bai}"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Обнаружение статуса разблокировки CHATGPT" "${gl_kjlan}2." "Тест разблокировки потоковой передачи региона" "${gl_kjlan}3." "Да, обнаружение разблокировки потоковых медиа" "${gl_kjlan}4." "xykt ip Quality Examcamination Script${gl_huang}★${gl_bai}"
 
 	  anon_line
 	  echo -e "${gl_kjlan}Измерение скорости сети"
-	  echo -e "${gl_kjlan}11.  ${gl_bai}BestTrace Three Network Backhaul задержка"
-	  echo -e "${gl_kjlan}12.  ${gl_bai}MTR_TRACE ТЕРЕ-НЕТКОВОЙ РАЗВИТНЫЙ ТЕСТ ЛИНИИ"
-	  echo -e "${gl_kjlan}13.  ${gl_bai}SuperSpeed ​​Трехсети измерение скорости"
-	  echo -e "${gl_kjlan}14.  ${gl_bai}NXTRACE Fast Backhaul Test Script"
-	  echo -e "${gl_kjlan}15.  ${gl_bai}nxtrace определяет тестовый скрипт IP -обратного анализа"
-	  echo -e "${gl_kjlan}16.  ${gl_bai}Тест на линии с тремя сетью Ludashi2020"
-	  echo -e "${gl_kjlan}17.  ${gl_bai}I-ABC Multifunction Speed ​​Test Script"
-	  echo -e "${gl_kjlan}18.  ${gl_bai}Сценарий физического экзамена по сети NetQuality${gl_huang}★${gl_bai}"
+	  anon_items "${gl_kjlan}11." "BestTrace Three Network Backhaul задержка" "${gl_kjlan}12." "MTR_TRACE ТЕРЕ-НЕТКОВОЙ РАЗВИТНЫЙ ТЕСТ ЛИНИИ" "${gl_kjlan}13." "SuperSpeed ​​Трехсети измерение скорости" "${gl_kjlan}14." "NXTRACE Fast Backhaul Test Script" "${gl_kjlan}15." "nxtrace определяет тестовый скрипт IP -обратного анализа" "${gl_kjlan}16." "Тест на линии с тремя сетью Ludashi2020" "${gl_kjlan}17." "I-ABC Multifunction Speed ​​Test Script" "${gl_kjlan}18." "Сценарий физического экзамена по сети NetQuality${gl_huang}★${gl_bai}"
 
 	  anon_line
 	  echo -e "${gl_kjlan}Тестирование на производительность аппаратного обеспечения"
-	  echo -e "${gl_kjlan}21.  ${gl_bai}Ябс тестирование производительности"
-	  echo -e "${gl_kjlan}22.  ${gl_bai}Сценарий тестирования производительности процессора IICU/GB5"
+	  anon_items "${gl_kjlan}21." "Ябс тестирование производительности" "${gl_kjlan}22." "Сценарий тестирования производительности процессора IICU/GB5"
 
 	  anon_line
 	  echo -e "${gl_kjlan}Комплексный тест"
-	  echo -e "${gl_kjlan}31.  ${gl_bai}Тест на производительность скамейки"
-	  echo -e "${gl_kjlan}32.  ${gl_bai}SpiritySdx Fusion Monster Review${gl_huang}★${gl_bai}"
+	  anon_items "${gl_kjlan}31." "Тест на производительность скамейки" "${gl_kjlan}32." "SpiritySdx Fusion Monster Review${gl_huang}★${gl_bai}"
 	  anon_line
-	  echo -e "${gl_hong}0.   ${gl_bai}Вернуться в главное меню"
+	  anon_items "${gl_hong}0." "Вернуться в главное меню"
 	  anon_line
 	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -6799,15 +6765,11 @@ linux_Oracle() {
 	  send_stats "Коллекция сценариев Oracle Cloud"
 	  anon_title "Коллекция сценариев Oracle Cloud"
 	  anon_line
-	  echo -e "${gl_kjlan}1.   ${gl_bai}Установите активный скрипт на холостом ходу"
-	  echo -e "${gl_kjlan}2.   ${gl_bai}Удалить активный скрипт на холостом ходу."
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Установите активный скрипт на холостом ходу" "${gl_kjlan}2." "Удалить активный скрипт на холостом ходу."
 	  anon_line
-	  echo -e "${gl_kjlan}3.   ${gl_bai}DD Revestall System Script"
-	  echo -e "${gl_kjlan}4.   ${gl_bai}Детектив R START SCRIPT"
-	  echo -e "${gl_kjlan}5.   ${gl_bai}Включите режим входа пароля корня"
-	  echo -e "${gl_kjlan}6.   ${gl_bai}Инструмент восстановления IPv6"
+	  anon_items "${gl_kjlan}3." "DD Revestall System Script" "${gl_kjlan}4." "Детектив R START SCRIPT" "${gl_kjlan}5." "Включите режим входа пароля корня" "${gl_kjlan}6." "Инструмент восстановления IPv6"
 	  anon_line
-	  echo -e "${gl_hong}0.   ${gl_bai}Вернуться в главное меню"
+	  anon_items "${gl_hong}0." "Вернуться в главное меню"
 	  anon_line
 	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -7050,25 +7012,15 @@ linux_ldnmp() {
 	anon_title "${gl_huang}LDNMP Сайт Построение"
 	ldnmp_tato
 	anon_line
-	echo -e "${gl_huang}1.   ${gl_bai}Установите среду LDNMP${gl_huang}★${gl_bai}                   ${gl_huang}2.   ${gl_bai}Установите WordPress${gl_huang}★${gl_bai}"
-	echo -e "${gl_huang}3.   ${gl_bai}Установите форум Discuz${gl_huang}4.   ${gl_bai}Установите настольный столик Kadao Cloud"
-	echo -e "${gl_huang}5.   ${gl_bai}Установите Apple CMS Film и Television Station${gl_huang}6.   ${gl_bai}Установите сеть цифровых карт Unicorn"
-	echo -e "${gl_huang}7.   ${gl_bai}Установите веб -сайт Flarum Forum${gl_huang}8.   ${gl_bai}Установите сайт Loolweight Blog Typecho"
-	echo -e "${gl_huang}9.   ${gl_bai}Установите платформу общей ссылки Linkstack${gl_huang}20.  ${gl_bai}Настройте динамический сайт"
+	ANON_MCOLS=0; anon_items "${gl_huang}1." "Установите среду LDNMP${gl_huang}★${gl_bai}" "${gl_huang}2." "Установите WordPress${gl_huang}★${gl_bai}" "${gl_huang}3." "Установите форум Discuz" "${gl_huang}4." "Установите настольный столик Kadao Cloud" "${gl_huang}5." "Установите Apple CMS Film и Television Station" "${gl_huang}6." "Установите сеть цифровых карт Unicorn" "${gl_huang}7." "Установите веб -сайт Flarum Forum" "${gl_huang}8." "Установите сайт Loolweight Blog Typecho" "${gl_huang}9." "Установите платформу общей ссылки Linkstack" "${gl_huang}20." "Настройте динамический сайт"
 	anon_line
-	echo -e "${gl_huang}21.  ${gl_bai}Установите только nginx${gl_huang}★${gl_bai}                     ${gl_huang}22.  ${gl_bai}Перенаправление сайта"
-	echo -e "${gl_huang}23.  ${gl_bai}Сайт обратный прокси-IP+порт${gl_huang}★${gl_bai}            ${gl_huang}24.  ${gl_bai}Обратный прокси -сайт сайта - доменное имя"
-	echo -e "${gl_huang}25.  ${gl_bai}Установить платформу управления паролями Bitwarden${gl_huang}26.  ${gl_bai}Установите сайт блога Halo"
-	echo -e "${gl_huang}27.  ${gl_bai}Установите AI рисунок, генератор слов${gl_huang}28.  ${gl_bai}Обратная прокси-нагрузка сайта"
-	echo -e "${gl_huang}30.  ${gl_bai}Настройте статический сайт"
+	anon_items "${gl_huang}21." "Установите только nginx${gl_huang}★${gl_bai}" "${gl_huang}22." "Перенаправление сайта" "${gl_huang}23." "Сайт обратный прокси-IP+порт${gl_huang}★${gl_bai}" "${gl_huang}24." "Обратный прокси -сайт сайта - доменное имя" "${gl_huang}25." "Установить платформу управления паролями Bitwarden" "${gl_huang}26." "Установите сайт блога Halo" "${gl_huang}27." "Установите AI рисунок, генератор слов" "${gl_huang}28." "Обратная прокси-нагрузка сайта" "${gl_huang}30." "Настройте статический сайт"
 	anon_line
-	echo -e "${gl_huang}31.  ${gl_bai}Управление данными сайта${gl_huang}★${gl_bai}                    ${gl_huang}32.  ${gl_bai}Резервное копирование всего сайта"
-	echo -e "${gl_huang}33.  ${gl_bai}Временная удаленная резервная копия${gl_huang}34.  ${gl_bai}Восстановить все данные сайта"
+	anon_items "${gl_huang}31." "Управление данными сайта${gl_huang}★${gl_bai}" "${gl_huang}32." "Резервное копирование всего сайта" "${gl_huang}33." "Временная удаленная резервная копия" "${gl_huang}34." "Восстановить все данные сайта"
 	anon_line
-	echo -e "${gl_huang}35.  ${gl_bai}Защита среды LDNMP${gl_huang}36.  ${gl_bai}Оптимизировать среду LDNMP"
-	echo -e "${gl_huang}37.  ${gl_bai}Обновление среды LDNMP${gl_huang}38.  ${gl_bai}Удаление среды LDNMP"
+	anon_items "${gl_huang}35." "Защита среды LDNMP" "${gl_huang}36." "Оптимизировать среду LDNMP" "${gl_huang}37." "Обновление среды LDNMP" "${gl_huang}38." "Удаление среды LDNMP"
 	anon_line
-	echo -e "${gl_huang}0.   ${gl_bai}Вернуться в главное меню"
+	anon_items "${gl_huang}0." "Вернуться в главное меню"
 	anon_line
 	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -7747,7 +7699,7 @@ linux_ldnmp() {
 	  sed -i "s/123456/$usepasswd/g" ${useip}_beifen.sh
 
 	  anon_line
-	  echo -e "${gl_kjlan}1.${gl_bai} Еженедельный резервный резерв 2. Ежедневная резервная копия"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Еженедельный резервный резерв 2. Ежедневная резервная копия"
 	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" dingshi
 
 	  case $dingshi in
@@ -7823,21 +7775,19 @@ linux_ldnmp() {
 			  check_docker_app
 			  echo -e "Программа защиты веб -сайта сервера${check_docker}${gl_lv}${CFmessage}${waf_status}${gl_bai}"
 			  anon_line
-			  echo -e "${gl_kjlan}1.${gl_bai} Установите защитную программу"
+			  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Установите защитную программу"
 			  anon_line
-			  echo -e "${gl_kjlan}5.${gl_bai} Просмотреть запись перехвата SSH 6. Просмотреть запись перехвата веб -сайтов"
-			  echo -e "${gl_kjlan}7.${gl_bai} Просмотреть список правил обороны 8. Просмотреть мониторинг журналов в реальном времени"
+			  anon_items "${gl_kjlan}5." "Просмотреть запись перехвата SSH 6. Просмотреть запись перехвата веб -сайтов" "${gl_kjlan}7." "Просмотреть список правил обороны 8. Просмотреть мониторинг журналов в реальном времени"
 			  anon_line
-			  echo -e "${gl_kjlan}11.${gl_bai} Настройка параметров перехвата 12. Очистить все заблокированные IPS"
+			  anon_items "${gl_kjlan}11." "Настройка параметров перехвата 12. Очистить все заблокированные IPS"
 			  anon_line
-			  echo -e "${gl_kjlan}21.${gl_bai} Cloudflare Mode 22. Высокая нагрузка на 5 секунд щит"
+			  anon_items "${gl_kjlan}21." "Cloudflare Mode 22. Высокая нагрузка на 5 секунд щит"
 			  anon_line
-			  echo -e "${gl_kjlan}31.${gl_bai} Включите WAF 32. Выключите WAF"
-			  echo -e "${gl_kjlan}33.${gl_bai} Включите DDOS Defense 34. Выключите защиту DDOS"
+			  anon_items "${gl_kjlan}31." "Включите WAF 32. Выключите WAF" "${gl_kjlan}33." "Включите DDOS Defense 34. Выключите защиту DDOS"
 			  anon_line
-			  echo -e "${gl_kjlan}9.${gl_bai} удалить программу обороны"
+			  anon_items "${gl_kjlan}9." "удалить программу обороны"
 			  anon_line
-			  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+			  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 			  anon_line
 			  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 			  case $sub_choice in
@@ -8001,9 +7951,9 @@ linux_ldnmp() {
 			  send_stats "Оптимизировать среду LDNMP"
 			  anon_title "Оптимизировать среду LDNMP"
 			  anon_line
-			  echo -e "${gl_kjlan}1.${gl_bai} Стандартный режим 2. Высокий режим производительности (рекомендуется 2H2G или выше)"
+			  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Стандартный режим 2. Высокий режим производительности (рекомендуется 2H2G или выше)"
 			  anon_line
-			  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+			  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 			  anon_line
 			  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 			  case $sub_choice in
@@ -8117,11 +8067,11 @@ linux_ldnmp() {
 		  fi
 		  anon_line
 		  echo
-		  echo -e "${gl_kjlan}1.${gl_bai} Обновление nginx 2. Обновление MySQL 3. Обновление PHP 4. Обновление Redis"
+		  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Обновление nginx 2. Обновление MySQL 3. Обновление PHP 4. Обновление Redis"
 		  anon_line
-		  echo -e "${gl_kjlan}5.${gl_bai} Обновите полную среду"
+		  anon_items "${gl_kjlan}5." "Обновите полную среду"
 		  anon_line
-		  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+		  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 		  anon_line
 		  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 		  case $sub_choice in
@@ -8269,48 +8219,21 @@ linux_panel() {
 	  # send_stats "Рынок приложений"
 	  anon_title "Рынок приложений"
 	  anon_line
-	  echo -e "${gl_kjlan}1.   ${gl_bai}Официальная версия панели Baota${gl_kjlan}2.   ${gl_bai}Aapanel International Edition"
-	  echo -e "${gl_kjlan}3.   ${gl_bai}1Panel New Generation Panel${gl_kjlan}4.   ${gl_bai}Nginxproxymanager Visual Panel"
-	  echo -e "${gl_kjlan}5.   ${gl_bai}Alist Multi Store File Sirece Sport${gl_kjlan}6.   ${gl_bai}Ubuntu Remote Desktop Web Edition"
-	  echo -e "${gl_kjlan}7.   ${gl_bai}Панель мониторинга VPS -зонда Nezha${gl_kjlan}8.   ${gl_bai}QB Offline BT Magnetic Download Panel"
-	  echo -e "${gl_kjlan}9.   ${gl_bai}Poste.io программа почтового сервера${gl_kjlan}10.  ${gl_bai}Multiplayer Multiplayer онлайн -чат"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Официальная версия панели Baota" "${gl_kjlan}2." "Aapanel International Edition" "${gl_kjlan}3." "1Panel New Generation Panel" "${gl_kjlan}4." "Nginxproxymanager Visual Panel" "${gl_kjlan}5." "Alist Multi Store File Sirece Sport" "${gl_kjlan}6." "Ubuntu Remote Desktop Web Edition" "${gl_kjlan}7." "Панель мониторинга VPS -зонда Nezha" "${gl_kjlan}8." "QB Offline BT Magnetic Download Panel" "${gl_kjlan}9." "Poste.io программа почтового сервера" "${gl_kjlan}10." "Multiplayer Multiplayer онлайн -чат"
 	  anon_line
-	  echo -e "${gl_kjlan}11.  ${gl_bai}Программное обеспечение для управления проектами Zendao${gl_kjlan}12.  ${gl_bai}Платформа управления задачами на панели Qinglong"
-	  echo -e "${gl_kjlan}13.  ${gl_bai}Cloudreve Network Disk${gl_huang}★${gl_bai}            ${gl_kjlan}14.  ${gl_bai}Простая программа управления картинками кровати"
-	  echo -e "${gl_kjlan}15.  ${gl_bai}Эмби мультимедийная система управления${gl_kjlan}16.  ${gl_bai}Панель испытаний на скорость скорости"
-	  echo -e "${gl_kjlan}17.  ${gl_bai}Adguardhome Adware${gl_kjlan}18.  ${gl_bai}OnlyOffice Online Office Office"
-	  echo -e "${gl_kjlan}19.  ${gl_bai}Громовой панель брандмауэра WAF WAF${gl_kjlan}20.  ${gl_bai}панель управления контейнерами портайнмера"
+	  anon_items "${gl_kjlan}11." "Программное обеспечение для управления проектами Zendao" "${gl_kjlan}12." "Платформа управления задачами на панели Qinglong" "${gl_kjlan}13." "Cloudreve Network Disk${gl_huang}★${gl_bai}" "${gl_kjlan}14." "Простая программа управления картинками кровати" "${gl_kjlan}15." "Эмби мультимедийная система управления" "${gl_kjlan}16." "Панель испытаний на скорость скорости" "${gl_kjlan}17." "Adguardhome Adware" "${gl_kjlan}18." "OnlyOffice Online Office Office" "${gl_kjlan}19." "Громовой панель брандмауэра WAF WAF" "${gl_kjlan}20." "панель управления контейнерами портайнмера"
 	  anon_line
-	  echo -e "${gl_kjlan}21.  ${gl_bai}Веб -версия VSCODE${gl_kjlan}22.  ${gl_bai}UPTIMEKUMA Мониторинг инструмент"
-	  echo -e "${gl_kjlan}23.  ${gl_bai}Записки для записи веб -страницы${gl_kjlan}24.  ${gl_bai}Webtop удаленное настольное веб -издание${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}25.  ${gl_bai}NextCloud Network Disk${gl_kjlan}26.  ${gl_bai}QD-тодайская структура управления задачами"
-	  echo -e "${gl_kjlan}27.  ${gl_bai}Панель управления стеком контейнеров в док -контейнерах${gl_kjlan}28.  ${gl_bai}Инструмент тестирования скорости"
-	  echo -e "${gl_kjlan}29.  ${gl_bai}сайт поиска агрегации Searxng${gl_huang}★${gl_bai}     ${gl_kjlan}30.  ${gl_bai}Система частных альбомов PhotoPrism"
+	  anon_items "${gl_kjlan}21." "Веб -версия VSCODE" "${gl_kjlan}22." "UPTIMEKUMA Мониторинг инструмент" "${gl_kjlan}23." "Записки для записи веб -страницы" "${gl_kjlan}24." "Webtop удаленное настольное веб -издание${gl_huang}★${gl_bai}" "${gl_kjlan}25." "NextCloud Network Disk" "${gl_kjlan}26." "QD-тодайская структура управления задачами" "${gl_kjlan}27." "Панель управления стеком контейнеров в док -контейнерах" "${gl_kjlan}28." "Инструмент тестирования скорости" "${gl_kjlan}29." "сайт поиска агрегации Searxng${gl_huang}★${gl_bai}" "${gl_kjlan}30." "Система частных альбомов PhotoPrism"
 	  anon_line
-	  echo -e "${gl_kjlan}31.  ${gl_bai}Сборник инструментов StirlingPDF${gl_kjlan}32.  ${gl_bai}Бесплатное программное обеспечение для онлайн -диаграммы Drawio${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}33.  ${gl_bai}Навигационная панель Солнца${gl_kjlan}34.  ${gl_bai}Платформа обмена файлами pingvin-share"
-	  echo -e "${gl_kjlan}35.  ${gl_bai}Минималистский круг друзей${gl_kjlan}36.  ${gl_bai}Сайт агрегирования чата LobeChatai"
-	  echo -e "${gl_kjlan}37.  ${gl_bai}Myip Toolbox${gl_huang}★${gl_bai}                      ${gl_kjlan}38.  ${gl_bai}Семейное ведро Xiaoya alist"
-	  echo -e "${gl_kjlan}39.  ${gl_bai}Bililive Live Live Toolsing инструмент записи трансляции${gl_kjlan}40.  ${gl_bai}Webssh Web Version SSH Инструмент подключения"
+	  anon_items "${gl_kjlan}31." "Сборник инструментов StirlingPDF" "${gl_kjlan}32." "Бесплатное программное обеспечение для онлайн -диаграммы Drawio${gl_huang}★${gl_bai}" "${gl_kjlan}33." "Навигационная панель Солнца" "${gl_kjlan}34." "Платформа обмена файлами pingvin-share" "${gl_kjlan}35." "Минималистский круг друзей" "${gl_kjlan}36." "Сайт агрегирования чата LobeChatai" "${gl_kjlan}37." "Myip Toolbox${gl_huang}★${gl_bai}" "${gl_kjlan}38." "Семейное ведро Xiaoya alist" "${gl_kjlan}39." "Bililive Live Live Toolsing инструмент записи трансляции" "${gl_kjlan}40." "Webssh Web Version SSH Инструмент подключения"
 	  anon_line
-	  echo -e "${gl_kjlan}41.  ${gl_bai}Панель управления мыши${gl_kjlan}42.  ${gl_bai}Инструмент удаленного подключения Nexte"
-	  echo -e "${gl_kjlan}43.  ${gl_bai}Rustdesk Remote Desk (сервер)${gl_huang}★${gl_bai}     ${gl_kjlan}44.  ${gl_bai}Rustdesk Remote Dest (Relay)${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}45.  ${gl_bai}Станция ускорения Docker${gl_kjlan}46.  ${gl_bai}Станция ускорения GitHub${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}47.  ${gl_bai}Прометей мониторинг${gl_kjlan}48.  ${gl_bai}Прометей (мониторинг хоста)"
-	  echo -e "${gl_kjlan}49.  ${gl_bai}Prometheus (мониторинг контейнеров)${gl_kjlan}50.  ${gl_bai}Инструмент мониторинга пополнения"
+	  anon_items "${gl_kjlan}41." "Панель управления мыши" "${gl_kjlan}42." "Инструмент удаленного подключения Nexte" "${gl_kjlan}43." "Rustdesk Remote Desk (сервер)${gl_huang}★${gl_bai}" "${gl_kjlan}44." "Rustdesk Remote Dest (Relay)${gl_huang}★${gl_bai}" "${gl_kjlan}45." "Станция ускорения Docker" "${gl_kjlan}46." "Станция ускорения GitHub${gl_huang}★${gl_bai}" "${gl_kjlan}47." "Прометей мониторинг" "${gl_kjlan}48." "Прометей (мониторинг хоста)" "${gl_kjlan}49." "Prometheus (мониторинг контейнеров)" "${gl_kjlan}50." "Инструмент мониторинга пополнения"
 	  anon_line
-	  echo -e "${gl_kjlan}51.  ${gl_bai}PVE куриная панель${gl_kjlan}52.  ${gl_bai}DPANEL Container Panels"
-	  echo -e "${gl_kjlan}53.  ${gl_bai}Llama3 чат модель AI${gl_kjlan}54.  ${gl_bai}AMH Host Host Websity Панель управления строительством"
-	  echo -e "${gl_kjlan}55.  ${gl_bai}FRP Intranet Purnation (сторона сервера)${gl_huang}★${gl_bai}  ${gl_kjlan}56.  ${gl_bai}FRP Intranet Purnation (клиент)${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}57.  ${gl_bai}DeepSeek Chat Ai Big Model${gl_kjlan}58.  ${gl_bai}Dify Big Model Base Base${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}59.  ${gl_bai}Newapi Big Model Asset Management${gl_kjlan}60.  ${gl_bai}Jumpserver с открытым исходным кодом"
+	  anon_items "${gl_kjlan}51." "PVE куриная панель" "${gl_kjlan}52." "DPANEL Container Panels" "${gl_kjlan}53." "Llama3 чат модель AI" "${gl_kjlan}54." "AMH Host Host Websity Панель управления строительством" "${gl_kjlan}55." "FRP Intranet Purnation (сторона сервера)${gl_huang}★${gl_bai}" "${gl_kjlan}56." "FRP Intranet Purnation (клиент)${gl_huang}★${gl_bai}" "${gl_kjlan}57." "DeepSeek Chat Ai Big Model" "${gl_kjlan}58." "Dify Big Model Base Base${gl_huang}★${gl_bai}" "${gl_kjlan}59." "Newapi Big Model Asset Management" "${gl_kjlan}60." "Jumpserver с открытым исходным кодом"
 	  anon_line
-	  echo -e "${gl_kjlan}61.  ${gl_bai}Онлайн -сервер перевода${gl_kjlan}62.  ${gl_bai}Ragflow Big Model Base Base"
-	  echo -e "${gl_kjlan}63.  ${gl_bai}OpenWebui самостоятельно отправленная платформой ИИ${gl_huang}★${gl_bai}  ${gl_kjlan}64.  ${gl_bai}IT-инструмент Tools"
-	  echo -e "${gl_kjlan}65.  ${gl_bai}платформа рабочего процесса автоматизации N8N${gl_huang}★${gl_bai}  ${gl_kjlan}66.  ${gl_bai}инструмент загрузки видео YT-DLP"
-	  echo -e "${gl_kjlan}67.  ${gl_bai}DDNS-GO Dynamic DNS-инструмент управления DNS${gl_huang}★${gl_bai}  ${gl_kjlan}68.  ${gl_bai}Платформа управления сертификатами allinssl"
+	  anon_items "${gl_kjlan}61." "Онлайн -сервер перевода" "${gl_kjlan}62." "Ragflow Big Model Base Base" "${gl_kjlan}63." "OpenWebui самостоятельно отправленная платформой ИИ${gl_huang}★${gl_bai}" "${gl_kjlan}64." "IT-инструмент Tools" "${gl_kjlan}65." "платформа рабочего процесса автоматизации N8N${gl_huang}★${gl_bai}" "${gl_kjlan}66." "инструмент загрузки видео YT-DLP" "${gl_kjlan}67." "DDNS-GO Dynamic DNS-инструмент управления DNS${gl_huang}★${gl_bai}" "${gl_kjlan}68." "Платформа управления сертификатами allinssl"
 	  anon_line
-	  echo -e "${gl_hong}0.   ${gl_bai}Вернуться в главное меню"
+	  anon_items "${gl_hong}0." "Вернуться в главное меню"
 	  anon_line
 	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -8503,12 +8426,11 @@ linux_panel() {
 				fi
 				echo ""
 				anon_line
-				echo -e "${gl_kjlan}1.${gl_bai} Используйте"
+				ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Используйте"
 				anon_line
-				echo -e "${gl_kjlan}5.${gl_bai} Добавьте доменное имя доступа 6. Удалить домен и имя домена"
-				echo -e "${gl_kjlan}7.${gl_bai} Разрешить IP+ Port Access 8. Block IP+ Access Access"
+				anon_items "${gl_kjlan}5." "Добавьте доменное имя доступа 6. Удалить домен и имя домена" "${gl_kjlan}7." "Разрешить IP+ Port Access 8. Block IP+ Access Access"
 				anon_line
-				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				anon_line
 				read -e -p "${ANON_PS}Введите свой выбор:" choice
 
@@ -8619,9 +8541,9 @@ linux_panel() {
 				fi
 
 				anon_line
-				echo -e "${gl_kjlan}1.${gl_bai} Установите 2. Обновление 3. Удалить"
+				ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Установите 2. Обновление 3. Удалить"
 				anon_line
-				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				anon_line
 				read -e -p "${ANON_PS}Введите свой выбор:" choice
 
@@ -8995,9 +8917,9 @@ linux_panel() {
 				echo ""
 
 				anon_line
-				echo -e "${gl_kjlan}1.${gl_bai} Установите 2. Обновление 3. Сброс пароля 4. Удалить"
+				ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Установите 2. Обновление 3. Сброс пароля 4. Удалить"
 				anon_line
-				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				anon_line
 				read -e -p "${ANON_PS}Введите свой выбор:" choice
 
@@ -10197,23 +10119,11 @@ linux_work() {
 	  anon_line
 	  tmux list-sessions
 	  anon_line
-	  echo -e "${gl_kjlan}1.   ${gl_bai}Рабочая область № 1"
-	  echo -e "${gl_kjlan}2.   ${gl_bai}Рабочая область № 2"
-	  echo -e "${gl_kjlan}3.   ${gl_bai}Рабочая область № 3"
-	  echo -e "${gl_kjlan}4.   ${gl_bai}Рабочая область № 4"
-	  echo -e "${gl_kjlan}5.   ${gl_bai}Рабочая область № 5"
-	  echo -e "${gl_kjlan}6.   ${gl_bai}Рабочая область № 6"
-	  echo -e "${gl_kjlan}7.   ${gl_bai}Рабочая область № 7"
-	  echo -e "${gl_kjlan}8.   ${gl_bai}Рабочая область № 8"
-	  echo -e "${gl_kjlan}9.   ${gl_bai}Рабочая область № 9"
-	  echo -e "${gl_kjlan}10.  ${gl_bai}Рабочая область № 10"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Рабочая область № 1" "${gl_kjlan}2." "Рабочая область № 2" "${gl_kjlan}3." "Рабочая область № 3" "${gl_kjlan}4." "Рабочая область № 4" "${gl_kjlan}5." "Рабочая область № 5" "${gl_kjlan}6." "Рабочая область № 6" "${gl_kjlan}7." "Рабочая область № 7" "${gl_kjlan}8." "Рабочая область № 8" "${gl_kjlan}9." "Рабочая область № 9" "${gl_kjlan}10." "Рабочая область № 10"
 	  anon_line
-	  echo -e "${gl_kjlan}21.  ${gl_bai}Режим резидента SSH${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}22.  ${gl_bai}Создать/введите рабочую область"
-	  echo -e "${gl_kjlan}23.  ${gl_bai}Введите команды в фоновое рабочее пространство"
-	  echo -e "${gl_kjlan}24.  ${gl_bai}Удалить указанное рабочее пространство"
+	  anon_items "${gl_kjlan}21." "Режим резидента SSH${gl_huang}★${gl_bai}" "${gl_kjlan}22." "Создать/введите рабочую область" "${gl_kjlan}23." "Введите команды в фоновое рабочее пространство" "${gl_kjlan}24." "Удалить указанное рабочее пространство"
 	  anon_line
-	  echo -e "${gl_hong}0.   ${gl_bai}Вернуться в главное меню"
+	  anon_items "${gl_hong}0." "Вернуться в главное меню"
 	  anon_line
 	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -10303,9 +10213,9 @@ linux_work() {
 			  anon_title "Режим резидента SSH${tmux_sshd_status}"
 			  echo "После того, как соединение SSH будет включено, оно напрямую введет режим резидента и вернется в предыдущее рабочее состояние."
 			  anon_line
-			  echo -e "${gl_kjlan}1.${gl_bai} Включите 2. Выключите"
+			  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Включите 2. Выключите"
 			  anon_line
-			  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+			  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 			  anon_line
 			  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" gongzuoqu_del
 			  case "$gongzuoqu_del" in
@@ -10379,34 +10289,17 @@ linux_Settings() {
 	  # send_stats "системные инструменты"
 	  anon_title "Системные инструменты"
 	  anon_line
-	  echo -e "${gl_kjlan}1.   ${gl_bai}Установить ярлычные клавиши запуска скрипта${gl_kjlan}2.   ${gl_bai}Измените пароль входа в систему"
-	  echo -e "${gl_kjlan}3.   ${gl_bai}Режим регистрации пароля корня${gl_kjlan}4.   ${gl_bai}Установите указанную версию Python"
-	  echo -e "${gl_kjlan}5.   ${gl_bai}Откройте все порты${gl_kjlan}6.   ${gl_bai}Изменить порт соединения SSH"
-	  echo -e "${gl_kjlan}7.   ${gl_bai}Оптимизировать адрес DNS${gl_kjlan}8.   ${gl_bai}Система повторной установки в один клик${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}9.   ${gl_bai}Отключить корневую учетную запись для создания новой учетной записи${gl_kjlan}10.  ${gl_bai}Переключить приоритет IPv4/IPv6"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Установить ярлычные клавиши запуска скрипта" "${gl_kjlan}2." "Измените пароль входа в систему" "${gl_kjlan}3." "Режим регистрации пароля корня" "${gl_kjlan}4." "Установите указанную версию Python" "${gl_kjlan}5." "Откройте все порты" "${gl_kjlan}6." "Изменить порт соединения SSH" "${gl_kjlan}7." "Оптимизировать адрес DNS" "${gl_kjlan}8." "Система повторной установки в один клик${gl_huang}★${gl_bai}" "${gl_kjlan}9." "Отключить корневую учетную запись для создания новой учетной записи" "${gl_kjlan}10." "Переключить приоритет IPv4/IPv6"
 	  anon_line
-	  echo -e "${gl_kjlan}11.  ${gl_bai}Проверьте статус оккупации порта${gl_kjlan}12.  ${gl_bai}Изменить размер виртуальной памяти"
-	  echo -e "${gl_kjlan}13.  ${gl_bai}Управление пользователями${gl_kjlan}14.  ${gl_bai}Пользователь/генератор пароля"
-	  echo -e "${gl_kjlan}15.  ${gl_bai}Системная регулировка часового пояса${gl_kjlan}16.  ${gl_bai}Настройка ускорения BBR3"
-	  echo -e "${gl_kjlan}17.  ${gl_bai}Брандмауэр продвинутый менеджер${gl_kjlan}18.  ${gl_bai}Измените имя хоста"
-	  echo -e "${gl_kjlan}19.  ${gl_bai}Источник обновления системы переключения${gl_kjlan}20.  ${gl_bai}Управление задачами времени"
+	  anon_items "${gl_kjlan}11." "Проверьте статус оккупации порта" "${gl_kjlan}12." "Изменить размер виртуальной памяти" "${gl_kjlan}13." "Управление пользователями" "${gl_kjlan}14." "Пользователь/генератор пароля" "${gl_kjlan}15." "Системная регулировка часового пояса" "${gl_kjlan}16." "Настройка ускорения BBR3" "${gl_kjlan}17." "Брандмауэр продвинутый менеджер" "${gl_kjlan}18." "Измените имя хоста" "${gl_kjlan}19." "Источник обновления системы переключения" "${gl_kjlan}20." "Управление задачами времени"
 	  anon_line
-	  echo -e "${gl_kjlan}21.  ${gl_bai}Расположение местного хозяина${gl_kjlan}22.  ${gl_bai}SSH защитная программа"
-	  echo -e "${gl_kjlan}23.  ${gl_bai}Автоматическое отключение тока ограничения${gl_kjlan}24.  ${gl_bai}Режим входа в лоб"
-	  echo -e "${gl_kjlan}25.  ${gl_bai}Мониторинг системы TG-Bot и раннее предупреждение${gl_kjlan}26.  ${gl_bai}Исправление уязвимостей с высоким риском Opensh (Xiuyuan)"
-	  echo -e "${gl_kjlan}27.  ${gl_bai}Red Hat Hat Linux Upgrade${gl_kjlan}28.  ${gl_bai}Оптимизация параметров ядра в системе Linux${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}29.  ${gl_bai}Инструмент сканирования вируса${gl_huang}★${gl_bai}    ${gl_kjlan}30.  ${gl_bai}Файловый менеджер"
+	  anon_items "${gl_kjlan}21." "Расположение местного хозяина" "${gl_kjlan}22." "SSH защитная программа" "${gl_kjlan}23." "Автоматическое отключение тока ограничения" "${gl_kjlan}24." "Режим входа в лоб" "${gl_kjlan}25." "Мониторинг системы TG-Bot и раннее предупреждение" "${gl_kjlan}26." "Исправление уязвимостей с высоким риском Opensh (Xiuyuan)" "${gl_kjlan}27." "Red Hat Hat Linux Upgrade" "${gl_kjlan}28." "Оптимизация параметров ядра в системе Linux${gl_huang}★${gl_bai}" "${gl_kjlan}29." "Инструмент сканирования вируса${gl_huang}★${gl_bai}" "${gl_kjlan}30." "Файловый менеджер"
 	  anon_line
-	  echo -e "${gl_kjlan}31.  ${gl_bai}Переключение языка системы${gl_kjlan}32.  ${gl_bai}Инструмент украшения командной строки${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}33.  ${gl_bai}Установите мусорное ведро для переработки системы${gl_kjlan}34.  ${gl_bai}Резервное копирование системы и восстановление"
-	  echo -e "${gl_kjlan}35.  ${gl_bai}инструмент удаленного подключения SSH${gl_kjlan}36.  ${gl_bai}Инструмент управления распределением жесткого диска"
-	  echo -e "${gl_kjlan}37.  ${gl_bai}История командной строки${gl_kjlan}38.  ${gl_bai}инструмент дистанционной синхронизации RSYNC"
+	  anon_items "${gl_kjlan}31." "Переключение языка системы" "${gl_kjlan}32." "Инструмент украшения командной строки${gl_huang}★${gl_bai}" "${gl_kjlan}33." "Установите мусорное ведро для переработки системы" "${gl_kjlan}34." "Резервное копирование системы и восстановление" "${gl_kjlan}35." "инструмент удаленного подключения SSH" "${gl_kjlan}36." "Инструмент управления распределением жесткого диска" "${gl_kjlan}37." "История командной строки" "${gl_kjlan}38." "инструмент дистанционной синхронизации RSYNC"
 	  anon_line
-	  echo -e "${gl_kjlan}41.  ${gl_bai}Доска объявлений${gl_kjlan}66.  ${gl_bai}Оптимизация системы универсальной системы${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}99.  ${gl_bai}Перезагрузите сервер${gl_kjlan}100. ${gl_bai}Конфиденциальность и безопасность"
-	  echo -e "${gl_kjlan}101. ${gl_bai}Усовершенствованное использование команды K${gl_huang}★${gl_bai}  ${gl_kjlan}102. ${gl_bai}Сценарий удаления технического льва"
+	  anon_items "${gl_kjlan}41." "Доска объявлений" "${gl_kjlan}66." "Оптимизация системы универсальной системы${gl_huang}★${gl_bai}" "${gl_kjlan}99." "Перезагрузите сервер" "${gl_kjlan}100." "Конфиденциальность и безопасность" "${gl_kjlan}101." "Усовершенствованное использование команды K${gl_huang}★${gl_bai}" "${gl_kjlan}102." "Сценарий удаления технического льва"
 	  anon_line
-	  echo -e "${gl_hong}0.   ${gl_bai}Вернуться в главное меню"
+	  anon_items "${gl_hong}0." "Вернуться в главное меню"
 	  anon_line
 	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -10620,9 +10513,9 @@ EOF
 				fi
 				echo ""
 				anon_line
-				echo -e "${gl_kjlan}1.${gl_bai} Приоритет IPv4 2. Приоритет IPv6 3. Инструмент ремонта IPv6"
+				ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Приоритет IPv4 2. Приоритет IPv6 3. Инструмент ремонта IPv6"
 				anon_line
-				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				anon_line
 				read -e -p "${ANON_PS}Выберите предпочтительную сеть:" choice
 
@@ -10670,9 +10563,9 @@ EOF
 
 				anon_title "Текущая виртуальная память:${gl_huang}$swap_info${gl_bai}"
 				anon_line
-				echo -e "${gl_kjlan}1.${gl_bai} Назначить 1024m 2. Назначить 2048m 3. Назначить 4096m 4. Пользовательский размер"
+				ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Назначить 1024m 2. Назначить 2048m 3. Назначить 4096m 4. Пользовательский размер"
 				anon_line
-				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				anon_line
 				read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 
@@ -10723,13 +10616,13 @@ EOF
 				  echo ""
 				  echo "Операция учетной записи"
 				  anon_line
-				  echo -e "${gl_kjlan}1.${gl_bai} Создайте обычную учетную запись 2. Создайте премиум -аккаунт"
+				  anon_items "${gl_kjlan}1." "Создайте обычную учетную запись 2. Создайте премиум -аккаунт"
 				  anon_line
-				  echo -e "${gl_kjlan}3.${gl_bai} Дайте самые высокие разрешения 4. Отмените самые высокие разрешения"
+				  anon_items "${gl_kjlan}3." "Дайте самые высокие разрешения 4. Отмените самые высокие разрешения"
 				  anon_line
-				  echo -e "${gl_kjlan}5.${gl_bai} Удалить учетную запись"
+				  anon_items "${gl_kjlan}5." "Удалить учетную запись"
 				  anon_line
-				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				  anon_line
 				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -10855,25 +10748,17 @@ EOF
 				echo "Переключение часового пояса"
 				anon_line
 				echo "Азия"
-				echo -e "${gl_kjlan}1.${gl_bai} Шанхайский время в Китае 2. Гонконгский время в Китае"
-				echo -e "${gl_kjlan}3.${gl_bai} Tokyo Time в Японии 4. Время в Сеуле в Южной Корее"
-				echo -e "${gl_kjlan}5.${gl_bai} Сингапурское время 6. Калькутта Время в Индии"
-				echo -e "${gl_kjlan}7.${gl_bai} Dubai Time в ОАЭ 8. Сиднейское время в Австралии"
-				echo -e "${gl_kjlan}9.${gl_bai} Время в Бангкоке, Таиланд"
+				ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Шанхайский время в Китае 2. Гонконгский время в Китае" "${gl_kjlan}3." "Tokyo Time в Японии 4. Время в Сеуле в Южной Корее" "${gl_kjlan}5." "Сингапурское время 6. Калькутта Время в Индии" "${gl_kjlan}7." "Dubai Time в ОАЭ 8. Сиднейское время в Австралии" "${gl_kjlan}9." "Время в Бангкоке, Таиланд"
 				anon_line
 				echo "Европа"
-				echo -e "${gl_kjlan}11.${gl_bai} Лондонское время в Великобритании 12. Парижское время во Франции"
-				echo -e "${gl_kjlan}13.${gl_bai} Берлинское время, Германия 14. Москва время, Россия"
-				echo -e "${gl_kjlan}15.${gl_bai} Utrecht Time в Нидерландах 16. Мадридское время в Испании"
+				anon_items "${gl_kjlan}11." "Лондонское время в Великобритании 12. Парижское время во Франции" "${gl_kjlan}13." "Берлинское время, Германия 14. Москва время, Россия" "${gl_kjlan}15." "Utrecht Time в Нидерландах 16. Мадридское время в Испании"
 				anon_line
 				echo "Америка"
-				echo -e "${gl_kjlan}21.${gl_bai} Западное время 22. Восточное время"
-				echo -e "${gl_kjlan}23.${gl_bai} Канадское время 24. Мексиканское время"
-				echo -e "${gl_kjlan}25.${gl_bai} Бразилия 26. Аргентина времени"
+				anon_items "${gl_kjlan}21." "Западное время 22. Восточное время" "${gl_kjlan}23." "Канадское время 24. Мексиканское время" "${gl_kjlan}25." "Бразилия 26. Аргентина времени"
 				anon_line
-				echo -e "${gl_kjlan}31.${gl_bai} UTC Global Standard Time"
+				anon_items "${gl_kjlan}31." "UTC Global Standard Time"
 				anon_line
-				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				anon_line
 				read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -10967,9 +10852,9 @@ EOF
 		  anon_title "Выберите область источника обновления"
 		  echo "Подключитесь к Linuxmirrors, чтобы переключить источник обновления системы"
 		  anon_line
-		  echo -e "${gl_kjlan}1.${gl_bai} МАЙСКАЛЬНЫЙ Китай [DEFAULT] 2. МАЙКЛИЧЕСКИЙ КИТАЙС"
+		  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "МАЙСКАЛЬНЫЙ Китай [DEFAULT] 2. МАЙКЛИЧЕСКИЙ КИТАЙС"
 		  anon_line
-		  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+		  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 		  anon_line
 		  read -e -p "${ANON_PS}Введите свой выбор:" choice
 
@@ -11005,9 +10890,9 @@ EOF
 				  echo ""
 				  echo "работать"
 				  anon_line
-				  echo -e "${gl_kjlan}1.${gl_bai} Добавить задачи времени 2. Удалить задачи времени 3. Редактировать задачи по времени"
+				  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Добавить задачи времени 2. Удалить задачи времени 3. Редактировать задачи по времени"
 				  anon_line
-				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				  anon_line
 				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -11015,8 +10900,7 @@ EOF
 					  1)
 						  read -e -p "${ANON_PS}Пожалуйста, введите команду выполнения для новой задачи:" newquest
 						  anon_line
-						  echo -e "${gl_kjlan}1.${gl_bai} Ежемесячные задачи 2. Еженедельные задачи"
-						  echo -e "${gl_kjlan}3.${gl_bai} Ежедневные задачи 4. Почасовые задачи"
+						  anon_items "${gl_kjlan}1." "Ежемесячные задачи 2. Еженедельные задачи" "${gl_kjlan}3." "Ежедневные задачи 4. Почасовые задачи"
 						  anon_line
 						  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" dingshi
 
@@ -11071,9 +10955,9 @@ EOF
 				  echo ""
 				  echo "работать"
 				  anon_line
-				  echo -e "${gl_kjlan}1.${gl_bai} Добавьте новый анализ 2. Удалить адресачрекающий адрес"
+				  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Добавьте новый анализ 2. Удалить адресачрекающий адрес"
 				  anon_line
-				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				  anon_line
 				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" host_dns
 
@@ -11112,14 +10996,13 @@ EOF
 				echo "Fail2ban - это инструмент SSH для предотвращения грубой силы"
 				echo "Официальное веб -сайт Введение:${gh_proxy}github.com/fail2ban/fail2ban"
 				anon_line
-				echo -e "${gl_kjlan}1.${gl_bai} Установите защитную программу"
+				ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Установите защитную программу"
 				anon_line
-				echo -e "${gl_kjlan}2.${gl_bai} Просмотреть записи об перехвате SSH"
-				echo -e "${gl_kjlan}3.${gl_bai} Мониторинг журналов в реальном времени"
+				anon_items "${gl_kjlan}2." "Просмотреть записи об перехвате SSH" "${gl_kjlan}3." "Мониторинг журналов в реальном времени"
 				anon_line
-				echo -e "${gl_kjlan}9.${gl_bai} удалить программу обороны"
+				anon_items "${gl_kjlan}9." "удалить программу обороны"
 				anon_line
-				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				anon_line
 				read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 				case $sub_choice in
@@ -11183,9 +11066,9 @@ EOF
 				anon_line
 				echo "Система обнаружит, достигнет ли фактический трафик по порогу каждую минуту, и сервер будет автоматически выключаться после его прибытия!"
 				anon_line
-				echo -e "${gl_kjlan}1.${gl_bai} Включите функцию отключения лимита тока 2. Деактивировать функцию отключения предела тока"
+				ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Включите функцию отключения лимита тока 2. Деактивировать функцию отключения предела тока"
 				anon_line
-				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				anon_line
 				read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" Limiting
 
@@ -11239,9 +11122,9 @@ EOF
 			  	  anon_line
 			  	  echo "Будет сгенерирована пара ключей, более безопасный способ входа в SSH"
 				  anon_line
-				  echo -e "${gl_kjlan}1.${gl_bai} Сгенерируйте новую клавишу 2. Импортируйте существующую клавишу 3. Просмотреть собственную клавишу"
+				  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Сгенерируйте новую клавишу 2. Импортируйте существующую клавишу 3. Просмотреть собственную клавишу"
 				  anon_line
-				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+				  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 				  anon_line
 				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" host_dns
 
@@ -11412,8 +11295,7 @@ EOF
 			  echo "Оптимизация системы универсальной системы"
 			  anon_line
 			  echo "Следующее будет управлять и оптимизировано"
-			  echo -e "${gl_kjlan}1.${gl_bai} Обновите систему до последнего"
-			  echo -e "${gl_kjlan}2.${gl_bai} Очистка системных мусорных файлов"
+			  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Обновите систему до последнего" "${gl_kjlan}2." "Очистка системных мусорных файлов"
 			  echo -e "3. Настройка виртуальной памяти${gl_huang}1G${gl_bai}"
 			  echo -e "4. Установите номер порта SSH на${gl_huang}5522${gl_bai}"
 			  echo -e "5. Откройте все порты"
@@ -11518,10 +11400,9 @@ EOF
 			  anon_line
 			  echo -e "Текущий статус:$status_message"
 			  anon_line
-			  echo -e "${gl_kjlan}1.${gl_bai} Включите коллекцию"
-			  echo -e "${gl_kjlan}2.${gl_bai} Закройте коллекцию"
+			  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Включите коллекцию" "${gl_kjlan}2." "Закройте коллекцию"
 			  anon_line
-			  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+			  anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 			  anon_line
 			  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 			  case $sub_choice in
@@ -11612,16 +11493,13 @@ linux_file() {
 		anon_line
 		ls --color=auto -x
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} Введите каталог 2. Создайте каталог 3. Измените разрешения каталога 4. Переименовать каталог"
-		echo -e "${gl_kjlan}5.${gl_bai} Удалить каталог 6. Вернитесь в предыдущий каталог меню"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Введите каталог 2. Создайте каталог 3. Измените разрешения каталога 4. Переименовать каталог" "${gl_kjlan}5." "Удалить каталог 6. Вернитесь в предыдущий каталог меню"
 		anon_line
-		echo -e "${gl_kjlan}11.${gl_bai} Создайте файл 12. Изменить файл 13. Изменить разрешения на файл 14. Переименовать файл"
-		echo -e "${gl_kjlan}15.${gl_bai} Удалить файл"
+		anon_items "${gl_kjlan}11." "Создайте файл 12. Изменить файл 13. Изменить разрешения на файл 14. Переименовать файл" "${gl_kjlan}15." "Удалить файл"
 		anon_line
-		echo -e "${gl_kjlan}21.${gl_bai} Сжатие каталога файлов 22. Справочник UNZIP файлов 23. Перемещение файлового каталога 24. Копировать файл каталог"
-		echo -e "${gl_kjlan}25.${gl_bai} Передайте файл на другой сервер"
+		anon_items "${gl_kjlan}21." "Сжатие каталога файлов 22. Справочник UNZIP файлов 23. Перемещение файлового каталога 24. Копировать файл каталог" "${gl_kjlan}25." "Передайте файл на другой сервер"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
+		anon_items "${gl_hong}0." "Вернитесь в предыдущее меню"
 		anon_line
 		read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" Limiting
 
@@ -11861,15 +11739,12 @@ while true; do
 	  echo
 	  anon_line
 	  echo -e "${gl_kjlan}Управление списком серверов${gl_bai}"
-	  echo -e "${gl_kjlan}1.  ${gl_bai}Добавить сервер${gl_kjlan}2.  ${gl_bai}Удалить сервер${gl_kjlan}3.  ${gl_bai}Отредактируйте сервер"
-	  echo -e "${gl_kjlan}4.  ${gl_bai}Резервный кластер${gl_kjlan}5.  ${gl_bai}Восстановите кластер"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Добавить сервер" "${gl_kjlan}2." "Удалить сервер" "${gl_kjlan}3." "Отредактируйте сервер" "${gl_kjlan}4." "Резервный кластер" "${gl_kjlan}5." "Восстановите кластер"
 	  anon_line
 	  echo -e "${gl_kjlan}Выполнять задачи партиями${gl_bai}"
-	  echo -e "${gl_kjlan}11. ${gl_bai}Установите сценарий Tech Lion${gl_kjlan}12. ${gl_bai}Обновите систему${gl_kjlan}13. ${gl_bai}Очистить систему"
-	  echo -e "${gl_kjlan}14. ${gl_bai}Установите Docker${gl_kjlan}15. ${gl_bai}Установите BBR3${gl_kjlan}16. ${gl_bai}Настройка 1G виртуальная память"
-	  echo -e "${gl_kjlan}17. ${gl_bai}Установите часовой пояс в Шанхай${gl_kjlan}18. ${gl_bai}Откройте все порты${gl_kjlan}51. ${gl_bai}Пользовательские команды"
+	  anon_items "${gl_kjlan}11." "Установите сценарий Tech Lion" "${gl_kjlan}12." "Обновите систему" "${gl_kjlan}13." "Очистить систему" "${gl_kjlan}14." "Установите Docker" "${gl_kjlan}15." "Установите BBR3" "${gl_kjlan}16." "Настройка 1G виртуальная память" "${gl_kjlan}17." "Установите часовой пояс в Шанхай" "${gl_kjlan}18." "Откройте все порты" "${gl_kjlan}51." "Пользовательские команды"
 	  anon_line
-	  echo -e "${gl_hong}0.  ${gl_bai}Вернуться в главное меню"
+	  anon_items "${gl_hong}0." "Вернуться в главное меню"
 	  anon_line
 	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
@@ -12028,9 +11903,9 @@ while true; do
 	fi
 
 	anon_line
-	echo -e "${gl_kjlan}1.${gl_bai} Обновление сейчас 2. Включите автоматическое обновление 3. Выключите автоматическое обновление"
+	ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Обновление сейчас 2. Включите автоматическое обновление 3. Выключите автоматическое обновление"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} Вернитесь в главное меню"
+	anon_items "${gl_hong}0." "Вернитесь в главное меню"
 	anon_line
 	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 	case "$choice" in

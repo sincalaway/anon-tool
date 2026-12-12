@@ -12,20 +12,56 @@ gl_zi='\033[38;5;177m'
 gl_kjlan='\033[1;38;5;81m'
 gl_line='\033[38;5;239m'
 
-# anon-tool: 二级菜单统一样式（标题条 / 细分隔线 / 彩色提示符）
-ANON_W=$(tput cols 2>/dev/null); [[ "$ANON_W" =~ ^[0-9]+$ ]] || ANON_W=80
-(( ANON_W > 72 )) && ANON_W=72; (( ANON_W < 32 )) && ANON_W=32
+# anon-tool: 子菜单统一样式（与首页一致：彩色标题条 / 细分隔线 / 自适应分栏 / 彩色提示符）
+ANON_COLS=$(tput cols 2>/dev/null); [[ "$ANON_COLS" =~ ^[0-9]+$ ]] || ANON_COLS=80
+if (( ANON_COLS >= 76 )); then ANON_W=68; elif (( ANON_COLS >= 50 )); then ANON_W=48; else ANON_W=36; fi
 printf -v ANON_SEP '%*s' "$ANON_W" ''; ANON_SEP=${ANON_SEP// /─}
 ANON_PS=$'\001\033[1;38;5;81m\002» \001\033[0m\002'
+ANON_BGS=(24 22 54 94 30 89 58 130 60 124 25 64)
 anon_line() { echo -e "${gl_line}${ANON_SEP}${gl_bai}"; }
+anon_dw() {
+	local LC_ALL=C.UTF-8 s="$1" re=$'\033''\[[0-9;]*m' wide
+	while [[ $s =~ $re ]]; do s=${s/"${BASH_REMATCH[0]}"/}; done
+	wide=${s//[^　-〿ぁ-ヿ一-鿿가-힯＀-｠]/}
+	echo $(( ${#s} + ${#wide} ))
+}
 anon_title() {
-	local s plain w pad bar=$'\033[48;5;24m\033[1;38;5;231m'
+	local s plain w pad h bar
 	s=$(printf '%b' "$*")
 	plain=$(printf '%s' "$s" | sed 's/\x1b\[[0-9;]*m//g')
+	h=$(printf '%s' "$plain" | cksum 2>/dev/null); h=${h%% *}; [[ "$h" =~ ^[0-9]+$ ]] || h=0
+	bar=$'\033[48;5;'"${ANON_BGS[h % ${#ANON_BGS[@]}]}"$'m\033[1;38;5;231m'
 	w=$(printf '%s' "$plain" | wc -L 2>/dev/null); [[ "$w" =~ ^[0-9]+$ ]] || w=${#plain}
-	pad=$(( ANON_W - w - 3 )); (( pad < 1 )) && pad=1
+	pad=$(( ANON_W - w - 2 )); (( pad < 1 )) && pad=1
 	s=${s//$'\033[0m'/$'\033[0m'$bar}
 	printf '%s ▍%s%*s\033[0m\n' "$bar" "$s" "$pad" ''
+	ANON_MCOLS=0
+}
+# anon_items "<彩色编号>" "<文字>" ...  按屏宽自动排成 3/2/1 栏（行优先）
+anon_items() {
+	local -a N T NW TW; local i c cnt maxn=0 maxw=0 cols=1 cw line="" R
+	R=$(printf '%b' "${gl_bai:-\033[0m}")
+	while (( $# >= 2 )); do N+=("$(printf '%b' "$1")"); T+=("$(printf '%b' "$2")"); shift 2; done
+	cnt=${#N[@]}; (( cnt == 0 )) && return 0
+	for ((i = 0; i < cnt; i++)); do
+		NW[i]=$(anon_dw "${N[i]}"); TW[i]=$(anon_dw "${T[i]}")
+		[[ "${NW[i]}" =~ ^[0-9]+$ ]] || NW[i]=3; [[ "${TW[i]}" =~ ^[0-9]+$ ]] || TW[i]=20
+		(( NW[i] > maxn )) && maxn=${NW[i]}
+	done
+	(( maxn < 3 )) && maxn=3
+	for ((i = 0; i < cnt; i++)); do (( maxn + 1 + TW[i] > maxw )) && maxw=$(( maxn + 1 + TW[i] )); done
+	for c in 3 2; do (( maxw + 2 <= ANON_W / c )) && { cols=$c; break; }; done
+	# 同一菜单内各组栏数保持一致（以第一组为准，放不下才减少）
+	if (( ${ANON_MCOLS:-0} > 0 )); then (( cols > ANON_MCOLS )) && cols=$ANON_MCOLS; else ANON_MCOLS=$cols; fi
+	cw=$(( ANON_W / cols ))
+	for ((i = 0; i < cnt; i++)); do
+		line+="${N[i]}${R}$(printf '%*s' $(( maxn - NW[i] + 1 )) '')${T[i]}${R}"
+		if (( (i + 1) % cols == 0 || i == cnt - 1 )); then
+			printf '%s\n' "$line"; line=""
+		else
+			line+=$(printf '%*s' $(( cw - maxn - 1 - TW[i] )) '')
+		fi
+	done
 }
 
 
@@ -2250,19 +2286,15 @@ while true; do
 	echo ""
 	echo "容器操作"
 	anon_line
-	echo -e "${gl_kjlan}1.${gl_bai} 创建新的容器"
+	ANON_MCOLS=0; anon_items "${gl_kjlan}1." "创建新的容器"
 	anon_line
-	echo -e "${gl_kjlan}2.${gl_bai} 启动指定容器             ${gl_kjlan}6.${gl_bai} 启动所有容器"
-	echo -e "${gl_kjlan}3.${gl_bai} 停止指定容器             ${gl_kjlan}7.${gl_bai} 停止所有容器"
-	echo -e "${gl_kjlan}4.${gl_bai} 删除指定容器             ${gl_kjlan}8.${gl_bai} 删除所有容器"
-	echo -e "${gl_kjlan}5.${gl_bai} 重启指定容器             ${gl_kjlan}9.${gl_bai} 重启所有容器"
+	anon_items "${gl_kjlan}2." "启动指定容器" "${gl_kjlan}6." "启动所有容器" "${gl_kjlan}3." "停止指定容器" "${gl_kjlan}7." "停止所有容器" "${gl_kjlan}4." "删除指定容器" "${gl_kjlan}8." "删除所有容器" "${gl_kjlan}5." "重启指定容器" "${gl_kjlan}9." "重启所有容器"
 	anon_line
-	echo -e "${gl_kjlan}11.${gl_bai} 进入指定容器           ${gl_kjlan}12.${gl_bai} 查看容器日志"
-	echo -e "${gl_kjlan}13.${gl_bai} 查看容器网络           ${gl_kjlan}14.${gl_bai} 查看容器占用"
+	anon_items "${gl_kjlan}11." "进入指定容器" "${gl_kjlan}12." "查看容器日志" "${gl_kjlan}13." "查看容器网络" "${gl_kjlan}14." "查看容器占用"
 	anon_line
-	echo -e "${gl_kjlan}15.${gl_bai} 开启容器端口访问       ${gl_kjlan}16.${gl_bai} 关闭容器端口访问"
+	anon_items "${gl_kjlan}15." "开启容器端口访问" "${gl_kjlan}16." "关闭容器端口访问"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+	anon_items "${gl_hong}0." "返回上一级选单"
 	anon_line
 	read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 	case $sub_choice in
@@ -2390,10 +2422,9 @@ while true; do
 	echo ""
 	echo "镜像操作"
 	anon_line
-	echo -e "${gl_kjlan}1.${gl_bai} 获取指定镜像             ${gl_kjlan}3.${gl_bai} 删除指定镜像"
-	echo -e "${gl_kjlan}2.${gl_bai} 更新指定镜像             ${gl_kjlan}4.${gl_bai} 删除所有镜像"
+	ANON_MCOLS=0; anon_items "${gl_kjlan}1." "获取指定镜像" "${gl_kjlan}3." "删除指定镜像" "${gl_kjlan}2." "更新指定镜像" "${gl_kjlan}4." "删除所有镜像"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+	anon_items "${gl_hong}0." "返回上一级选单"
 	anon_line
 	read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 	case $sub_choice in
@@ -2992,20 +3023,17 @@ iptables_panel() {
 		  echo ""
 		  echo "防火墙管理"
 		  anon_line
-		  echo -e "${gl_kjlan}1.${gl_bai}  开放指定端口                 ${gl_kjlan}2.${gl_bai}  关闭指定端口"
-		  echo -e "${gl_kjlan}3.${gl_bai}  开放所有端口                 ${gl_kjlan}4.${gl_bai}  关闭所有端口"
+		  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "开放指定端口" "${gl_kjlan}2." "关闭指定端口" "${gl_kjlan}3." "开放所有端口" "${gl_kjlan}4." "关闭所有端口"
 		  anon_line
-		  echo -e "${gl_kjlan}5.${gl_bai}  IP白名单                  	 ${gl_kjlan}6.${gl_bai}  IP黑名单"
-		  echo -e "${gl_kjlan}7.${gl_bai}  清除指定IP"
+		  anon_items "${gl_kjlan}5." "IP白名单" "${gl_kjlan}6." "IP黑名单" "${gl_kjlan}7." "清除指定IP"
 		  anon_line
-		  echo -e "${gl_kjlan}11.${gl_bai} 允许PING                  	 ${gl_kjlan}12.${gl_bai} 禁止PING"
+		  anon_items "${gl_kjlan}11." "允许PING" "${gl_kjlan}12." "禁止PING"
 		  anon_line
-		  echo -e "${gl_kjlan}13.${gl_bai} 启动DDOS防御                 ${gl_kjlan}14.${gl_bai} 关闭DDOS防御"
+		  anon_items "${gl_kjlan}13." "启动DDOS防御" "${gl_kjlan}14." "关闭DDOS防御"
 		  anon_line
-		  echo -e "${gl_kjlan}15.${gl_bai} 阻止指定国家IP               ${gl_kjlan}16.${gl_bai} 仅允许指定国家IP"
-		  echo -e "${gl_kjlan}17.${gl_bai} 解除指定国家IP限制"
+		  anon_items "${gl_kjlan}15." "阻止指定国家IP" "${gl_kjlan}16." "仅允许指定国家IP" "${gl_kjlan}17." "解除指定国家IP限制"
 		  anon_line
-		  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+		  anon_items "${gl_hong}0." "返回上一级选单"
 		  anon_line
 		  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 		  case $sub_choice in
@@ -6580,23 +6608,19 @@ web_security() {
 			  clear
 			  echo -e "服务器网站防御程序 ${check_f2b_status}${gl_lv}${CFmessage}${waf_status}${gl_bai}"
 			  anon_line
-			  echo -e "${gl_kjlan}1.${gl_bai} 安装防御程序"
+			  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装防御程序"
 			  anon_line
-			  echo -e "${gl_kjlan}5.${gl_bai} 查看SSH拦截记录                ${gl_kjlan}6.${gl_bai} 查看网站拦截记录"
-			  echo -e "${gl_kjlan}7.${gl_bai} 查看防御规则列表               ${gl_kjlan}8.${gl_bai} 查看日志实时监控"
+			  anon_items "${gl_kjlan}5." "查看SSH拦截记录" "${gl_kjlan}6." "查看网站拦截记录" "${gl_kjlan}7." "查看防御规则列表" "${gl_kjlan}8." "查看日志实时监控"
 			  anon_line
-			  echo -e "${gl_kjlan}11.${gl_bai} 配置拦截参数                  ${gl_kjlan}12.${gl_bai} 清除所有拉黑的IP"
+			  anon_items "${gl_kjlan}11." "配置拦截参数" "${gl_kjlan}12." "清除所有拉黑的IP"
 			  anon_line
-			  echo -e "${gl_kjlan}21.${gl_bai} 开启CF封禁模式                ${gl_kjlan}22.${gl_bai} 高负载开启5秒盾"
+			  anon_items "${gl_kjlan}21." "开启CF封禁模式" "${gl_kjlan}22." "高负载开启5秒盾"
 			  anon_line
-			  echo -e "${gl_kjlan}23.${gl_bai} 关闭CF封禁模式（保留源站防护）"
-			  echo -e "${gl_kjlan}24.${gl_bai} 关闭高负载5秒盾"
-			  echo -e "${gl_kjlan}31.${gl_bai} 开启WAF                       ${gl_kjlan}32.${gl_bai} 关闭WAF"
-			  echo -e "${gl_kjlan}33.${gl_bai} 开启DDOS防御                  ${gl_kjlan}34.${gl_bai} 关闭DDOS防御"
+			  anon_items "${gl_kjlan}23." "关闭CF封禁模式（保留源站防护）" "${gl_kjlan}24." "关闭高负载5秒盾" "${gl_kjlan}31." "开启WAF" "${gl_kjlan}32." "关闭WAF" "${gl_kjlan}33." "开启DDOS防御" "${gl_kjlan}34." "关闭DDOS防御"
 			  anon_line
-			  echo -e "${gl_kjlan}9.${gl_bai} 卸载防御程序"
+			  anon_items "${gl_kjlan}9." "卸载防御程序"
 			  anon_line
-			  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+			  anon_items "${gl_hong}0." "返回上一级选单"
 			  anon_line
 			  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 			  case $sub_choice in
@@ -6865,13 +6889,11 @@ web_optimization() {
 			  send_stats "优化LDNMP环境"
 			  echo -e "优化LDNMP环境${gl_lv}${mode_info}${gzip_status}${br_status}${zstd_status}${gl_bai}"
 			  anon_line
-			  echo -e "${gl_kjlan}1.${gl_bai} 标准模式              ${gl_kjlan}2.${gl_bai} 高性能模式 (推荐2H4G以上)"
+			  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "标准模式" "${gl_kjlan}2." "高性能模式 (推荐2H4G以上)"
 			  anon_line
-			  echo -e "${gl_kjlan}3.${gl_bai} 开启gzip压缩          ${gl_kjlan}4.${gl_bai} 关闭gzip压缩"
-			  echo -e "${gl_kjlan}5.${gl_bai} 开启br压缩            ${gl_kjlan}6.${gl_bai} 关闭br压缩"
-			  echo -e "${gl_kjlan}7.${gl_bai} 开启zstd压缩          ${gl_kjlan}8.${gl_bai} 关闭zstd压缩"
+			  anon_items "${gl_kjlan}3." "开启gzip压缩" "${gl_kjlan}4." "关闭gzip压缩" "${gl_kjlan}5." "开启br压缩" "${gl_kjlan}6." "关闭br压缩" "${gl_kjlan}7." "开启zstd压缩" "${gl_kjlan}8." "关闭zstd压缩"
 			  anon_line
-			  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+			  anon_items "${gl_hong}0." "返回上一级选单"
 			  anon_line
 			  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 			  case $sub_choice in
@@ -7742,12 +7764,11 @@ while true; do
 	fi
 	echo ""
 	anon_line
-	echo -e "${gl_kjlan}1.${gl_bai} 安装              ${gl_kjlan}2.${gl_bai} 更新            ${gl_kjlan}3.${gl_bai} 卸载"
+	ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装" "${gl_kjlan}2." "更新" "${gl_kjlan}3." "卸载"
 	anon_line
-	echo -e "${gl_kjlan}5.${gl_bai} 添加域名访问      ${gl_kjlan}6.${gl_bai} 删除域名访问"
-	echo -e "${gl_kjlan}7.${gl_bai} 允许IP+端口访问   ${gl_kjlan}8.${gl_bai} 阻止IP+端口访问"
+	anon_items "${gl_kjlan}5." "添加域名访问" "${gl_kjlan}6." "删除域名访问" "${gl_kjlan}7." "允许IP+端口访问" "${gl_kjlan}8." "阻止IP+端口访问"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+	anon_items "${gl_hong}0." "返回上一级选单"
 	anon_line
 	if [ "${KJ_APP_INTERACTIVE:-}" = "1" ]; then
 		kpanel_app_interactive_choice choice || return 1
@@ -7887,12 +7908,11 @@ docker_app_plus() {
 		fi
 		echo ""
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} 安装             ${gl_kjlan}2.${gl_bai} 更新             ${gl_kjlan}3.${gl_bai} 卸载"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装" "${gl_kjlan}2." "更新" "${gl_kjlan}3." "卸载"
 		anon_line
-		echo -e "${gl_kjlan}5.${gl_bai} 添加域名访问     ${gl_kjlan}6.${gl_bai} 删除域名访问"
-		echo -e "${gl_kjlan}7.${gl_bai} 允许IP+端口访问  ${gl_kjlan}8.${gl_bai} 阻止IP+端口访问"
+		anon_items "${gl_kjlan}5." "添加域名访问" "${gl_kjlan}6." "删除域名访问" "${gl_kjlan}7." "允许IP+端口访问" "${gl_kjlan}8." "阻止IP+端口访问"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+		anon_items "${gl_hong}0." "返回上一级选单"
 		anon_line
 		if [ "${KJ_APP_INTERACTIVE:-}" = "1" ]; then
 			kpanel_app_interactive_choice choice || return 1
@@ -9561,11 +9581,11 @@ stream_panel() {
 		fi
 		echo ""
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} 安装               ${gl_kjlan}2.${gl_bai} 更新               ${gl_kjlan}3.${gl_bai} 卸载"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装" "${gl_kjlan}2." "更新" "${gl_kjlan}3." "卸载"
 		anon_line
-		echo -e "${gl_kjlan}4.${gl_bai} 添加转发服务       ${gl_kjlan}5.${gl_bai} 修改转发服务       ${gl_kjlan}6.${gl_bai} 删除转发服务"
+		anon_items "${gl_kjlan}4." "添加转发服务" "${gl_kjlan}5." "修改转发服务" "${gl_kjlan}6." "删除转发服务"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+		anon_items "${gl_hong}0." "返回上一级选单"
 		anon_line
 		read -e -p "${ANON_PS}输入你的选择: " choice
 		case $choice in
@@ -9643,7 +9663,7 @@ ldnmp_Proxy_backend_stream() {
 	fi
 
 	echo "请选择协议类型："
-	echo -e "${gl_kjlan}1.${gl_bai} TCP    ${gl_kjlan}2.${gl_bai} UDP"
+	ANON_MCOLS=0; anon_items "${gl_kjlan}1." "TCP" "${gl_kjlan}2." "UDP"
 	read -erp "${ANON_PS}请输入序号 [1-2]: " proto_choice
 
 	case "$proto_choice" in
@@ -9870,15 +9890,11 @@ ldnmp_web_status() {
 		echo ""
 		echo "操作"
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai}  申请/更新域名证书               ${gl_kjlan}2.${gl_bai}  克隆站点域名"
-		echo -e "${gl_kjlan}3.${gl_bai}  清理站点缓存                    ${gl_kjlan}4.${gl_bai}  创建关联站点"
-		echo -e "${gl_kjlan}5.${gl_bai}  查看访问日志                    ${gl_kjlan}6.${gl_bai}  查看错误日志"
-		echo -e "${gl_kjlan}7.${gl_bai}  编辑全局配置                    ${gl_kjlan}8.${gl_bai}  编辑站点配置"
-		echo -e "${gl_kjlan}9.${gl_bai}  管理站点数据库                  ${gl_kjlan}10.${gl_bai} 查看站点分析报告"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "申请/更新域名证书" "${gl_kjlan}2." "克隆站点域名" "${gl_kjlan}3." "清理站点缓存" "${gl_kjlan}4." "创建关联站点" "${gl_kjlan}5." "查看访问日志" "${gl_kjlan}6." "查看错误日志" "${gl_kjlan}7." "编辑全局配置" "${gl_kjlan}8." "编辑站点配置" "${gl_kjlan}9." "管理站点数据库" "${gl_kjlan}10." "查看站点分析报告"
 		anon_line
-		echo -e "${gl_kjlan}20.${gl_bai} 删除指定站点数据"
+		anon_items "${gl_kjlan}20." "删除指定站点数据"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+		anon_items "${gl_hong}0." "返回上一级选单"
 		anon_line
 		read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 		case $sub_choice in
@@ -10019,9 +10035,9 @@ while true; do
 
 	echo ""
 	anon_line
-	echo -e "${gl_kjlan}1.${gl_bai} 安装            ${gl_kjlan}2.${gl_bai} 管理            ${gl_kjlan}3.${gl_bai} 卸载"
+	ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装" "${gl_kjlan}2." "管理" "${gl_kjlan}3." "卸载"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+	anon_items "${gl_hong}0." "返回上一级选单"
 	anon_line
 	read -e -p "${ANON_PS}请输入你的选择: " choice
 	 case $choice in
@@ -10637,13 +10653,13 @@ frpc_panel() {
 		fi
 		echo ""
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} 安装               ${gl_kjlan}2.${gl_bai} 更新               ${gl_kjlan}3.${gl_bai} 卸载"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装" "${gl_kjlan}2." "更新" "${gl_kjlan}3." "卸载"
 		anon_line
-		echo -e "${gl_kjlan}4.${gl_bai} 添加对外服务       ${gl_kjlan}5.${gl_bai} 删除对外服务       ${gl_kjlan}6.${gl_bai} 手动配置服务"
+		anon_items "${gl_kjlan}4." "添加对外服务" "${gl_kjlan}5." "删除对外服务" "${gl_kjlan}6." "手动配置服务"
 		anon_line
-		echo -e "${gl_kjlan}7.${gl_bai} 按外网端口升序排序"
+		anon_items "${gl_kjlan}7." "按外网端口升序排序"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+		anon_items "${gl_hong}0." "返回上一级选单"
 		anon_line
 		read -e -p "${ANON_PS}输入你的选择: " choice
 		case $choice in
@@ -10726,13 +10742,13 @@ frps_panel() {
 		fi
 		echo ""
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} 安装                  ${gl_kjlan}2.${gl_bai} 更新                  ${gl_kjlan}3.${gl_bai} 卸载"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装" "${gl_kjlan}2." "更新" "${gl_kjlan}3." "卸载"
 		anon_line
-		echo -e "${gl_kjlan}5.${gl_bai} 内网服务域名访问      ${gl_kjlan}6.${gl_bai} 删除域名访问"
+		anon_items "${gl_kjlan}5." "内网服务域名访问" "${gl_kjlan}6." "删除域名访问"
 		anon_line
-		echo -e "${gl_kjlan}7.${gl_bai} 允许IP+端口访问       ${gl_kjlan}8.${gl_bai} 阻止IP+端口访问"
+		anon_items "${gl_kjlan}7." "允许IP+端口访问" "${gl_kjlan}8." "阻止IP+端口访问"
 		anon_line
-		echo -e "${gl_kjlan}00.${gl_bai} 刷新服务状态         ${gl_hong}0.${gl_bai} 返回上一级选单"
+		anon_items "${gl_kjlan}00." "刷新服务状态" "${gl_hong}0." "返回上一级选单"
 		anon_line
 		read -e -p "${ANON_PS}输入你的选择: " choice
 		case $choice in
@@ -10831,12 +10847,11 @@ yt_menu_pro() {
 		echo "已下载视频列表:"
 		ls -td "$VIDEO_DIR"/*/ 2>/dev/null || echo "（暂无）"
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai}  安装               ${gl_kjlan}2.${gl_bai}  更新               ${gl_kjlan}3.${gl_bai}  卸载"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装" "${gl_kjlan}2." "更新" "${gl_kjlan}3." "卸载"
 		anon_line
-		echo -e "${gl_kjlan}5.${gl_bai}  单个视频下载       ${gl_kjlan}6.${gl_bai}  批量视频下载       ${gl_kjlan}7.${gl_bai}  自定义参数下载"
-		echo -e "${gl_kjlan}8.${gl_bai}  下载为MP3音频      ${gl_kjlan}9.${gl_bai}  删除视频目录       ${gl_kjlan}10.${gl_bai} Cookie管理（开发中）"
+		anon_items "${gl_kjlan}5." "单个视频下载" "${gl_kjlan}6." "批量视频下载" "${gl_kjlan}7." "自定义参数下载" "${gl_kjlan}8." "下载为MP3音频" "${gl_kjlan}9." "删除视频目录" "${gl_kjlan}10." "Cookie管理（开发中）"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+		anon_items "${gl_hong}0." "返回上一级选单"
 		anon_line
 		read -e -p "${ANON_PS}请输入选项编号: " choice
 
@@ -11452,15 +11467,15 @@ while true; do
 	cat /etc/resolv.conf
 	anon_line
 	echo ""
-	echo -e "${gl_kjlan}1.${gl_bai} 国外DNS优化: "
+	ANON_MCOLS=0; anon_items "${gl_kjlan}1." "国外DNS优化:"
 	echo " v4: 1.1.1.1 8.8.8.8"
 	echo " v6: 2606:4700:4700::1111 2001:4860:4860::8888"
-	echo -e "${gl_kjlan}2.${gl_bai} 国内DNS优化: "
+	anon_items "${gl_kjlan}2." "国内DNS优化:"
 	echo " v4: 223.5.5.5 183.60.83.19"
 	echo " v6: 2400:3200::1 2400:da00::6666"
-	echo -e "${gl_kjlan}3.${gl_bai} 手动编辑DNS配置"
+	anon_items "${gl_kjlan}3." "手动编辑DNS配置"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+	anon_items "${gl_hong}0." "返回上一级选单"
 	anon_line
 	read -e -p "${ANON_PS}请输入你的选择: " Limiting
 	case "$Limiting" in
@@ -11832,11 +11847,9 @@ sshkey_panel() {
   	  anon_line
   	  echo "将会生成密钥对，更安全的方式SSH登录"
 	  anon_line
-	  echo -e "${gl_kjlan}1.${gl_bai} 生成新密钥对                  ${gl_kjlan}2.${gl_bai} 手动输入已有公钥"
-	  echo -e "${gl_kjlan}3.${gl_bai} 从GitHub导入已有公钥          ${gl_kjlan}4.${gl_bai} 从URL导入已有公钥"
-	  echo -e "${gl_kjlan}5.${gl_bai} 编辑公钥文件                  ${gl_kjlan}6.${gl_bai} 查看本机密钥"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "生成新密钥对" "${gl_kjlan}2." "手动输入已有公钥" "${gl_kjlan}3." "从GitHub导入已有公钥" "${gl_kjlan}4." "从URL导入已有公钥" "${gl_kjlan}5." "编辑公钥文件" "${gl_kjlan}6." "查看本机密钥"
 	  anon_line
-	  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+	  anon_items "${gl_hong}0." "返回上一级选单"
 	  anon_line
 	  read -e -p "${ANON_PS}请输入你的选择: " host_dns
 	  case $host_dns in
@@ -12010,28 +12023,17 @@ dd_xitong() {
 			echo -e "${gl_hui}bin456789项目地址: ${gh_https_url}github.com/bin456789/reinstall${gl_bai}"
 			echo -e "${gl_hui}leitbogioro项目地址: ${gh_https_url}github.com/leitbogioro/Tools${gl_bai}"
 			anon_line
-			echo -e "${gl_kjlan}1.${gl_bai} Debian 13                  ${gl_kjlan}2.${gl_bai} Debian 12"
-			echo -e "${gl_kjlan}3.${gl_bai} Debian 11                  ${gl_kjlan}4.${gl_bai} Debian 10"
+			ANON_MCOLS=0; anon_items "${gl_kjlan}1." "Debian 13" "${gl_kjlan}2." "Debian 12" "${gl_kjlan}3." "Debian 11" "${gl_kjlan}4." "Debian 10"
 			anon_line
-			echo -e "${gl_kjlan}11.${gl_bai} Ubuntu 26.04              ${gl_kjlan}12.${gl_bai} Ubuntu 24.04"
-			echo -e "${gl_kjlan}13.${gl_bai} Ubuntu 22.04              ${gl_kjlan}14.${gl_bai} Ubuntu 20.04"
+			anon_items "${gl_kjlan}11." "Ubuntu 26.04" "${gl_kjlan}12." "Ubuntu 24.04" "${gl_kjlan}13." "Ubuntu 22.04" "${gl_kjlan}14." "Ubuntu 20.04"
 			anon_line
-			echo -e "${gl_kjlan}21.${gl_bai} Rocky Linux 10            ${gl_kjlan}22.${gl_bai} Rocky Linux 9"
-			echo -e "${gl_kjlan}23.${gl_bai} Alma Linux 10             ${gl_kjlan}24.${gl_bai} Alma Linux 9"
-			echo -e "${gl_kjlan}25.${gl_bai} oracle Linux 10           ${gl_kjlan}26.${gl_bai} oracle Linux 9"
-			echo -e "${gl_kjlan}27.${gl_bai} Fedora Linux 44           ${gl_kjlan}28.${gl_bai} Fedora Linux 43"
-			echo -e "${gl_kjlan}29.${gl_bai} CentOS 10                 ${gl_kjlan}30.${gl_bai} CentOS 9"
+			anon_items "${gl_kjlan}21." "Rocky Linux 10" "${gl_kjlan}22." "Rocky Linux 9" "${gl_kjlan}23." "Alma Linux 10" "${gl_kjlan}24." "Alma Linux 9" "${gl_kjlan}25." "oracle Linux 10" "${gl_kjlan}26." "oracle Linux 9" "${gl_kjlan}27." "Fedora Linux 44" "${gl_kjlan}28." "Fedora Linux 43" "${gl_kjlan}29." "CentOS 10" "${gl_kjlan}30." "CentOS 9"
 			anon_line
-			echo -e "${gl_kjlan}31.${gl_bai} Alpine Linux              ${gl_kjlan}32.${gl_bai} Arch Linux"
-			echo -e "${gl_kjlan}33.${gl_bai} Kali Linux                ${gl_kjlan}34.${gl_bai} openEuler"
-			echo -e "${gl_kjlan}35.${gl_bai} openSUSE Tumbleweed       ${gl_kjlan}36.${gl_bai} fnos飞牛公测版"
+			anon_items "${gl_kjlan}31." "Alpine Linux" "${gl_kjlan}32." "Arch Linux" "${gl_kjlan}33." "Kali Linux" "${gl_kjlan}34." "openEuler" "${gl_kjlan}35." "openSUSE Tumbleweed" "${gl_kjlan}36." "fnos飞牛公测版"
 			anon_line
-			echo -e "${gl_kjlan}41.${gl_bai} Windows 11                ${gl_kjlan}42.${gl_bai} Windows 10"
-			echo -e "${gl_kjlan}43.${gl_bai} Windows 7                 ${gl_kjlan}44.${gl_bai} Windows Server 2025"
-			echo -e "${gl_kjlan}45.${gl_bai} Windows Server 2022       ${gl_kjlan}46.${gl_bai} Windows Server 2019"
-			echo -e "${gl_kjlan}47.${gl_bai} Windows 11 ARM"
+			anon_items "${gl_kjlan}41." "Windows 11" "${gl_kjlan}42." "Windows 10" "${gl_kjlan}43." "Windows 7" "${gl_kjlan}44." "Windows Server 2025" "${gl_kjlan}45." "Windows Server 2022" "${gl_kjlan}46." "Windows Server 2019" "${gl_kjlan}47." "Windows 11 ARM"
 			anon_line
-			echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+			anon_items "${gl_hong}0." "返回上一级选单"
 			anon_line
 			read -e -p "${ANON_PS}请选择要重装的系统: " sys_choice
 			case "$sys_choice" in
@@ -12588,9 +12590,9 @@ bbrv3() {
 				  echo ""
 				  echo "内核管理"
 				  anon_line
-				  echo -e "${gl_kjlan}1.${gl_bai} 更新BBRv3内核              ${gl_kjlan}2.${gl_bai} 卸载BBRv3内核"
+				  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "更新BBRv3内核" "${gl_kjlan}2." "卸载BBRv3内核"
 				  anon_line
-				  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+				  anon_items "${gl_hong}0." "返回上一级选单"
 				  anon_line
 				  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -12686,9 +12688,9 @@ elrepo() {
 				  echo ""
 				  echo "内核管理"
 				  anon_line
-				  echo -e "${gl_kjlan}1.${gl_bai} 更新elrepo内核              ${gl_kjlan}2.${gl_bai} 卸载elrepo内核"
+				  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "更新elrepo内核" "${gl_kjlan}2." "卸载elrepo内核"
 				  anon_line
-				  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+				  anon_items "${gl_hong}0." "返回上一级选单"
 				  anon_line
 				  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -12936,9 +12938,9 @@ clamav() {
 				echo "是一个开源的防病毒软件工具，主要用于检测和删除各种类型的恶意软件。"
 				echo "包括病毒、特洛伊木马、间谍软件、恶意脚本和其他有害软件。"
 				anon_line
-				echo -e "${gl_lv}1. 全盘扫描 ${gl_bai}             ${gl_huang}2. 重要目录扫描 ${gl_bai}            ${gl_kjlan} 3. 自定义目录扫描 ${gl_bai}"
+				ANON_MCOLS=0; anon_items "${gl_lv}1." "全盘扫描 ${gl_bai}" "${gl_huang}2." "重要目录扫描 ${gl_bai}            ${gl_kjlan} 3. 自定义目录扫描 ${gl_bai}"
 				anon_line
-				echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+				anon_items "${gl_hong}0." "返回上一级选单"
 				anon_line
 				read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 				case $sub_choice in
@@ -13348,7 +13350,7 @@ Kernel_optimize() {
 	  echo -e "6. 还原默认设置：       将系统设置还原为默认配置。"
 	  echo -e "7. 自动调优：           根据测试数据自动调优内核参数。${gl_huang}★${gl_bai}"
 	  anon_line
-	  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+	  ANON_MCOLS=0; anon_items "${gl_hong}0." "返回上一级选单"
 	  anon_line
 	  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 	  case $sub_choice in
@@ -13459,9 +13461,9 @@ while true; do
   clear
   anon_title "当前系统语言: $LANG"
   anon_line
-  echo -e "${gl_kjlan}1.${gl_bai} 英文          ${gl_kjlan}2.${gl_bai} 简体中文          ${gl_kjlan}3.${gl_bai} 繁体中文"
+  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "英文" "${gl_kjlan}2." "简体中文" "${gl_kjlan}3." "繁体中文"
   anon_line
-  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+  anon_items "${gl_hong}0." "返回上一级选单"
   anon_line
   read -e -p "${ANON_PS}输入你的选择: " choice
 
@@ -13522,7 +13524,7 @@ shell_bianse() {
 	echo -e "6. \033[1;33mroot \033[1;34mlocalhost \033[1;35m~ \033[0m${gl_bai}#"
 	echo -e "7. root localhost ~ #"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+	ANON_MCOLS=0; anon_items "${gl_hong}0." "返回上一级选单"
 	anon_line
 	read -e -p "${ANON_PS}输入你的选择: " choice
 
@@ -13589,10 +13591,9 @@ linux_trash() {
 	anon_line
 	ls -l --color=auto "$TRASH_DIR" 2>/dev/null || echo "回收站为空"
 	anon_line
-	echo -e "${gl_kjlan}1.${gl_bai} 启用回收站          ${gl_kjlan}2.${gl_bai} 关闭回收站"
-	echo -e "${gl_kjlan}3.${gl_bai} 还原内容            ${gl_kjlan}4.${gl_bai} 清空回收站"
+	ANON_MCOLS=0; anon_items "${gl_kjlan}1." "启用回收站" "${gl_kjlan}2." "关闭回收站" "${gl_kjlan}3." "还原内容" "${gl_kjlan}4." "清空回收站"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+	anon_items "${gl_hong}0." "返回上一级选单"
 	anon_line
 	read -e -p "${ANON_PS}输入你的选择: " choice
 
@@ -13762,9 +13763,9 @@ linux_backup() {
 		anon_line
 		list_backups
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} 创建备份        ${gl_kjlan}2.${gl_bai} 恢复备份        ${gl_kjlan}3.${gl_bai} 删除备份"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "创建备份" "${gl_kjlan}2." "恢复备份" "${gl_kjlan}3." "删除备份"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+		anon_items "${gl_hong}0." "返回上一级选单"
 		anon_line
 		read -e -p "${ANON_PS}请输入你的选择: " choice
 		case $choice in
@@ -13876,8 +13877,7 @@ kj_ssh_read_auth() {
 	local password_or_key=""
 
 	echo "请选择身份验证方式:"
-	echo -e "${gl_kjlan}1.${gl_bai} 密码"
-	echo -e "${gl_kjlan}2.${gl_bai} 密钥"
+	anon_items "${gl_kjlan}1." "密码" "${gl_kjlan}2." "密钥"
 	read -e -p "${ANON_PS}请输入选择 (1/2): " auth_choice
 
 	case $auth_choice in
@@ -14061,9 +14061,9 @@ ssh_manager() {
 		echo "可以通过SSH连接到其他Linux系统上"
 		anon_line
 		list_connections
-		echo -e "${gl_kjlan}1.${gl_bai} 创建新连接        ${gl_kjlan}2.${gl_bai} 使用连接        ${gl_kjlan}3.${gl_bai} 删除连接"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "创建新连接" "${gl_kjlan}2." "使用连接" "${gl_kjlan}3." "删除连接"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+		anon_items "${gl_hong}0." "返回上一级选单"
 		anon_line
 		read -e -p "${ANON_PS}请输入你的选择: " choice
 		case $choice in
@@ -14201,10 +14201,7 @@ format_partition() {
 
 	# 选择文件系统类型
 	echo "请选择文件系统类型："
-	echo -e "${gl_kjlan}1.${gl_bai} ext4"
-	echo -e "${gl_kjlan}2.${gl_bai} xfs"
-	echo -e "${gl_kjlan}3.${gl_bai} ntfs"
-	echo -e "${gl_kjlan}4.${gl_bai} vfat"
+	anon_items "${gl_kjlan}1." "ext4" "${gl_kjlan}2." "xfs" "${gl_kjlan}3." "ntfs" "${gl_kjlan}4." "vfat"
 	read -e -p "${ANON_PS}请输入你的选择: " FS_CHOICE
 
 	case $FS_CHOICE in
@@ -14259,10 +14256,9 @@ disk_manager() {
 		anon_line
 		list_partitions
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} 挂载分区        ${gl_kjlan}2.${gl_bai} 卸载分区        ${gl_kjlan}3.${gl_bai} 查看已挂载分区"
-		echo -e "${gl_kjlan}4.${gl_bai} 格式化分区      ${gl_kjlan}5.${gl_bai} 检查分区状态"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "挂载分区" "${gl_kjlan}2." "卸载分区" "${gl_kjlan}3." "查看已挂载分区" "${gl_kjlan}4." "格式化分区" "${gl_kjlan}5." "检查分区状态"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+		anon_items "${gl_hong}0." "返回上一级选单"
 		anon_line
 		read -e -p "${ANON_PS}请输入你的选择: " choice
 		case $choice in
@@ -14320,8 +14316,7 @@ add_task() {
 	password_or_key="$KJ_SSH_AUTH_SECRET"
 
 	echo "请选择同步模式:"
-	echo -e "${gl_kjlan}1.${gl_bai} 标准模式 (-avz)"
-	echo -e "${gl_kjlan}2.${gl_bai} 删除目标文件 (-avz --delete)"
+	anon_items "${gl_kjlan}1." "标准模式 (-avz)" "${gl_kjlan}2." "删除目标文件 (-avz --delete)"
 	read -e -p "${ANON_PS}请选择 (1/2): " mode
 	case $mode in
 		1) options="-avz" ;;
@@ -14515,11 +14510,9 @@ rsync_manager() {
 		echo
 		view_tasks
 		echo
-		echo -e "${gl_kjlan}1.${gl_bai} 创建新任务                 ${gl_kjlan}2.${gl_bai} 删除任务"
-		echo -e "${gl_kjlan}3.${gl_bai} 执行本地同步到远端         ${gl_kjlan}4.${gl_bai} 执行远端同步到本地"
-		echo -e "${gl_kjlan}5.${gl_bai} 创建定时任务               ${gl_kjlan}6.${gl_bai} 删除定时任务"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "创建新任务" "${gl_kjlan}2." "删除任务" "${gl_kjlan}3." "执行本地同步到远端" "${gl_kjlan}4." "执行远端同步到本地" "${gl_kjlan}5." "创建定时任务" "${gl_kjlan}6." "删除定时任务"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+		anon_items "${gl_hong}0." "返回上一级选单"
 		anon_line
 		read -e -p "${ANON_PS}请输入你的选择: " choice
 		case $choice in
@@ -14704,27 +14697,17 @@ linux_tools() {
 	  done
 
 	  anon_line
-	  echo -e "${gl_kjlan}1.   ${gl_bai}curl 下载工具 ${gl_huang}★${gl_bai}                    ${gl_kjlan}2.   ${gl_bai}wget 下载工具 ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}3.   ${gl_bai}sudo 超级管理权限工具              ${gl_kjlan}4.   ${gl_bai}socat 通信连接工具"
-	  echo -e "${gl_kjlan}5.   ${gl_bai}htop 系统监控工具                  ${gl_kjlan}6.   ${gl_bai}iftop 网络流量监控工具"
-	  echo -e "${gl_kjlan}7.   ${gl_bai}unzip ZIP压缩解压工具              ${gl_kjlan}8.   ${gl_bai}tar GZ压缩解压工具"
-	  echo -e "${gl_kjlan}9.   ${gl_bai}tmux 多路后台运行工具              ${gl_kjlan}10.  ${gl_bai}ffmpeg 视频编码直播推流工具"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "curl 下载工具 ${gl_huang}★${gl_bai}" "${gl_kjlan}2." "wget 下载工具 ${gl_huang}★${gl_bai}" "${gl_kjlan}3." "sudo 超级管理权限工具" "${gl_kjlan}4." "socat 通信连接工具" "${gl_kjlan}5." "htop 系统监控工具" "${gl_kjlan}6." "iftop 网络流量监控工具" "${gl_kjlan}7." "unzip ZIP压缩解压工具" "${gl_kjlan}8." "tar GZ压缩解压工具" "${gl_kjlan}9." "tmux 多路后台运行工具" "${gl_kjlan}10." "ffmpeg 视频编码直播推流工具"
 	  anon_line
-	  echo -e "${gl_kjlan}11.  ${gl_bai}btop 现代化监控工具 ${gl_huang}★${gl_bai}              ${gl_kjlan}12.  ${gl_bai}ranger 文件管理工具"
-	  echo -e "${gl_kjlan}13.  ${gl_bai}ncdu 磁盘占用查看工具              ${gl_kjlan}14.  ${gl_bai}fzf 全局搜索工具"
-	  echo -e "${gl_kjlan}15.  ${gl_bai}vim 文本编辑器                     ${gl_kjlan}16.  ${gl_bai}nano 文本编辑器 ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}17.  ${gl_bai}git 版本控制系统"
+	  anon_items "${gl_kjlan}11." "btop 现代化监控工具 ${gl_huang}★${gl_bai}" "${gl_kjlan}12." "ranger 文件管理工具" "${gl_kjlan}13." "ncdu 磁盘占用查看工具" "${gl_kjlan}14." "fzf 全局搜索工具" "${gl_kjlan}15." "vim 文本编辑器" "${gl_kjlan}16." "nano 文本编辑器 ${gl_huang}★${gl_bai}" "${gl_kjlan}17." "git 版本控制系统"
 	  anon_line
-	  echo -e "${gl_kjlan}21.  ${gl_bai}黑客帝国屏保                       ${gl_kjlan}22.  ${gl_bai}跑火车屏保"
-	  echo -e "${gl_kjlan}26.  ${gl_bai}俄罗斯方块小游戏                   ${gl_kjlan}27.  ${gl_bai}贪吃蛇小游戏"
-	  echo -e "${gl_kjlan}28.  ${gl_bai}太空入侵者小游戏"
+	  anon_items "${gl_kjlan}21." "黑客帝国屏保" "${gl_kjlan}22." "跑火车屏保" "${gl_kjlan}26." "俄罗斯方块小游戏" "${gl_kjlan}27." "贪吃蛇小游戏" "${gl_kjlan}28." "太空入侵者小游戏"
 	  anon_line
-	  echo -e "${gl_kjlan}31.  ${gl_bai}全部安装                           ${gl_kjlan}32.  ${gl_bai}全部安装（不含屏保和游戏）${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}33.  ${gl_bai}全部卸载"
+	  anon_items "${gl_kjlan}31." "全部安装" "${gl_kjlan}32." "全部安装（不含屏保和游戏）${gl_huang}★${gl_bai}" "${gl_kjlan}33." "全部卸载"
 	  anon_line
-	  echo -e "${gl_kjlan}41.  ${gl_bai}安装指定工具                       ${gl_kjlan}42.  ${gl_bai}卸载指定工具"
+	  anon_items "${gl_kjlan}41." "安装指定工具" "${gl_kjlan}42." "卸载指定工具"
 	  anon_line
-	  echo -e "${gl_hong}0.   ${gl_bai}返回主菜单"
+	  anon_items "${gl_hong}0." "返回主菜单"
 	  anon_line
 	  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -14971,9 +14954,9 @@ linux_bbr() {
 			  echo ""
 			  echo "BBR管理"
 			  anon_line
-			  echo -e "${gl_kjlan}1.${gl_bai} 开启BBRv3              ${gl_kjlan}2.${gl_bai} 关闭BBRv3（会重启）"
+			  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "开启BBRv3" "${gl_kjlan}2." "关闭BBRv3（会重启）"
 			  anon_line
-			  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+			  anon_items "${gl_hong}0." "返回上一级选单"
 			  anon_line
 			  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -15305,7 +15288,7 @@ docker_ssh_migration() {
 			echo -e "2. 迁移docker项目"
 			echo -e "3. 还原docker项目"
 			echo -e "4. 删除docker项目的备份文件"
-			echo -e "${gl_kjlan}5.${gl_bai} 通用加密备份与恢复 (.kpb，与 KPanel 互通)"
+			ANON_MCOLS=0; anon_items "${gl_kjlan}5." "通用加密备份与恢复 (.kpb，与 KPanel 互通)"
 			anon_line
 			echo -e "0. 返回上一级选单"
 			anon_line
@@ -15338,27 +15321,21 @@ linux_docker() {
 	  anon_title "Docker管理"
 	  docker_tato
 	  anon_line
-	  echo -e "${gl_kjlan}1.   ${gl_bai}安装更新Docker环境 ${gl_huang}★${gl_bai}"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装更新Docker环境 ${gl_huang}★${gl_bai}"
 	  anon_line
-	  echo -e "${gl_kjlan}2.   ${gl_bai}查看Docker全局状态 ${gl_huang}★${gl_bai}"
+	  anon_items "${gl_kjlan}2." "查看Docker全局状态 ${gl_huang}★${gl_bai}"
 	  anon_line
-	  echo -e "${gl_kjlan}3.   ${gl_bai}Docker容器管理 ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}4.   ${gl_bai}Docker镜像管理"
-	  echo -e "${gl_kjlan}5.   ${gl_bai}Docker网络管理"
-	  echo -e "${gl_kjlan}6.   ${gl_bai}Docker卷管理"
+	  anon_items "${gl_kjlan}3." "Docker容器管理 ${gl_huang}★${gl_bai}" "${gl_kjlan}4." "Docker镜像管理" "${gl_kjlan}5." "Docker网络管理" "${gl_kjlan}6." "Docker卷管理"
 	  anon_line
-	  echo -e "${gl_kjlan}7.   ${gl_bai}清理无用的docker容器和镜像网络数据卷"
+	  anon_items "${gl_kjlan}7." "清理无用的docker容器和镜像网络数据卷"
 	  anon_line
-	  echo -e "${gl_kjlan}8.   ${gl_bai}更换Docker源"
-	  echo -e "${gl_kjlan}9.   ${gl_bai}编辑daemon.json文件"
+	  anon_items "${gl_kjlan}8." "更换Docker源" "${gl_kjlan}9." "编辑daemon.json文件"
 	  anon_line
-	  echo -e "${gl_kjlan}11.  ${gl_bai}开启Docker-ipv6访问"
-	  echo -e "${gl_kjlan}12.  ${gl_bai}关闭Docker-ipv6访问"
+	  anon_items "${gl_kjlan}11." "开启Docker-ipv6访问" "${gl_kjlan}12." "关闭Docker-ipv6访问"
 	  anon_line
-	  echo -e "${gl_kjlan}19.  ${gl_bai}备份/迁移/还原Docker环境"
-	  echo -e "${gl_kjlan}20.  ${gl_bai}卸载Docker环境"
+	  anon_items "${gl_kjlan}19." "备份/迁移/还原Docker环境" "${gl_kjlan}20." "卸载Docker环境"
 	  anon_line
-	  echo -e "${gl_hong}0.   ${gl_bai}返回主菜单"
+	  anon_items "${gl_hong}0." "返回主菜单"
 	  anon_line
 	  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -15433,12 +15410,9 @@ linux_docker() {
 				  echo ""
 				  echo "网络操作"
 				  anon_line
-				  echo -e "${gl_kjlan}1.${gl_bai} 创建网络"
-				  echo -e "${gl_kjlan}2.${gl_bai} 加入网络"
-				  echo -e "${gl_kjlan}3.${gl_bai} 退出网络"
-				  echo -e "${gl_kjlan}4.${gl_bai} 删除网络"
+				  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "创建网络" "${gl_kjlan}2." "加入网络" "${gl_kjlan}3." "退出网络" "${gl_kjlan}4." "删除网络"
 				  anon_line
-				  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+				  anon_items "${gl_hong}0." "返回上一级选单"
 				  anon_line
 				  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -15490,11 +15464,9 @@ linux_docker() {
 				  echo ""
 				  echo "卷操作"
 				  anon_line
-				  echo -e "${gl_kjlan}1.${gl_bai} 创建新卷"
-				  echo -e "${gl_kjlan}2.${gl_bai} 删除指定卷"
-				  echo -e "${gl_kjlan}3.${gl_bai} 删除所有卷"
+				  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "创建新卷" "${gl_kjlan}2." "删除指定卷" "${gl_kjlan}3." "删除所有卷"
 				  anon_line
-				  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+				  anon_items "${gl_hong}0." "返回上一级选单"
 				  anon_line
 				  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -17821,35 +17793,21 @@ linux_test() {
 	  anon_title "测试脚本合集"
 	  anon_line
 	  echo -e "${gl_kjlan}IP及解锁状态检测"
-	  echo -e "${gl_kjlan}1.   ${gl_bai}ChatGPT 解锁状态检测"
-	  echo -e "${gl_kjlan}2.   ${gl_bai}Region 流媒体解锁测试"
-	  echo -e "${gl_kjlan}3.   ${gl_bai}yeahwu 流媒体解锁检测"
-	  echo -e "${gl_kjlan}4.   ${gl_bai}xykt IP质量体检脚本 ${gl_huang}★${gl_bai}"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "ChatGPT 解锁状态检测" "${gl_kjlan}2." "Region 流媒体解锁测试" "${gl_kjlan}3." "yeahwu 流媒体解锁检测" "${gl_kjlan}4." "xykt IP质量体检脚本 ${gl_huang}★${gl_bai}"
 
 	  anon_line
 	  echo -e "${gl_kjlan}网络线路测速"
-	  echo -e "${gl_kjlan}11.  ${gl_bai}besttrace 三网回程延迟路由测试"
-	  echo -e "${gl_kjlan}12.  ${gl_bai}mtr_trace 三网回程线路测试"
-	  echo -e "${gl_kjlan}13.  ${gl_bai}Superspeed 三网测速"
-	  echo -e "${gl_kjlan}14.  ${gl_bai}nxtrace 快速回程测试脚本"
-	  echo -e "${gl_kjlan}15.  ${gl_bai}nxtrace 指定IP回程测试脚本"
-	  echo -e "${gl_kjlan}16.  ${gl_bai}ludashi2020 三网线路测试"
-	  echo -e "${gl_kjlan}17.  ${gl_bai}i-abc 多功能测速脚本"
-	  echo -e "${gl_kjlan}18.  ${gl_bai}NetQuality 网络质量体检脚本 ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}19.  ${gl_bai}TcpQuality TCP重传探测脚本 ${gl_huang}★${gl_bai}"
+	  anon_items "${gl_kjlan}11." "besttrace 三网回程延迟路由测试" "${gl_kjlan}12." "mtr_trace 三网回程线路测试" "${gl_kjlan}13." "Superspeed 三网测速" "${gl_kjlan}14." "nxtrace 快速回程测试脚本" "${gl_kjlan}15." "nxtrace 指定IP回程测试脚本" "${gl_kjlan}16." "ludashi2020 三网线路测试" "${gl_kjlan}17." "i-abc 多功能测速脚本" "${gl_kjlan}18." "NetQuality 网络质量体检脚本 ${gl_huang}★${gl_bai}" "${gl_kjlan}19." "TcpQuality TCP重传探测脚本 ${gl_huang}★${gl_bai}"
 
 	  anon_line
 	  echo -e "${gl_kjlan}硬件性能测试"
-	  echo -e "${gl_kjlan}21.  ${gl_bai}yabs 性能测试"
-	  echo -e "${gl_kjlan}22.  ${gl_bai}icu/gb5 CPU性能测试脚本"
+	  anon_items "${gl_kjlan}21." "yabs 性能测试" "${gl_kjlan}22." "icu/gb5 CPU性能测试脚本"
 
 	  anon_line
 	  echo -e "${gl_kjlan}综合性测试"
-	  echo -e "${gl_kjlan}31.  ${gl_bai}bench 性能测试"
-	  echo -e "${gl_kjlan}32.  ${gl_bai}spiritysdx 融合怪测评 ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}33.  ${gl_bai}nodequality 融合怪测评 ${gl_huang}★${gl_bai}"
+	  anon_items "${gl_kjlan}31." "bench 性能测试" "${gl_kjlan}32." "spiritysdx 融合怪测评 ${gl_huang}★${gl_bai}" "${gl_kjlan}33." "nodequality 融合怪测评 ${gl_huang}★${gl_bai}"
 	  anon_line
-	  echo -e "${gl_hong}0.   ${gl_bai}返回主菜单"
+	  anon_items "${gl_hong}0." "返回主菜单"
 	  anon_line
 	  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -18026,16 +17984,11 @@ linux_Oracle() {
 	  send_stats "甲骨文云脚本合集"
 	  anon_title "甲骨文云脚本合集"
 	  anon_line
-	  echo -e "${gl_kjlan}1.   ${gl_bai}安装闲置机器活跃脚本"
-	  echo -e "${gl_kjlan}2.   ${gl_bai}卸载闲置机器活跃脚本"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装闲置机器活跃脚本" "${gl_kjlan}2." "卸载闲置机器活跃脚本"
 	  anon_line
-	  echo -e "${gl_kjlan}3.   ${gl_bai}DD重装系统脚本"
-	  echo -e "${gl_kjlan}4.   ${gl_bai}R探长开机脚本"
-	  echo -e "${gl_kjlan}5.   ${gl_bai}开启ROOT密码登录模式"
-	  echo -e "${gl_kjlan}6.   ${gl_bai}IPV6恢复工具"
-	  echo -e "${gl_kjlan}7.   ${gl_bai}解除甲骨文系统防火墙 ${gl_huang}★${gl_bai}"
+	  anon_items "${gl_kjlan}3." "DD重装系统脚本" "${gl_kjlan}4." "R探长开机脚本" "${gl_kjlan}5." "开启ROOT密码登录模式" "${gl_kjlan}6." "IPV6恢复工具" "${gl_kjlan}7." "解除甲骨文系统防火墙 ${gl_huang}★${gl_bai}"
 	  anon_line
-	  echo -e "${gl_hong}0.   ${gl_bai}返回主菜单"
+	  anon_items "${gl_hong}0." "返回主菜单"
 	  anon_line
 	  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -19280,16 +19233,7 @@ ldnmp_environment_menu() {
 		clear
 		anon_title "LDNMP 环境管理"
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} 查看环境状态"
-		echo -e "${gl_kjlan}2.${gl_bai} 安装完整 LDNMP"
-		echo -e "${gl_kjlan}3.${gl_bai} 仅安装 Nginx"
-		echo -e "${gl_kjlan}4.${gl_bai} 防护管理"
-		echo -e "${gl_kjlan}5.${gl_bai} 优化管理"
-		echo -e "${gl_kjlan}6.${gl_bai} 更新环境"
-		echo -e "${gl_kjlan}7.${gl_bai} 创建冷备"
-		echo -e "${gl_kjlan}8.${gl_bai} 还原备份"
-		echo -e "${gl_kjlan}9.${gl_bai} 卸载环境"
-		echo -e "${gl_hong}0.${gl_bai} 返回"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "查看环境状态" "${gl_kjlan}2." "安装完整 LDNMP" "${gl_kjlan}3." "仅安装 Nginx" "${gl_kjlan}4." "防护管理" "${gl_kjlan}5." "优化管理" "${gl_kjlan}6." "更新环境" "${gl_kjlan}7." "创建冷备" "${gl_kjlan}8." "还原备份" "${gl_kjlan}9." "卸载环境" "${gl_hong}0." "返回"
 		anon_line
 		read -e -p "${ANON_PS}请输入你的选择: " choice
 		local action_rc=0 KJ_LDNMP_MENU=1
@@ -19439,26 +19383,15 @@ linux_ldnmp() {
 	anon_title "${gl_huang}LDNMP建站"
 	ldnmp_tato
 	anon_line
-	echo -e "${gl_huang}1.   ${gl_bai}安装LDNMP环境 ${gl_huang}★${gl_bai}                   ${gl_huang}2.   ${gl_bai}安装WordPress ${gl_huang}★${gl_bai}"
-	echo -e "${gl_huang}3.   ${gl_bai}安装Discuz论坛                    ${gl_huang}4.   ${gl_bai}安装可道云桌面"
-	echo -e "${gl_huang}5.   ${gl_bai}安装苹果CMS影视站                 ${gl_huang}6.   ${gl_bai}安装独角数发卡网"
-	echo -e "${gl_huang}7.   ${gl_bai}安装flarum论坛网站                ${gl_huang}8.   ${gl_bai}安装typecho轻量博客网站"
-	echo -e "${gl_huang}9.   ${gl_bai}安装LinkStack共享链接平台         ${gl_huang}20.  ${gl_bai}自定义动态站点"
-	echo -e "${gl_huang}10.  ${gl_bai}安装FastAdmin后台框架（PHP7.4）"
+	ANON_MCOLS=0; anon_items "${gl_huang}1." "安装LDNMP环境 ${gl_huang}★${gl_bai}" "${gl_huang}2." "安装WordPress ${gl_huang}★${gl_bai}" "${gl_huang}3." "安装Discuz论坛" "${gl_huang}4." "安装可道云桌面" "${gl_huang}5." "安装苹果CMS影视站" "${gl_huang}6." "安装独角数发卡网" "${gl_huang}7." "安装flarum论坛网站" "${gl_huang}8." "安装typecho轻量博客网站" "${gl_huang}9." "安装LinkStack共享链接平台" "${gl_huang}20." "自定义动态站点" "${gl_huang}10." "安装FastAdmin后台框架（PHP7.4）"
 	anon_line
-	echo -e "${gl_huang}21.  ${gl_bai}仅安装nginx ${gl_huang}★${gl_bai}                     ${gl_huang}22.  ${gl_bai}站点重定向"
-	echo -e "${gl_huang}23.  ${gl_bai}站点反向代理-IP+端口 ${gl_huang}★${gl_bai}            ${gl_huang}24.  ${gl_bai}站点反向代理-域名"
-	echo -e "${gl_huang}25.  ${gl_bai}安装Bitwarden密码管理平台         ${gl_huang}26.  ${gl_bai}安装Halo博客网站"
-	echo -e "${gl_huang}27.  ${gl_bai}安装AI绘画提示词生成器            ${gl_huang}28.  ${gl_bai}站点反向代理-负载均衡"
-	echo -e "${gl_huang}29.  ${gl_bai}Stream四层代理转发                ${gl_huang}30.  ${gl_bai}自定义静态站点"
+	anon_items "${gl_huang}21." "仅安装nginx ${gl_huang}★${gl_bai}" "${gl_huang}22." "站点重定向" "${gl_huang}23." "站点反向代理-IP+端口 ${gl_huang}★${gl_bai}" "${gl_huang}24." "站点反向代理-域名" "${gl_huang}25." "安装Bitwarden密码管理平台" "${gl_huang}26." "安装Halo博客网站" "${gl_huang}27." "安装AI绘画提示词生成器" "${gl_huang}28." "站点反向代理-负载均衡" "${gl_huang}29." "Stream四层代理转发" "${gl_huang}30." "自定义静态站点"
 	anon_line
-	echo -e "${gl_huang}31.  ${gl_bai}站点数据管理 ${gl_huang}★${gl_bai}                    ${gl_huang}32.  ${gl_bai}备份全站数据"
-	echo -e "${gl_huang}33.  ${gl_bai}定时远程备份                      ${gl_huang}34.  ${gl_bai}还原全站数据"
+	anon_items "${gl_huang}31." "站点数据管理 ${gl_huang}★${gl_bai}" "${gl_huang}32." "备份全站数据" "${gl_huang}33." "定时远程备份" "${gl_huang}34." "还原全站数据"
 	anon_line
-	echo -e "${gl_huang}35.  ${gl_bai}防护LDNMP环境                     ${gl_huang}36.  ${gl_bai}优化LDNMP环境"
-	echo -e "${gl_huang}37.  ${gl_bai}更新LDNMP环境                     ${gl_huang}38.  ${gl_bai}卸载LDNMP环境"
+	anon_items "${gl_huang}35." "防护LDNMP环境" "${gl_huang}36." "优化LDNMP环境" "${gl_huang}37." "更新LDNMP环境" "${gl_huang}38." "卸载LDNMP环境"
 	anon_line
-	echo -e "${gl_huang}0.   ${gl_bai}返回主菜单"
+	anon_items "${gl_huang}0." "返回主菜单"
 	anon_line
 	fi
 	if [ "${KJ_WEB_NONINTERACTIVE:-0}" = "1" ]; then
@@ -20250,7 +20183,7 @@ linux_ldnmp() {
 	  sed -i "s/123456/$usepasswd/g" ${useip}_beifen.sh
 
 	  anon_line
-	  echo -e "${gl_kjlan}1.${gl_bai} 每周备份                 ${gl_kjlan}2.${gl_bai} 每天备份"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "每周备份" "${gl_kjlan}2." "每天备份"
 	  read -e -p "${ANON_PS}请输入你的选择: " dingshi
 
 	  case $dingshi in
@@ -20322,11 +20255,11 @@ linux_ldnmp() {
 		  fi
 		  anon_line
 		  echo
-		  echo -e "${gl_kjlan}1.${gl_bai} 更新nginx               ${gl_kjlan}2.${gl_bai} 更新mysql              ${gl_kjlan}3.${gl_bai} 更新php              ${gl_kjlan}4.${gl_bai} 更新redis"
+		  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "更新nginx" "${gl_kjlan}2." "更新mysql" "${gl_kjlan}3." "更新php" "${gl_kjlan}4." "更新redis"
 		  anon_line
-		  echo -e "${gl_kjlan}5.${gl_bai} 更新完整环境"
+		  anon_items "${gl_kjlan}5." "更新完整环境"
 		  anon_line
-		  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+		  anon_items "${gl_hong}0." "返回上一级选单"
 		  anon_line
 		  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 		  local update_rc=0
@@ -20549,29 +20482,11 @@ moltbot_menu() {
 		printf ' 安装状态：%b    运行状态：%b\n' "$install_status" "$running_status"
 		[ -z "$update_message" ] || printf ' %b\n' "$update_message"
 		anon_line
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" "${gl_lv:-}" "安装" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" "${gl_lv:-}" "启动" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 3 "${gl_bai:-}" "${gl_huang:-}" "停止" "${gl_bai:-}"
+		ANON_MCOLS=0; anon_items "${gl_kjlan:-}1." "${gl_lv:-}安装" "${gl_kjlan:-}2." "${gl_lv:-}启动" "${gl_kjlan:-}3." "${gl_huang:-}停止"
 		anon_line
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 4 "${gl_bai:-}" '' "状态日志查看" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 5 "${gl_bai:-}" '' "换模型" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 6 "${gl_bai:-}" '' "API管理" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 7 "${gl_bai:-}" '' "机器人连接对接" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 8 "${gl_bai:-}" '' "插件管理（安装/删除）" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 9 "${gl_bai:-}" '' "技能管理（安装/删除）" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 10 "${gl_bai:-}" '' "编辑主配置文件" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 11 "${gl_bai:-}" '' "配置向导" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 12 "${gl_bai:-}" '' "健康检测与修复" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 13 "${gl_bai:-}" '' "WebUI访问与设置" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 14 "${gl_bai:-}" "${gl_lv:-}" "TUI命令行对话窗口" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 15 "${gl_bai:-}" '' "记忆/Memory" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 16 "${gl_bai:-}" '' "权限管理" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 17 "${gl_bai:-}" '' "多智能体管理" "${gl_bai:-}"
+		anon_items "${gl_kjlan:-}4." "状态日志查看" "${gl_kjlan:-}5." "换模型" "${gl_kjlan:-}6." "API管理" "${gl_kjlan:-}7." "机器人连接对接" "${gl_kjlan:-}8." "插件管理（安装/删除）" "${gl_kjlan:-}9." "技能管理（安装/删除）" "${gl_kjlan:-}10." "编辑主配置文件" "${gl_kjlan:-}11." "配置向导" "${gl_kjlan:-}12." "健康检测与修复" "${gl_kjlan:-}13." "WebUI访问与设置" "${gl_kjlan:-}14." "${gl_lv:-}TUI命令行对话窗口" "${gl_kjlan:-}15." "记忆/Memory" "${gl_kjlan:-}16." "权限管理" "${gl_kjlan:-}17." "多智能体管理"
 		anon_line
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 18 "${gl_bai:-}" '' "备份与还原" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 19 "${gl_bai:-}" "${gl_huang:-}" "更新" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 20 "${gl_bai:-}" "${gl_hong:-}" "卸载" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级选单" "${gl_bai:-}"
+		anon_items "${gl_kjlan:-}18." "备份与还原" "${gl_kjlan:-}19." "${gl_huang:-}更新" "${gl_kjlan:-}20." "${gl_hong:-}卸载" "${gl_hong:-}0." "${gl_hui:-}返回上一级选单"
 		anon_line
 		printf '\033[1;38;5;81m»\033[0m 请输入选项并回车: '
 	}
@@ -22850,9 +22765,7 @@ PYTHON_EOF
 			echo "  - [nostr]        	# 加密隐私聊天"
 			anon_line
 
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" "${gl_lv:-}" "安装/启用插件" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" "${gl_hong:-}" "删除/禁用插件" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回" "${gl_bai:-}"
+			ANON_MCOLS=0; anon_items "${gl_kjlan:-}1." "${gl_lv:-}安装/启用插件" "${gl_kjlan:-}2." "${gl_hong:-}删除/禁用插件" "${gl_hong:-}0." "${gl_hui:-}返回"
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请选择操作：" "${gl_bai:-}")" plugin_action
 
 			[ "$plugin_action" = "0" ] && break
@@ -22976,9 +22889,7 @@ PYTHON_EOF
 			echo "coding-agent       # 自动运行 Claude Code/Codex 等编程助手"
 			anon_line
 
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" "${gl_lv:-}" "安装技能" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" "${gl_hong:-}" "删除技能" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回" "${gl_bai:-}"
+			ANON_MCOLS=0; anon_items "${gl_kjlan:-}1." "${gl_lv:-}安装技能" "${gl_kjlan:-}2." "${gl_hong:-}删除技能" "${gl_hong:-}0." "${gl_hui:-}返回"
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请选择操作：" "${gl_bai:-}")" skill_action
 
 			[ "$skill_action" = "0" ] && break
@@ -23295,13 +23206,9 @@ openclaw_json_get_bool() {
 			anon_title "机器人连接对接"
 			openclaw_show_bot_local_status_block
 			anon_line
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" '' "Telegram 机器人对接" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" '' "飞书 (Lark) 机器人对接" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 3 "${gl_bai:-}" '' "WhatsApp 机器人对接" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 4 "${gl_bai:-}" '' "QQ 机器人对接" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 5 "${gl_bai:-}" '' "微信机器人对接" "${gl_bai:-}"
+			ANON_MCOLS=0; anon_items "${gl_kjlan:-}1." "Telegram 机器人对接" "${gl_kjlan:-}2." "飞书 (Lark) 机器人对接" "${gl_kjlan:-}3." "WhatsApp 机器人对接" "${gl_kjlan:-}4." "QQ 机器人对接" "${gl_kjlan:-}5." "微信机器人对接"
 			anon_line
-			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级选单" "${gl_bai:-}"
+			anon_items "${gl_hong:-}0." "${gl_hui:-}返回上一级选单"
 			anon_line
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请输入你的选择: " "${gl_bai:-}")" bot_choice
 
@@ -24603,10 +24510,7 @@ EOF
 		while true; do
 			clear
 			anon_title "记忆方案自动部署"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" '' "QMD" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" '' "Local" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 3 "${gl_bai:-}" '' "Auto（自动选择）" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级" "${gl_bai:-}"
+			ANON_MCOLS=0; anon_items "${gl_kjlan:-}1." "QMD" "${gl_kjlan:-}2." "Local" "${gl_kjlan:-}3." "Auto（自动选择）" "${gl_hong:-}0." "${gl_hui:-}返回上一级"
 			anon_line
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请输入你的选择: " "${gl_bai:-}")" auto_choice
 			case "$auto_choice" in
@@ -24735,10 +24639,7 @@ EOF
 			echo "Local: 本地向量检索，依赖 embedding 模型文件"
 			echo "Auto : 自动推荐（基于可用性 + 网络探测）"
 			anon_line
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" '' "切换 QMD（自动部署/已装则跳过）" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" '' "切换 Local（自动部署/已装则跳过）" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 3 "${gl_bai:-}" '' "Auto（自动推荐并自动部署）" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级" "${gl_bai:-}"
+			ANON_MCOLS=0; anon_items "${gl_kjlan:-}1." "切换 QMD（自动部署/已装则跳过）" "${gl_kjlan:-}2." "切换 Local（自动部署/已装则跳过）" "${gl_kjlan:-}3." "Auto（自动推荐并自动部署）" "${gl_hong:-}0." "${gl_hui:-}返回上一级"
 			anon_line
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请输入你的选择: " "${gl_bai:-}")" scheme_choice
 			case "$scheme_choice" in
@@ -24908,13 +24809,7 @@ EOF
 			clear
 			anon_title "OpenClaw 记忆管理"
 			openclaw_memory_render_status
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" "${gl_huang:-}" "更新记忆索引" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" '' "查看记忆文件" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 3 "${gl_bai:-}" '' "索引修复（Indexed 异常）" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 4 "${gl_bai:-}" '' "记忆方案（QMD/Local/Auto）" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 5 "${gl_bai:-}" '' "搜索测试（验证索引是否工作）" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 6 "${gl_bai:-}" '' "深度状态探测（检查嵌入模型）" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级" "${gl_bai:-}"
+			ANON_MCOLS=0; anon_items "${gl_kjlan:-}1." "${gl_huang:-}更新记忆索引" "${gl_kjlan:-}2." "查看记忆文件" "${gl_kjlan:-}3." "索引修复（Indexed 异常）" "${gl_kjlan:-}4." "记忆方案（QMD/Local/Auto）" "${gl_kjlan:-}5." "搜索测试（验证索引是否工作）" "${gl_kjlan:-}6." "深度状态探测（检查嵌入模型）" "${gl_hong:-}0." "${gl_hui:-}返回上一级"
 			anon_line
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请输入你的选择: " "${gl_bai:-}")" memory_choice
 			case "$memory_choice" in
@@ -25403,9 +25298,7 @@ except Exception as e:
 				echo "  (无法获取)"
 			fi
 			anon_line
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" '' "添加白名单规则" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" "${gl_hong:-}" "移除白名单规则" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回" "${gl_bai:-}"
+			ANON_MCOLS=0; anon_items "${gl_kjlan:-}1." "添加白名单规则" "${gl_kjlan:-}2." "${gl_hong:-}移除白名单规则" "${gl_hong:-}0." "${gl_hui:-}返回"
 			anon_line
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请选择: " "${gl_bai:-}")" al_choice
 			case "$al_choice" in
@@ -25436,13 +25329,7 @@ except Exception as e:
 			anon_title "OpenClaw 权限管理 (双层架构深度适配)"
 			openclaw_permission_render_status
 			anon_line
-			echo -e "${gl_kjlan}1.${gl_bai} 切换为标准安全模式（日常推荐，弹卡片审批）"
-			echo -e "${gl_kjlan}2.${gl_bai} 切换为开发增强模式（允许智能体申请提权）"
-			echo -e "${gl_kjlan}3.${gl_bai} 切换为完全开放模式（${gl_hong}高风险！彻底解除所有宿主机拦截${gl_bai}）"
-			echo -e "${gl_kjlan}4.${gl_bai} 恢复官方默认沙盒防御策略"
-			echo -e "${gl_kjlan}5.${gl_bai} 运行底层安全审计与自动修复"
-			echo -e "${gl_kjlan}6.${gl_bai} 管理 Exec 命令白名单"
-			echo -e "${gl_hong}0.${gl_bai} 返回上一级"
+			ANON_MCOLS=0; anon_items "${gl_kjlan}1." "切换为标准安全模式（日常推荐，弹卡片审批）" "${gl_kjlan}2." "切换为开发增强模式（允许智能体申请提权）" "${gl_kjlan}3." "切换为完全开放模式（${gl_hong}高风险！彻底解除所有宿主机拦截${gl_bai}）" "${gl_kjlan}4." "恢复官方默认沙盒防御策略" "${gl_kjlan}5." "运行底层安全审计与自动修复" "${gl_kjlan}6." "管理 Exec 命令白名单" "${gl_hong}0." "返回上一级"
 			anon_line
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请输入你的选择: " "${gl_bai:-}")" perm_choice
 			case "$perm_choice" in
@@ -26109,9 +25996,7 @@ openclaw_backup_restore_menu() {
 			anon_title "OpenClaw WebUI 访问与设置"
 			openclaw_show_webui_addr
 			echo
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" '' "添加域名访问" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" "${gl_hong:-}" "删除域名访问" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "退出" "${gl_bai:-}"
+			ANON_MCOLS=0; anon_items "${gl_kjlan:-}1." "添加域名访问" "${gl_kjlan:-}2." "${gl_hong:-}删除域名访问" "${gl_hong:-}0." "${gl_hui:-}退出"
 			echo
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请选择: " "${gl_bai:-}")" choice
 
@@ -26194,6 +26079,12 @@ kpanel_app_source_config() {
 	return "$result"
 }
 
+# anon-tool: 已从应用市场移除的第三方应用
+ANON_APP_BLOCK=(arena-brawl bomb-party ice-climber-arena molilotto neon-arena-fps)
+anon_app_blocked() { local a; for a in "${ANON_APP_BLOCK[@]}"; do [ "$1" = "$a" ] && return 0; done; return 1; }
+anon_apps_prune() { local a; for a in "${ANON_APP_BLOCK[@]}"; do rm -f -- "$1/$a.conf"; done; }
+anon_apps_restore() { local a; [ -d "$1/.git" ] || return 0; for a in "${ANON_APP_BLOCK[@]}"; do git -C "$1" checkout -q HEAD -- "$a.conf" 2>/dev/null; done; return 0; }
+
 refresh_apps_catalog() {
 	if [ "${KJ_APP_CONCURRENCY:-}" = "1" ] && ! kpanel_app_lock_held catalog; then
 		kpanel_app_with_lock catalog refresh_apps_catalog "$@"; return $?
@@ -26213,11 +26104,13 @@ refresh_apps_catalog() {
 			return 1
 		}
 	fi
+	anon_apps_restore "$apps_dir"
 	if ! { timeout 30s git -C "$apps_dir" fetch --depth=1 "$apps_remote" "$apps_pin" && git -C "$apps_dir" checkout -q --detach "$apps_pin"; }; then
 		echo -e "${gl_hong}应用列表更新失败，拒绝继续使用可能过期的配置。${gl_bai}"
 		echo "请检查网络或 ${apps_dir} 中的本地修改后重试。"
 		return 1
 	fi
+	anon_apps_prune "$apps_dir"
 }
 
 run_ai_cli_manager() (
@@ -26248,6 +26141,7 @@ local_app_config_trusted() {
 # local:<名称> 只查 ~/apps-local，供 KPanel 避开内置菜单别名(如 b/r/bt)
 resolve_app_config() {
 	local name="$1" local_only=0
+	anon_app_blocked "${name#local:}" && { echo -e "${gl_hong}错误: ${gl_bai}${name} 已从应用市场移除" >&2; return 1; }
 	case "$name" in
 		local:*) name="${name#local:}"; local_only=1 ;;
 	esac
@@ -26296,79 +26190,29 @@ while true; do
 		  fi
 	  done
 
-	  echo -e "${gl_kjlan}1.   ${color1}宝塔面板官方版                     ${gl_kjlan}2.   ${color2}aaPanel宝塔国际版"
-	  echo -e "${gl_kjlan}3.   ${color3}1Panel新一代管理面板               ${gl_kjlan}4.   ${color4}NginxProxyManager可视化面板"
-	  echo -e "${gl_kjlan}5.   ${color5}OpenList多存储文件列表程序         ${gl_kjlan}6.   ${color6}Ubuntu远程桌面网页版"
-	  echo -e "${gl_kjlan}7.   ${color7}哪吒探针VPS监控面板                ${gl_kjlan}8.   ${color8}QB离线BT磁力下载面板"
-	  echo -e "${gl_kjlan}9.   ${color9}Poste.io邮件服务器程序             ${gl_kjlan}10.  ${color10}RocketChat多人在线聊天系统"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "${color1}宝塔面板官方版" "${gl_kjlan}2." "${color2}aaPanel宝塔国际版" "${gl_kjlan}3." "${color3}1Panel新一代管理面板" "${gl_kjlan}4." "${color4}NginxProxyManager可视化面板" "${gl_kjlan}5." "${color5}OpenList多存储文件列表程序" "${gl_kjlan}6." "${color6}Ubuntu远程桌面网页版" "${gl_kjlan}7." "${color7}哪吒探针VPS监控面板" "${gl_kjlan}8." "${color8}QB离线BT磁力下载面板" "${gl_kjlan}9." "${color9}Poste.io邮件服务器程序" "${gl_kjlan}10." "${color10}RocketChat多人在线聊天系统"
 	  anon_line
-	  echo -e "${gl_kjlan}11.  ${color11}禅道项目管理软件                   ${gl_kjlan}12.  ${color12}青龙面板定时任务管理平台"
-	  echo -e "${gl_kjlan}13.  ${color13}Cloudreve网盘 ${gl_huang}★${gl_bai}                    ${gl_kjlan}14.  ${color14}简单图床图片管理程序"
-	  echo -e "${gl_kjlan}15.  ${color15}emby多媒体管理系统                 ${gl_kjlan}16.  ${color16}Speedtest测速面板"
-	  echo -e "${gl_kjlan}17.  ${color17}AdGuardHome去广告软件              ${gl_kjlan}18.  ${color18}onlyoffice在线办公OFFICE"
-	  echo -e "${gl_kjlan}19.  ${color19}雷池WAF防火墙面板                  ${gl_kjlan}20.  ${color20}portainer容器管理面板"
+	  anon_items "${gl_kjlan}11." "${color11}禅道项目管理软件" "${gl_kjlan}12." "${color12}青龙面板定时任务管理平台" "${gl_kjlan}13." "${color13}Cloudreve网盘 ${gl_huang}★${gl_bai}" "${gl_kjlan}14." "${color14}简单图床图片管理程序" "${gl_kjlan}15." "${color15}emby多媒体管理系统" "${gl_kjlan}16." "${color16}Speedtest测速面板" "${gl_kjlan}17." "${color17}AdGuardHome去广告软件" "${gl_kjlan}18." "${color18}onlyoffice在线办公OFFICE" "${gl_kjlan}19." "${color19}雷池WAF防火墙面板" "${gl_kjlan}20." "${color20}portainer容器管理面板"
 	  anon_line
-	  echo -e "${gl_kjlan}21.  ${color21}VScode网页版                       ${gl_kjlan}22.  ${color22}UptimeKuma监控工具"
-	  echo -e "${gl_kjlan}23.  ${color23}Memos网页备忘录                    ${gl_kjlan}24.  ${color24}Webtop远程桌面网页版 ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}25.  ${color25}Nextcloud网盘                      ${gl_kjlan}26.  ${color26}QD-Today定时任务管理框架"
-	  echo -e "${gl_kjlan}27.  ${color27}Dockge容器堆栈管理面板             ${gl_kjlan}28.  ${color28}LibreSpeed测速工具"
-	  echo -e "${gl_kjlan}29.  ${color29}searxng聚合搜索站 ${gl_huang}★${gl_bai}                ${gl_kjlan}30.  ${color30}PhotoPrism私有相册系统"
+	  anon_items "${gl_kjlan}21." "${color21}VScode网页版" "${gl_kjlan}22." "${color22}UptimeKuma监控工具" "${gl_kjlan}23." "${color23}Memos网页备忘录" "${gl_kjlan}24." "${color24}Webtop远程桌面网页版 ${gl_huang}★${gl_bai}" "${gl_kjlan}25." "${color25}Nextcloud网盘" "${gl_kjlan}26." "${color26}QD-Today定时任务管理框架" "${gl_kjlan}27." "${color27}Dockge容器堆栈管理面板" "${gl_kjlan}28." "${color28}LibreSpeed测速工具" "${gl_kjlan}29." "${color29}searxng聚合搜索站 ${gl_huang}★${gl_bai}" "${gl_kjlan}30." "${color30}PhotoPrism私有相册系统"
 	  anon_line
-	  echo -e "${gl_kjlan}31.  ${color31}StirlingPDF工具大全                ${gl_kjlan}32.  ${color32}drawio免费的在线图表软件 ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}33.  ${color33}Sun-Panel导航面板                  ${gl_kjlan}34.  ${color34}Pingvin-Share文件分享平台"
-	  echo -e "${gl_kjlan}35.  ${color35}极简朋友圈                         ${gl_kjlan}36.  ${color36}LobeChatAI聊天聚合网站"
-	  echo -e "${gl_kjlan}37.  ${color37}MyIP工具箱 ${gl_huang}★${gl_bai}                       ${gl_kjlan}38.  ${color38}小雅alist全家桶"
-	  echo -e "${gl_kjlan}39.  ${color39}Bililive直播录制工具               ${gl_kjlan}40.  ${color40}webssh网页版SSH连接工具"
+	  anon_items "${gl_kjlan}31." "${color31}StirlingPDF工具大全" "${gl_kjlan}32." "${color32}drawio免费的在线图表软件 ${gl_huang}★${gl_bai}" "${gl_kjlan}33." "${color33}Sun-Panel导航面板" "${gl_kjlan}34." "${color34}Pingvin-Share文件分享平台" "${gl_kjlan}35." "${color35}极简朋友圈" "${gl_kjlan}36." "${color36}LobeChatAI聊天聚合网站" "${gl_kjlan}37." "${color37}MyIP工具箱 ${gl_huang}★${gl_bai}" "${gl_kjlan}38." "${color38}小雅alist全家桶" "${gl_kjlan}39." "${color39}Bililive直播录制工具" "${gl_kjlan}40." "${color40}webssh网页版SSH连接工具"
 	  anon_line
-	  echo -e "${gl_kjlan}41.  ${color41}耗子管理面板                       ${gl_kjlan}42.  ${color42}Nexterm远程连接工具"
-	  echo -e "${gl_kjlan}43.  ${color43}RustDesk远程桌面(服务端) ${gl_huang}★${gl_bai}         ${gl_kjlan}44.  ${color44}RustDesk远程桌面(中继端) ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}45.  ${color45}Docker加速站                       ${gl_kjlan}46.  ${color46}GitHub加速站 ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}47.  ${color47}普罗米修斯监控                     ${gl_kjlan}48.  ${color48}普罗米修斯(主机监控)"
-	  echo -e "${gl_kjlan}49.  ${color49}普罗米修斯(容器监控)               ${gl_kjlan}50.  ${color50}补货监控工具"
+	  anon_items "${gl_kjlan}41." "${color41}耗子管理面板" "${gl_kjlan}42." "${color42}Nexterm远程连接工具" "${gl_kjlan}43." "${color43}RustDesk远程桌面(服务端) ${gl_huang}★${gl_bai}" "${gl_kjlan}44." "${color44}RustDesk远程桌面(中继端) ${gl_huang}★${gl_bai}" "${gl_kjlan}45." "${color45}Docker加速站" "${gl_kjlan}46." "${color46}GitHub加速站 ${gl_huang}★${gl_bai}" "${gl_kjlan}47." "${color47}普罗米修斯监控" "${gl_kjlan}48." "${color48}普罗米修斯(主机监控)" "${gl_kjlan}49." "${color49}普罗米修斯(容器监控)" "${gl_kjlan}50." "${color50}补货监控工具"
 	  anon_line
-	  echo -e "${gl_kjlan}51.  ${color51}PVE开小鸡面板                      ${gl_kjlan}52.  ${color52}DPanel容器管理面板"
-	  echo -e "${gl_kjlan}53.  ${color53}llama3聊天AI大模型                 ${gl_kjlan}54.  ${color54}AMH主机建站管理面板"
-	  echo -e "${gl_kjlan}55.  ${color55}FRP内网穿透(服务端) ${gl_huang}★${gl_bai}              ${gl_kjlan}56.  ${color56}FRP内网穿透(客户端) ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}57.  ${color57}Deepseek聊天AI大模型               ${gl_kjlan}58.  ${color58}Dify大模型知识库 ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}59.  ${color59}NewAPI大模型资产管理               ${gl_kjlan}60.  ${color60}JumpServer开源堡垒机"
+	  anon_items "${gl_kjlan}51." "${color51}PVE开小鸡面板" "${gl_kjlan}52." "${color52}DPanel容器管理面板" "${gl_kjlan}53." "${color53}llama3聊天AI大模型" "${gl_kjlan}54." "${color54}AMH主机建站管理面板" "${gl_kjlan}55." "${color55}FRP内网穿透(服务端) ${gl_huang}★${gl_bai}" "${gl_kjlan}56." "${color56}FRP内网穿透(客户端) ${gl_huang}★${gl_bai}" "${gl_kjlan}57." "${color57}Deepseek聊天AI大模型" "${gl_kjlan}58." "${color58}Dify大模型知识库 ${gl_huang}★${gl_bai}" "${gl_kjlan}59." "${color59}NewAPI大模型资产管理" "${gl_kjlan}60." "${color60}JumpServer开源堡垒机"
 	  anon_line
-	  echo -e "${gl_kjlan}61.  ${color61}在线翻译服务器                     ${gl_kjlan}62.  ${color62}RAGFlow大模型知识库"
-	  echo -e "${gl_kjlan}63.  ${color63}OpenWebUI自托管AI平台 ${gl_huang}★${gl_bai}            ${gl_kjlan}64.  ${color64}it-tools工具箱"
-	  echo -e "${gl_kjlan}65.  ${color65}n8n自动化工作流平台 ${gl_huang}★${gl_bai}              ${gl_kjlan}66.  ${color66}yt-dlp视频下载工具"
-	  echo -e "${gl_kjlan}67.  ${color67}ddns-go动态DNS管理工具 ${gl_huang}★${gl_bai}           ${gl_kjlan}68.  ${color68}AllinSSL证书管理平台"
-	  echo -e "${gl_kjlan}69.  ${color69}SFTPGo文件传输工具                 ${gl_kjlan}70.  ${color70}AstrBot聊天机器人框架"
+	  anon_items "${gl_kjlan}61." "${color61}在线翻译服务器" "${gl_kjlan}62." "${color62}RAGFlow大模型知识库" "${gl_kjlan}63." "${color63}OpenWebUI自托管AI平台 ${gl_huang}★${gl_bai}" "${gl_kjlan}64." "${color64}it-tools工具箱" "${gl_kjlan}65." "${color65}n8n自动化工作流平台 ${gl_huang}★${gl_bai}" "${gl_kjlan}66." "${color66}yt-dlp视频下载工具" "${gl_kjlan}67." "${color67}ddns-go动态DNS管理工具 ${gl_huang}★${gl_bai}" "${gl_kjlan}68." "${color68}AllinSSL证书管理平台" "${gl_kjlan}69." "${color69}SFTPGo文件传输工具" "${gl_kjlan}70." "${color70}AstrBot聊天机器人框架"
 	  anon_line
-	  echo -e "${gl_kjlan}71.  ${color71}Navidrome私有音乐服务器            ${gl_kjlan}72.  ${color72}bitwarden密码管理器 ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}73.  ${color73}LibreTV私有影视                    ${gl_kjlan}74.  ${color74}MoonTV私有影视"
-	  echo -e "${gl_kjlan}75.  ${color75}Melody音乐精灵                     ${gl_kjlan}76.  ${color76}在线DOS老游戏"
-	  echo -e "${gl_kjlan}77.  ${color77}迅雷离线下载工具                   ${gl_kjlan}78.  ${color78}PandaWiki智能文档管理系统"
-	  echo -e "${gl_kjlan}79.  ${color79}Beszel服务器监控                   ${gl_kjlan}80.  ${color80}linkwarden书签管理"
+	  anon_items "${gl_kjlan}71." "${color71}Navidrome私有音乐服务器" "${gl_kjlan}72." "${color72}bitwarden密码管理器 ${gl_huang}★${gl_bai}" "${gl_kjlan}73." "${color73}LibreTV私有影视" "${gl_kjlan}74." "${color74}MoonTV私有影视" "${gl_kjlan}75." "${color75}Melody音乐精灵" "${gl_kjlan}76." "${color76}在线DOS老游戏" "${gl_kjlan}77." "${color77}迅雷离线下载工具" "${gl_kjlan}78." "${color78}PandaWiki智能文档管理系统" "${gl_kjlan}79." "${color79}Beszel服务器监控" "${gl_kjlan}80." "${color80}linkwarden书签管理"
 	  anon_line
-	  echo -e "${gl_kjlan}81.  ${color81}JitsiMeet视频会议                  ${gl_kjlan}82.  ${color82}gpt-load高性能AI透明代理"
-	  echo -e "${gl_kjlan}83.  ${color83}komari服务器监控工具               ${gl_kjlan}84.  ${color84}Wallos个人财务管理工具"
-	  echo -e "${gl_kjlan}85.  ${color85}immich图片视频管理器               ${gl_kjlan}86.  ${color86}jellyfin媒体管理系统"
-	  echo -e "${gl_kjlan}87.  ${color87}SyncTV一起看片神器                 ${gl_kjlan}88.  ${color88}Owncast自托管直播平台"
-	  echo -e "${gl_kjlan}89.  ${color89}FileCodeBox文件快递                ${gl_kjlan}90.  ${color90}matrix去中心化聊天协议"
+	  anon_items "${gl_kjlan}81." "${color81}JitsiMeet视频会议" "${gl_kjlan}82." "${color82}gpt-load高性能AI透明代理" "${gl_kjlan}83." "${color83}komari服务器监控工具" "${gl_kjlan}84." "${color84}Wallos个人财务管理工具" "${gl_kjlan}85." "${color85}immich图片视频管理器" "${gl_kjlan}86." "${color86}jellyfin媒体管理系统" "${gl_kjlan}87." "${color87}SyncTV一起看片神器" "${gl_kjlan}88." "${color88}Owncast自托管直播平台" "${gl_kjlan}89." "${color89}FileCodeBox文件快递" "${gl_kjlan}90." "${color90}matrix去中心化聊天协议"
 	  anon_line
-	  echo -e "${gl_kjlan}91.  ${color91}gitea私有代码仓库                  ${gl_kjlan}92.  ${color92}FileBrowser文件管理器"
-	  echo -e "${gl_kjlan}93.  ${color93}Dufs极简静态文件服务器             ${gl_kjlan}94.  ${color94}Gopeed高速下载工具"
-	  echo -e "${gl_kjlan}95.  ${color95}paperless文档管理平台              ${gl_kjlan}96.  ${color96}2FAuth自托管二步验证器"
-	  echo -e "${gl_kjlan}97.  ${color97}WireGuard组网(服务端)              ${gl_kjlan}98.  ${color98}WireGuard组网(客户端)"
-	  echo -e "${gl_kjlan}99.  ${color99}DSM群晖虚拟机                      ${gl_kjlan}100. ${color100}Syncthing点对点文件同步工具"
+	  anon_items "${gl_kjlan}91." "${color91}gitea私有代码仓库" "${gl_kjlan}92." "${color92}FileBrowser文件管理器" "${gl_kjlan}93." "${color93}Dufs极简静态文件服务器" "${gl_kjlan}94." "${color94}Gopeed高速下载工具" "${gl_kjlan}95." "${color95}paperless文档管理平台" "${gl_kjlan}96." "${color96}2FAuth自托管二步验证器" "${gl_kjlan}97." "${color97}WireGuard组网(服务端)" "${gl_kjlan}98." "${color98}WireGuard组网(客户端)" "${gl_kjlan}99." "${color99}DSM群晖虚拟机" "${gl_kjlan}100." "${color100}Syncthing点对点文件同步工具"
 	  anon_line
-	  echo -e "${gl_kjlan}101. ${color101}AI视频生成工具                     ${gl_kjlan}102. ${color102}VoceChat多人在线聊天系统"
-	  echo -e "${gl_kjlan}103. ${color103}Umami网站统计工具                  ${gl_kjlan}104. ${color104}Stream四层代理转发工具"
-	  echo -e "${gl_kjlan}105. ${color105}思源笔记                           ${gl_kjlan}106. ${color106}Drawnix开源白板工具"
-	  echo -e "${gl_kjlan}107. ${color107}PanSou网盘搜索                     ${gl_kjlan}108. ${color108}LangBot聊天机器人"
-	  echo -e "${gl_kjlan}109. ${color109}ZFile在线网盘                      ${gl_kjlan}110. ${color110}Karakeep书签管理"
+	  anon_items "${gl_kjlan}101." "${color101}AI视频生成工具" "${gl_kjlan}102." "${color102}VoceChat多人在线聊天系统" "${gl_kjlan}103." "${color103}Umami网站统计工具" "${gl_kjlan}104." "${color104}Stream四层代理转发工具" "${gl_kjlan}105." "${color105}思源笔记" "${gl_kjlan}106." "${color106}Drawnix开源白板工具" "${gl_kjlan}107." "${color107}PanSou网盘搜索" "${gl_kjlan}108." "${color108}LangBot聊天机器人" "${gl_kjlan}109." "${color109}ZFile在线网盘" "${gl_kjlan}110." "${color110}Karakeep书签管理"
 	  anon_line
-	  echo -e "${gl_kjlan}111. ${color111}多格式文件转换工具                 ${gl_kjlan}112. ${color112}Lucky大内网穿透工具"
-	  echo -e "${gl_kjlan}113. ${color113}Firefox浏览器                      ${gl_kjlan}114. ${color114}OpenClaw机器人管理工具${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}115. ${color115}Hermes机器人管理工具${gl_huang}★${gl_bai}              ${gl_kjlan}116. ${color116}DeepSeek Harness管理工具${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}117. ${color117}99CDN自建CDN管理平台               ${gl_kjlan}118. ${color118}99DNS智能调度服务"
-	  echo -e "${gl_kjlan}119. ${color119}Claude Code编程助手${gl_huang}★${gl_bai}               ${gl_kjlan}120. ${color120}Codex编程助手${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}121. ${color121}OpenCode编程助手${gl_huang}★${gl_bai}                  ${gl_kjlan}122. ${color122}Antigravity CLI编程助手${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}123. ${color123}Cursor CLI编程助手${gl_huang}★${gl_bai}"
+	  anon_items "${gl_kjlan}111." "${color111}多格式文件转换工具" "${gl_kjlan}112." "${color112}Lucky大内网穿透工具" "${gl_kjlan}113." "${color113}Firefox浏览器" "${gl_kjlan}114." "${color114}OpenClaw机器人管理工具${gl_huang}★${gl_bai}" "${gl_kjlan}115." "${color115}Hermes机器人管理工具${gl_huang}★${gl_bai}" "${gl_kjlan}116." "${color116}DeepSeek Harness管理工具${gl_huang}★${gl_bai}" "${gl_kjlan}117." "${color117}99CDN自建CDN管理平台" "${gl_kjlan}118." "${color118}99DNS智能调度服务" "${gl_kjlan}119." "${color119}Claude Code编程助手${gl_huang}★${gl_bai}" "${gl_kjlan}120." "${color120}Codex编程助手${gl_huang}★${gl_bai}" "${gl_kjlan}121." "${color121}OpenCode编程助手${gl_huang}★${gl_bai}" "${gl_kjlan}122." "${color122}Antigravity CLI编程助手${gl_huang}★${gl_bai}" "${gl_kjlan}123." "${color123}Cursor CLI编程助手${gl_huang}★${gl_bai}"
 	  anon_line
 	  echo -e "${gl_kjlan}第三方应用列表"
   	  echo -e "${gl_kjlan}想要让你的应用出现在这里？查看开发者指南: ${gl_huang}https://github.com/sincalaway/anon-tool${gl_bai}"
@@ -26417,7 +26261,7 @@ while true; do
 	  anon_line
 	  echo -e "${gl_kjlan}b.   ${gl_bai}备份全部应用数据                    ${gl_kjlan}r.   ${gl_bai}还原全部应用数据"
 	  anon_line
-	  echo -e "${gl_hong}0.   ${gl_bai}返回主菜单"
+	  anon_items "${gl_hong}0." "返回主菜单"
 	  anon_line
 	  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 	fi
@@ -26624,9 +26468,9 @@ while true; do
 			fi
 			echo ""
 			anon_line
-			echo -e "${gl_kjlan}1.${gl_bai} 使用"
+			ANON_MCOLS=0; anon_items "${gl_kjlan}1." "使用"
 			anon_line
-			echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+			anon_items "${gl_hong}0." "返回上一级选单"
 			anon_line
 			read -e -p "${ANON_PS}输入你的选择: " choice
 
@@ -26717,9 +26561,9 @@ while true; do
 			fi
 
 			anon_line
-			echo -e "${gl_kjlan}1.${gl_bai} 安装           ${gl_kjlan}2.${gl_bai} 更新           ${gl_kjlan}3.${gl_bai} 卸载"
+			ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装" "${gl_kjlan}2." "更新" "${gl_kjlan}3." "卸载"
 			anon_line
-			echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+			anon_items "${gl_hong}0." "返回上一级选单"
 			anon_line
 			read -e -p "${ANON_PS}输入你的选择: " choice
 
@@ -27113,9 +26957,9 @@ while true; do
 			echo ""
 
 			anon_line
-			echo -e "${gl_kjlan}1.${gl_bai} 安装           ${gl_kjlan}2.${gl_bai} 更新           ${gl_kjlan}3.${gl_bai} 重置密码           ${gl_kjlan}4.${gl_bai} 卸载"
+			ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装" "${gl_kjlan}2." "更新" "${gl_kjlan}3." "重置密码" "${gl_kjlan}4." "卸载"
 			anon_line
-			echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+			anon_items "${gl_hong}0." "返回上一级选单"
 			anon_line
 			read -e -p "${ANON_PS}输入你的选择: " choice
 
@@ -30320,23 +30164,11 @@ linux_work() {
 	  anon_line
 	  tmux list-sessions
 	  anon_line
-	  echo -e "${gl_kjlan}1.   ${gl_bai}1号工作区"
-	  echo -e "${gl_kjlan}2.   ${gl_bai}2号工作区"
-	  echo -e "${gl_kjlan}3.   ${gl_bai}3号工作区"
-	  echo -e "${gl_kjlan}4.   ${gl_bai}4号工作区"
-	  echo -e "${gl_kjlan}5.   ${gl_bai}5号工作区"
-	  echo -e "${gl_kjlan}6.   ${gl_bai}6号工作区"
-	  echo -e "${gl_kjlan}7.   ${gl_bai}7号工作区"
-	  echo -e "${gl_kjlan}8.   ${gl_bai}8号工作区"
-	  echo -e "${gl_kjlan}9.   ${gl_bai}9号工作区"
-	  echo -e "${gl_kjlan}10.  ${gl_bai}10号工作区"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "1号工作区" "${gl_kjlan}2." "2号工作区" "${gl_kjlan}3." "3号工作区" "${gl_kjlan}4." "4号工作区" "${gl_kjlan}5." "5号工作区" "${gl_kjlan}6." "6号工作区" "${gl_kjlan}7." "7号工作区" "${gl_kjlan}8." "8号工作区" "${gl_kjlan}9." "9号工作区" "${gl_kjlan}10." "10号工作区"
 	  anon_line
-	  echo -e "${gl_kjlan}21.  ${gl_bai}SSH常驻模式 ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}22.  ${gl_bai}创建/进入工作区"
-	  echo -e "${gl_kjlan}23.  ${gl_bai}注入命令到后台工作区"
-	  echo -e "${gl_kjlan}24.  ${gl_bai}删除指定工作区"
+	  anon_items "${gl_kjlan}21." "SSH常驻模式 ${gl_huang}★${gl_bai}" "${gl_kjlan}22." "创建/进入工作区" "${gl_kjlan}23." "注入命令到后台工作区" "${gl_kjlan}24." "删除指定工作区"
 	  anon_line
-	  echo -e "${gl_hong}0.   ${gl_bai}返回主菜单"
+	  anon_items "${gl_hong}0." "返回主菜单"
 	  anon_line
 	  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -30426,9 +30258,9 @@ linux_work() {
 			  anon_title "SSH常驻模式 ${tmux_sshd_status}"
 			  echo "开启后SSH连接后会直接进入常驻模式，直接回到之前的工作状态。"
 			  anon_line
-			  echo -e "${gl_kjlan}1.${gl_bai} 开启            ${gl_kjlan}2.${gl_bai} 关闭"
+			  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "开启" "${gl_kjlan}2." "关闭"
 			  anon_line
-			  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+			  anon_items "${gl_hong}0." "返回上一级选单"
 			  anon_line
 			  read -e -p "${ANON_PS}请输入你的选择: " gongzuoqu_del
 			  case "$gongzuoqu_del" in
@@ -30557,17 +30389,15 @@ fail2ban_panel() {
 				echo "fail2ban是一个SSH防止暴力破解工具"
 				echo "官网介绍: ${gh_proxy}github.com/fail2ban/fail2ban"
 				anon_line
-				echo -e "${gl_kjlan}1.${gl_bai} 安装防御程序"
+				anon_items "${gl_kjlan}1." "安装防御程序"
 				anon_line
-				echo -e "${gl_kjlan}2.${gl_bai} 查看SSH拦截记录"
-				echo -e "${gl_kjlan}3.${gl_bai} 日志实时监控"
+				anon_items "${gl_kjlan}2." "查看SSH拦截记录" "${gl_kjlan}3." "日志实时监控"
 				anon_line
-				echo -e "${gl_kjlan}4.${gl_bai} 基础参数配置（封禁时长/时间窗口/重试次数）"
-				echo -e "${gl_kjlan}5.${gl_bai} 编辑配置文件（nano）"
+				anon_items "${gl_kjlan}4." "基础参数配置（封禁时长/时间窗口/重试次数）" "${gl_kjlan}5." "编辑配置文件（nano）"
 				anon_line
-				echo -e "${gl_kjlan}9.${gl_bai} 卸载防御程序"
+				anon_items "${gl_kjlan}9." "卸载防御程序"
 				anon_line
-				echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+				anon_items "${gl_hong}0." "返回上一级选单"
 				anon_line
 				read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 				case $sub_choice in
@@ -30636,11 +30466,7 @@ net_menu() {
 		show_nics
 		echo
 		anon_title "网卡管理菜单"
-		echo -e "${gl_kjlan}1.${gl_bai} 启用网卡"
-		echo -e "${gl_kjlan}2.${gl_bai} 禁用网卡"
-		echo -e "${gl_kjlan}3.${gl_bai} 查看网卡详细信息"
-		echo -e "${gl_kjlan}4.${gl_bai} 刷新网卡信息"
-		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "启用网卡" "${gl_kjlan}2." "禁用网卡" "${gl_kjlan}3." "查看网卡详细信息" "${gl_kjlan}4." "刷新网卡信息" "${gl_hong}0." "返回上一级选单"
 		anon_line
 		read -erp "${ANON_PS}请选择操作: " choice
 
@@ -35035,12 +34861,7 @@ log_menu() {
 		show_log_overview
 		echo
 		anon_title "系统日志管理菜单"
-		echo -e "${gl_kjlan}1.${gl_bai} 查看最近系统日志（journal）"
-		echo -e "${gl_kjlan}2.${gl_bai} 查看指定服务日志"
-		echo -e "${gl_kjlan}3.${gl_bai} 查看登录/安全日志"
-		echo -e "${gl_kjlan}4.${gl_bai} 实时跟踪日志"
-		echo -e "${gl_kjlan}5.${gl_bai} 清理旧 journal 日志"
-		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "查看最近系统日志（journal）" "${gl_kjlan}2." "查看指定服务日志" "${gl_kjlan}3." "查看登录/安全日志" "${gl_kjlan}4." "实时跟踪日志" "${gl_kjlan}5." "清理旧 journal 日志" "${gl_hong}0." "返回上一级选单"
 		anon_line
 		read -erp "${ANON_PS}请选择操作: " choice
 
@@ -35201,14 +35022,9 @@ env_menu() {
 		anon_title "系统环境变量管理"
 		echo "当前用户：$USER"
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai} 查看当前常用环境变量"
-		echo -e "${gl_kjlan}2.${gl_bai} 查看 ~/.bashrc"
-		echo -e "${gl_kjlan}3.${gl_bai} 查看 ~/.profile"
-		echo -e "${gl_kjlan}4.${gl_bai} 编辑 ~/.bashrc"
-		echo -e "${gl_kjlan}5.${gl_bai} 编辑 ~/.profile"
-		echo -e "${gl_kjlan}6.${gl_bai} 重新加载环境变量（source）"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "查看当前常用环境变量" "${gl_kjlan}2." "查看 ~/.bashrc" "${gl_kjlan}3." "查看 ~/.profile" "${gl_kjlan}4." "编辑 ~/.bashrc" "${gl_kjlan}5." "编辑 ~/.profile" "${gl_kjlan}6." "重新加载环境变量（source）"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+		anon_items "${gl_hong}0." "返回上一级选单"
 		anon_line
 		read -erp "${ANON_PS}请选择操作: " choice
 
@@ -35319,37 +35135,19 @@ linux_Settings() {
 	  # send_stats "系统工具"
 	  anon_title "系统工具"
 	  anon_line
-	  echo -e "${gl_kjlan}1.   ${gl_bai}设置脚本启动快捷键                 ${gl_kjlan}2.   ${gl_bai}修改登录密码"
-	  echo -e "${gl_kjlan}3.   ${gl_bai}用户密码登录模式                   ${gl_kjlan}4.   ${gl_bai}安装Python指定版本"
-	  echo -e "${gl_kjlan}5.   ${gl_bai}开放所有端口                       ${gl_kjlan}6.   ${gl_bai}修改SSH连接端口"
-	  echo -e "${gl_kjlan}7.   ${gl_bai}优化DNS地址                        ${gl_kjlan}8.   ${gl_bai}一键重装系统 ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}9.   ${gl_bai}禁用ROOT账户创建新账户             ${gl_kjlan}10.  ${gl_bai}切换优先ipv4/ipv6"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "设置脚本启动快捷键" "${gl_kjlan}2." "修改登录密码" "${gl_kjlan}3." "用户密码登录模式" "${gl_kjlan}4." "安装Python指定版本" "${gl_kjlan}5." "开放所有端口" "${gl_kjlan}6." "修改SSH连接端口" "${gl_kjlan}7." "优化DNS地址" "${gl_kjlan}8." "一键重装系统 ${gl_huang}★${gl_bai}" "${gl_kjlan}9." "禁用ROOT账户创建新账户" "${gl_kjlan}10." "切换优先ipv4/ipv6"
 	  anon_line
-	  echo -e "${gl_kjlan}11.  ${gl_bai}查看端口占用状态                   ${gl_kjlan}12.  ${gl_bai}修改虚拟内存大小"
-	  echo -e "${gl_kjlan}13.  ${gl_bai}用户管理                           ${gl_kjlan}14.  ${gl_bai}用户/密码生成器"
-	  echo -e "${gl_kjlan}15.  ${gl_bai}系统时区调整                       ${gl_kjlan}16.  ${gl_bai}设置BBR3加速"
-	  echo -e "${gl_kjlan}17.  ${gl_bai}防火墙高级管理器                   ${gl_kjlan}18.  ${gl_bai}修改主机名"
-	  echo -e "${gl_kjlan}19.  ${gl_bai}切换系统更新源                     ${gl_kjlan}20.  ${gl_bai}定时任务管理"
+	  anon_items "${gl_kjlan}11." "查看端口占用状态" "${gl_kjlan}12." "修改虚拟内存大小" "${gl_kjlan}13." "用户管理" "${gl_kjlan}14." "用户/密码生成器" "${gl_kjlan}15." "系统时区调整" "${gl_kjlan}16." "设置BBR3加速" "${gl_kjlan}17." "防火墙高级管理器" "${gl_kjlan}18." "修改主机名" "${gl_kjlan}19." "切换系统更新源" "${gl_kjlan}20." "定时任务管理"
 	  anon_line
-	  echo -e "${gl_kjlan}21.  ${gl_bai}本机host解析                       ${gl_kjlan}22.  ${gl_bai}SSH防御程序"
-	  echo -e "${gl_kjlan}23.  ${gl_bai}限流自动关机                       ${gl_kjlan}24.  ${gl_bai}用户密钥登录模式"
-	  echo -e "${gl_kjlan}25.  ${gl_bai}TG-bot系统监控预警                 ${gl_kjlan}26.  ${gl_bai}修复OpenSSH高危漏洞"
-	  echo -e "${gl_kjlan}27.  ${gl_bai}红帽系Linux内核升级                ${gl_kjlan}28.  ${gl_bai}Linux系统内核参数优化 ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}29.  ${gl_bai}病毒扫描工具 ${gl_huang}★${gl_bai}                     ${gl_kjlan}30.  ${gl_bai}文件管理器"
+	  anon_items "${gl_kjlan}21." "本机host解析" "${gl_kjlan}22." "SSH防御程序" "${gl_kjlan}23." "限流自动关机" "${gl_kjlan}24." "用户密钥登录模式" "${gl_kjlan}25." "TG-bot系统监控预警" "${gl_kjlan}26." "修复OpenSSH高危漏洞" "${gl_kjlan}27." "红帽系Linux内核升级" "${gl_kjlan}28." "Linux系统内核参数优化 ${gl_huang}★${gl_bai}" "${gl_kjlan}29." "病毒扫描工具 ${gl_huang}★${gl_bai}" "${gl_kjlan}30." "文件管理器"
 	  anon_line
-	  echo -e "${gl_kjlan}31.  ${gl_bai}切换系统语言                       ${gl_kjlan}32.  ${gl_bai}命令行美化工具 ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}33.  ${gl_bai}设置系统回收站                     ${gl_kjlan}34.  ${gl_bai}系统备份与恢复"
-	  echo -e "${gl_kjlan}35.  ${gl_bai}ssh远程连接工具                    ${gl_kjlan}36.  ${gl_bai}硬盘分区管理工具"
-	  echo -e "${gl_kjlan}37.  ${gl_bai}命令行历史记录                     ${gl_kjlan}38.  ${gl_bai}rsync远程同步工具"
-	  echo -e "${gl_kjlan}39.  ${gl_bai}命令收藏夹 ${gl_huang}★${gl_bai}                       ${gl_kjlan}40.  ${gl_bai}网卡管理工具"
+	  anon_items "${gl_kjlan}31." "切换系统语言" "${gl_kjlan}32." "命令行美化工具 ${gl_huang}★${gl_bai}" "${gl_kjlan}33." "设置系统回收站" "${gl_kjlan}34." "系统备份与恢复" "${gl_kjlan}35." "ssh远程连接工具" "${gl_kjlan}36." "硬盘分区管理工具" "${gl_kjlan}37." "命令行历史记录" "${gl_kjlan}38." "rsync远程同步工具" "${gl_kjlan}39." "命令收藏夹 ${gl_huang}★${gl_bai}" "${gl_kjlan}40." "网卡管理工具"
 	  anon_line
-	  echo -e "${gl_kjlan}41.  ${gl_bai}系统日志管理工具 ${gl_huang}★${gl_bai}                 ${gl_kjlan}42.  ${gl_bai}系统变量管理工具"
+	  anon_items "${gl_kjlan}41." "系统日志管理工具 ${gl_huang}★${gl_bai}" "${gl_kjlan}42." "系统变量管理工具"
 	  anon_line
-	  echo -e "${gl_kjlan}61.  ${gl_bai}留言板                             ${gl_kjlan}66.  ${gl_bai}一条龙系统调优 ${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}99.  ${gl_bai}重启服务器                         ${gl_kjlan}100. ${gl_bai}隐私与安全"
-	  echo -e "${gl_kjlan}101. ${gl_bai}anon命令高级用法 ${gl_huang}★${gl_bai}                 ${gl_kjlan}102. ${gl_bai}卸载 anon-tool 脚本"
+	  anon_items "${gl_kjlan}61." "留言板" "${gl_kjlan}66." "一条龙系统调优 ${gl_huang}★${gl_bai}" "${gl_kjlan}99." "重启服务器" "${gl_kjlan}100." "隐私与安全" "${gl_kjlan}101." "anon命令高级用法 ${gl_huang}★${gl_bai}" "${gl_kjlan}102." "卸载 anon-tool 脚本"
 	  anon_line
-	  echo -e "${gl_hong}0.   ${gl_bai}返回主菜单"
+	  anon_items "${gl_hong}0." "返回主菜单"
 	  anon_line
 	  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -35563,9 +35361,9 @@ EOF
 
 				echo ""
 				anon_line
-				echo -e "${gl_kjlan}1.${gl_bai} IPv4 优先          ${gl_kjlan}2.${gl_bai} IPv6 优先          ${gl_kjlan}3.${gl_bai} IPv6 修复工具"
+				ANON_MCOLS=0; anon_items "${gl_kjlan}1." "IPv4 优先" "${gl_kjlan}2." "IPv6 优先" "${gl_kjlan}3." "IPv6 修复工具"
 				anon_line
-				echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+				anon_items "${gl_hong}0." "返回上一级选单"
 				anon_line
 				read -e -p "${ANON_PS}选择优先的网络: " choice
 
@@ -35611,9 +35409,9 @@ EOF
 
 				anon_title "当前虚拟内存: ${gl_huang}$swap_info${gl_bai}"
 				anon_line
-				echo -e "${gl_kjlan}1.${gl_bai} 分配1024M         ${gl_kjlan}2.${gl_bai} 分配2048M         ${gl_kjlan}3.${gl_bai} 分配4096M         ${gl_kjlan}4.${gl_bai} 自定义大小"
+				ANON_MCOLS=0; anon_items "${gl_kjlan}1." "分配1024M" "${gl_kjlan}2." "分配2048M" "${gl_kjlan}3." "分配4096M" "${gl_kjlan}4." "自定义大小"
 				anon_line
-				echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+				anon_items "${gl_hong}0." "返回上一级选单"
 				anon_line
 				read -e -p "${ANON_PS}请输入你的选择: " choice
 
@@ -35669,13 +35467,13 @@ EOF
 				  echo ""
 				  echo "账户操作"
 				  anon_line
-				  echo -e "${gl_kjlan}1.${gl_bai} 创建普通用户             ${gl_kjlan}2.${gl_bai} 创建高级用户"
+				  anon_items "${gl_kjlan}1." "创建普通用户" "${gl_kjlan}2." "创建高级用户"
 				  anon_line
-				  echo -e "${gl_kjlan}3.${gl_bai} 赋予最高权限             ${gl_kjlan}4.${gl_bai} 取消最高权限"
+				  anon_items "${gl_kjlan}3." "赋予最高权限" "${gl_kjlan}4." "取消最高权限"
 				  anon_line
-				  echo -e "${gl_kjlan}5.${gl_bai} 删除账号"
+				  anon_items "${gl_kjlan}5." "删除账号"
 				  anon_line
-				  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+				  anon_items "${gl_hong}0." "返回上一级选单"
 				  anon_line
 				  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -35794,25 +35592,17 @@ EOF
 				echo "时区切换"
 				anon_line
 				echo "亚洲"
-				echo -e "${gl_kjlan}1.${gl_bai}  中国上海时间             ${gl_kjlan}2.${gl_bai}  中国香港时间"
-				echo -e "${gl_kjlan}3.${gl_bai}  日本东京时间             ${gl_kjlan}4.${gl_bai}  韩国首尔时间"
-				echo -e "${gl_kjlan}5.${gl_bai}  新加坡时间               ${gl_kjlan}6.${gl_bai}  印度加尔各答时间"
-				echo -e "${gl_kjlan}7.${gl_bai}  阿联酋迪拜时间           ${gl_kjlan}8.${gl_bai}  澳大利亚悉尼时间"
-				echo -e "${gl_kjlan}9.${gl_bai}  泰国曼谷时间"
+				ANON_MCOLS=0; anon_items "${gl_kjlan}1." "中国上海时间" "${gl_kjlan}2." "中国香港时间" "${gl_kjlan}3." "日本东京时间" "${gl_kjlan}4." "韩国首尔时间" "${gl_kjlan}5." "新加坡时间" "${gl_kjlan}6." "印度加尔各答时间" "${gl_kjlan}7." "阿联酋迪拜时间" "${gl_kjlan}8." "澳大利亚悉尼时间" "${gl_kjlan}9." "泰国曼谷时间"
 				anon_line
 				echo "欧洲"
-				echo -e "${gl_kjlan}11.${gl_bai} 英国伦敦时间             ${gl_kjlan}12.${gl_bai} 法国巴黎时间"
-				echo -e "${gl_kjlan}13.${gl_bai} 德国柏林时间             ${gl_kjlan}14.${gl_bai} 俄罗斯莫斯科时间"
-				echo -e "${gl_kjlan}15.${gl_bai} 荷兰尤特赖赫特时间       ${gl_kjlan}16.${gl_bai} 西班牙马德里时间"
+				anon_items "${gl_kjlan}11." "英国伦敦时间" "${gl_kjlan}12." "法国巴黎时间" "${gl_kjlan}13." "德国柏林时间" "${gl_kjlan}14." "俄罗斯莫斯科时间" "${gl_kjlan}15." "荷兰尤特赖赫特时间" "${gl_kjlan}16." "西班牙马德里时间"
 				anon_line
 				echo "美洲"
-				echo -e "${gl_kjlan}21.${gl_bai} 美国西部时间             ${gl_kjlan}22.${gl_bai} 美国东部时间"
-				echo -e "${gl_kjlan}23.${gl_bai} 加拿大时间               ${gl_kjlan}24.${gl_bai} 墨西哥时间"
-				echo -e "${gl_kjlan}25.${gl_bai} 巴西时间                 ${gl_kjlan}26.${gl_bai} 阿根廷时间"
+				anon_items "${gl_kjlan}21." "美国西部时间" "${gl_kjlan}22." "美国东部时间" "${gl_kjlan}23." "加拿大时间" "${gl_kjlan}24." "墨西哥时间" "${gl_kjlan}25." "巴西时间" "${gl_kjlan}26." "阿根廷时间"
 				anon_line
-				echo -e "${gl_kjlan}31.${gl_bai} UTC全球标准时间"
+				anon_items "${gl_kjlan}31." "UTC全球标准时间"
 				anon_line
-				echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+				anon_items "${gl_hong}0." "返回上一级选单"
 				anon_line
 				read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -35906,9 +35696,9 @@ EOF
 		  anon_title "选择更新源区域"
 		  echo "接入LinuxMirrors切换系统更新源"
 		  anon_line
-		  echo -e "${gl_kjlan}1.${gl_bai} 中国大陆【默认】          ${gl_kjlan}2.${gl_bai} 中国大陆【教育网】          ${gl_kjlan}3.${gl_bai} 海外地区          ${gl_kjlan}4.${gl_bai} 智能切换更新源"
+		  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "中国大陆【默认】" "${gl_kjlan}2." "中国大陆【教育网】" "${gl_kjlan}3." "海外地区" "${gl_kjlan}4." "智能切换更新源"
 		  anon_line
-		  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+		  anon_items "${gl_hong}0." "返回上一级选单"
 		  anon_line
 		  read -e -p "${ANON_PS}输入你的选择: " choice
 
@@ -35949,9 +35739,9 @@ EOF
 				  echo ""
 				  echo "操作"
 				  anon_line
-				  echo -e "${gl_kjlan}1.${gl_bai} 添加定时任务              ${gl_kjlan}2.${gl_bai} 删除定时任务              ${gl_kjlan}3.${gl_bai} 编辑定时任务"
+				  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "添加定时任务" "${gl_kjlan}2." "删除定时任务" "${gl_kjlan}3." "编辑定时任务"
 				  anon_line
-				  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+				  anon_items "${gl_hong}0." "返回上一级选单"
 				  anon_line
 				  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -35959,8 +35749,7 @@ EOF
 					  1)
 						  read -e -p "${ANON_PS}请输入新任务的执行命令: " newquest
 						  anon_line
-						  echo -e "${gl_kjlan}1.${gl_bai} 每月任务                 ${gl_kjlan}2.${gl_bai} 每周任务"
-						  echo -e "${gl_kjlan}3.${gl_bai} 每天任务                 ${gl_kjlan}4.${gl_bai} 每小时任务"
+						  anon_items "${gl_kjlan}1." "每月任务" "${gl_kjlan}2." "每周任务" "${gl_kjlan}3." "每天任务" "${gl_kjlan}4." "每小时任务"
 						  anon_line
 						  read -e -p "${ANON_PS}请输入你的选择: " dingshi
 
@@ -36015,9 +35804,9 @@ EOF
 				  echo ""
 				  echo "操作"
 				  anon_line
-				  echo -e "${gl_kjlan}1.${gl_bai} 添加新的解析              ${gl_kjlan}2.${gl_bai} 删除解析地址"
+				  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "添加新的解析" "${gl_kjlan}2." "删除解析地址"
 				  anon_line
-				  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+				  anon_items "${gl_hong}0." "返回上一级选单"
 				  anon_line
 				  read -e -p "${ANON_PS}请输入你的选择: " host_dns
 
@@ -36073,9 +35862,9 @@ EOF
 				anon_line
 				echo "系统每分钟会检测实际流量是否到达阈值，到达后会自动关闭服务器！"
 				anon_line
-				echo -e "${gl_kjlan}1.${gl_bai} 开启限流关机功能          ${gl_kjlan}2.${gl_bai} 停用限流关机功能"
+				ANON_MCOLS=0; anon_items "${gl_kjlan}1." "开启限流关机功能" "${gl_kjlan}2." "停用限流关机功能"
 				anon_line
-				echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+				anon_items "${gl_hong}0." "返回上一级选单"
 				anon_line
 				read -e -p "${ANON_PS}请输入你的选择: " Limiting
 
@@ -36278,8 +36067,7 @@ EOF
 			  echo "一条龙系统调优"
 			  anon_line
 			  echo "将对以下内容进行操作与优化"
-			  echo -e "${gl_kjlan}1.${gl_bai} 优化系统更新源，更新系统到最新"
-			  echo -e "${gl_kjlan}2.${gl_bai} 清理系统垃圾文件"
+			  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "优化系统更新源，更新系统到最新" "${gl_kjlan}2." "清理系统垃圾文件"
 			  echo -e "3. 设置虚拟内存${gl_huang}1G${gl_bai}"
 			  echo -e "4. 设置SSH端口号为${gl_huang}5522${gl_bai}"
 			  echo -e "5. 启动fail2ban防御SSH暴力破解"
@@ -36348,10 +36136,9 @@ EOF
 			  anon_line
 			  echo -e "当前状态: $status_message"
 			  anon_line
-			  echo -e "${gl_kjlan}1.${gl_bai} 开启采集"
-			  echo -e "${gl_kjlan}2.${gl_bai} 关闭采集"
+			  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "开启采集" "${gl_kjlan}2." "关闭采集"
 			  anon_line
-			  echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
+			  anon_items "${gl_hong}0." "返回上一级选单"
 			  anon_line
 			  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 			  case $sub_choice in
@@ -36443,16 +36230,13 @@ linux_file() {
 		anon_line
 		ls --color=auto -x
 		anon_line
-		echo -e "${gl_kjlan}1.${gl_bai}  进入目录           ${gl_kjlan}2.${gl_bai}  创建目录             ${gl_kjlan}3.${gl_bai}  修改目录权限         ${gl_kjlan}4.${gl_bai}  重命名目录"
-		echo -e "${gl_kjlan}5.${gl_bai}  删除目录           ${gl_kjlan}6.${gl_bai}  返回上一级选单目录"
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "进入目录" "${gl_kjlan}2." "创建目录" "${gl_kjlan}3." "修改目录权限" "${gl_kjlan}4." "重命名目录" "${gl_kjlan}5." "删除目录" "${gl_kjlan}6." "返回上一级选单目录"
 		anon_line
-		echo -e "${gl_kjlan}11.${gl_bai} 创建文件           ${gl_kjlan}12.${gl_bai} 编辑文件             ${gl_kjlan}13.${gl_bai} 修改文件权限         ${gl_kjlan}14.${gl_bai} 重命名文件"
-		echo -e "${gl_kjlan}15.${gl_bai} 删除文件"
+		anon_items "${gl_kjlan}11." "创建文件" "${gl_kjlan}12." "编辑文件" "${gl_kjlan}13." "修改文件权限" "${gl_kjlan}14." "重命名文件" "${gl_kjlan}15." "删除文件"
 		anon_line
-		echo -e "${gl_kjlan}21.${gl_bai} 压缩文件目录       ${gl_kjlan}22.${gl_bai} 解压文件目录         ${gl_kjlan}23.${gl_bai} 移动文件目录         ${gl_kjlan}24.${gl_bai} 复制文件目录"
-		echo -e "${gl_kjlan}25.${gl_bai} 传文件至其他服务器"
+		anon_items "${gl_kjlan}21." "压缩文件目录" "${gl_kjlan}22." "解压文件目录" "${gl_kjlan}23." "移动文件目录" "${gl_kjlan}24." "复制文件目录" "${gl_kjlan}25." "传文件至其他服务器"
 		anon_line
-		echo -e "${gl_hong}0.${gl_bai}  返回上一级选单"
+		anon_items "${gl_hong}0." "返回上一级选单"
 		anon_line
 		read -e -p "${ANON_PS}请输入你的选择: " Limiting
 
@@ -36679,15 +36463,12 @@ while true; do
 	  echo
 	  anon_line
 	  echo -e "${gl_kjlan}服务器列表管理${gl_bai}"
-	  echo -e "${gl_kjlan}1.  ${gl_bai}添加服务器               ${gl_kjlan}2.  ${gl_bai}删除服务器            ${gl_kjlan}3.  ${gl_bai}编辑服务器"
-	  echo -e "${gl_kjlan}4.  ${gl_bai}备份集群                            ${gl_kjlan}5.  ${gl_bai}还原集群"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "添加服务器" "${gl_kjlan}2." "删除服务器" "${gl_kjlan}3." "编辑服务器" "${gl_kjlan}4." "备份集群" "${gl_kjlan}5." "还原集群"
 	  anon_line
 	  echo -e "${gl_kjlan}批量执行任务${gl_bai}"
-	  echo -e "${gl_kjlan}11. ${gl_bai}安装 anon-tool 脚本         ${gl_kjlan}12. ${gl_bai}更新系统              ${gl_kjlan}13. ${gl_bai}清理系统"
-	  echo -e "${gl_kjlan}14. ${gl_bai}安装docker               ${gl_kjlan}15. ${gl_bai}安装BBR3              ${gl_kjlan}16. ${gl_bai}设置1G虚拟内存"
-	  echo -e "${gl_kjlan}17. ${gl_bai}设置时区到上海           ${gl_kjlan}18. ${gl_bai}开放所有端口	       ${gl_kjlan}51. ${gl_bai}自定义指令"
+	  anon_items "${gl_kjlan}11." "安装 anon-tool 脚本" "${gl_kjlan}12." "更新系统" "${gl_kjlan}13." "清理系统" "${gl_kjlan}14." "安装docker" "${gl_kjlan}15." "安装BBR3" "${gl_kjlan}16." "设置1G虚拟内存" "${gl_kjlan}17." "设置时区到上海" "${gl_kjlan}18." "开放所有端口" "${gl_kjlan}51." "自定义指令"
 	  anon_line
-	  echo -e "${gl_hong}0.  ${gl_bai}返回主菜单"
+	  anon_items "${gl_hong}0." "返回主菜单"
 	  anon_line
 	  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -36796,10 +36577,9 @@ games_server_tools() {
 	  clear
 	  anon_title "游戏开服脚本合集"
 	  anon_line
-	  echo -e "${gl_kjlan}1. ${gl_bai}幻兽帕鲁开服脚本"
-	  echo -e "${gl_kjlan}2. ${gl_bai}我的世界开服脚本"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "幻兽帕鲁开服脚本" "${gl_kjlan}2." "我的世界开服脚本"
 	  anon_line
-	  echo -e "${gl_hong}0. ${gl_bai}返回主菜单"
+	  anon_items "${gl_hong}0." "返回主菜单"
 	  anon_line
 	  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 
@@ -36907,9 +36687,9 @@ while true; do
 	fi
 
 	anon_line
-	echo -e "${gl_kjlan}1.${gl_bai} 现在更新            ${gl_kjlan}2.${gl_bai} 开启自动更新            ${gl_kjlan}3.${gl_bai} 关闭自动更新"
+	ANON_MCOLS=0; anon_items "${gl_kjlan}1." "现在更新" "${gl_kjlan}2." "开启自动更新" "${gl_kjlan}3." "关闭自动更新"
 	anon_line
-	echo -e "${gl_hong}0.${gl_bai} 返回主菜单"
+	anon_items "${gl_hong}0." "返回主菜单"
 	anon_line
 	read -e -p "${ANON_PS}请输入你的选择: " choice
 	case "$choice" in
@@ -37016,10 +36796,9 @@ node_script_action() {
 	  clear
 	  anon_title "${gl_kjlan}${name}${gl_bai}"
 	  anon_line
-	  echo -e "${gl_kjlan}1. ${gl_bai}安装 / 管理"
-	  echo -e "${gl_kjlan}2. ${gl_bai}卸载"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装 / 管理" "${gl_kjlan}2." "卸载"
 	  anon_line
-	  echo -e "${gl_hong}0. ${gl_bai}返回上一级"
+	  anon_items "${gl_hong}0." "返回上一级"
 	  anon_line
 	  read -e -p "${ANON_PS}请输入你的选择: " node_choice
 	  case $node_choice in
@@ -37046,28 +36825,18 @@ proxy_node_tools() {
 	  echo -e "${gl_huang}以下均为第三方开源一键脚本，选择后可安装或卸载；运行前请自行了解其项目与用途，遵守当地法律法规${gl_bai}"
 	  anon_line
 	  echo -e "${gl_kjlan}面板类"
-	  echo -e "${gl_kjlan}1.  ${gl_bai}3X-UI 面板 (MHSanaei)"
-	  echo -e "${gl_kjlan}2.  ${gl_bai}S-UI 面板 (sing-box 内核, alireza0)"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "3X-UI 面板 (MHSanaei)" "${gl_kjlan}2." "S-UI 面板 (sing-box 内核, alireza0)"
 	  anon_line
 	  echo -e "${gl_kjlan}多协议一键脚本"
-	  echo -e "${gl_kjlan}3.  ${gl_bai}v2ray-agent 八合一脚本 (mack-a)"
-	  echo -e "${gl_kjlan}4.  ${gl_bai}sing-box 一键脚本 (233boy)"
-	  echo -e "${gl_kjlan}5.  ${gl_bai}Xray 一键脚本 (233boy)"
-	  echo -e "${gl_kjlan}6.  ${gl_bai}sing-box 全家桶 (fscarmen)"
-	  echo -e "${gl_kjlan}7.  ${gl_bai}sing-box-yg 精装桶 (yonggekkk)"
+	  anon_items "${gl_kjlan}3." "v2ray-agent 八合一脚本 (mack-a)" "${gl_kjlan}4." "sing-box 一键脚本 (233boy)" "${gl_kjlan}5." "Xray 一键脚本 (233boy)" "${gl_kjlan}6." "sing-box 全家桶 (fscarmen)" "${gl_kjlan}7." "sing-box-yg 精装桶 (yonggekkk)"
 	  anon_line
 	  echo -e "${gl_kjlan}单协议 / 隧道"
-	  echo -e "${gl_kjlan}8.  ${gl_bai}Hysteria2 官方安装脚本"
-	  echo -e "${gl_kjlan}9.  ${gl_bai}ArgoX: Argo 隧道 + Xray (fscarmen)"
-	  echo -e "${gl_kjlan}10. ${gl_bai}ArgoSBX 无交互小钢炮 (yonggekkk)"
+	  anon_items "${gl_kjlan}8." "Hysteria2 官方安装脚本" "${gl_kjlan}9." "ArgoX: Argo 隧道 + Xray (fscarmen)" "${gl_kjlan}10." "ArgoSBX 无交互小钢炮 (yonggekkk)"
 	  anon_line
 	  echo -e "${gl_kjlan}近期新增"
-	  echo -e "${gl_kjlan}11. ${gl_bai}sing-box 四合一 Reality/HY2/TUIC/Argo (老王 eooce)"
-	  echo -e "${gl_kjlan}12. ${gl_bai}Snell v4/v5/v6 + SS2022 + ShadowTLS (jinqians)"
-	  echo -e "${gl_kjlan}13. ${gl_bai}Xray Reality/TLS/xHTTP + Nginx 管理脚本 (hello-yunshu)"
-	  echo -e "${gl_kjlan}14. ${gl_bai}NoBrand: Mieru/Snell/HY2/TUIC/Reality (ike-sh)"
+	  anon_items "${gl_kjlan}11." "sing-box 四合一 Reality/HY2/TUIC/Argo (老王 eooce)" "${gl_kjlan}12." "Snell v4/v5/v6 + SS2022 + ShadowTLS (jinqians)" "${gl_kjlan}13." "Xray Reality/TLS/xHTTP + Nginx 管理脚本 (hello-yunshu)" "${gl_kjlan}14." "NoBrand: Mieru/Snell/HY2/TUIC/Reality (ike-sh)"
 	  anon_line
-	  echo -e "${gl_hong}0.  ${gl_bai}返回主菜单"
+	  anon_items "${gl_hong}0." "返回主菜单"
 	  anon_line
 	  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 

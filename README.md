@@ -73,7 +73,7 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 | --- | --- | --- |
 | 6 | Docker管理 | 安装和更新 Docker，管理容器、镜像、网络、卷，更换镜像源，开关 IPv6，备份迁移还原整个 Docker 环境 |
 | 10 | LDNMP建站 | 一键搭建 Nginx + MySQL + PHP + Redis 环境，安装 WordPress、Discuz、Typecho、Halo、苹果CMS、可道云、Bitwarden 等网站；支持反向代理、负载均衡、四层转发、站点重定向、全站备份还原、定时远程备份、WAF 防护 |
-| 11 | 应用市场 | 123 款内置应用加 55 款第三方应用一键部署，如宝塔、1Panel、哪吒探针、OpenList、Vaultwarden、Beszel 等，详见下方「应用市场」 |
+| 11 | 应用市场 | 123 款内置应用加 50 款第三方应用一键部署，如宝塔、1Panel、哪吒探针、OpenList、Vaultwarden、Beszel 等，详见下方「应用市场」 |
 | 12 | 后台工作区 | 基于 tmux 的后台会话，断开 SSH 后任务继续跑；可开 10 个工作区、SSH 常驻模式、向后台注入命令 |
 | 17 | KPanel Web管理面板 | 安装上游 kejilion 的网页版管理面板，用浏览器管理服务器 |
 
@@ -234,7 +234,7 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 
 ### 第三方应用目录
 
-列表下方的第三方应用，输入名称即可安装（目录来自上游 kejilion/apps，已锁定到固定提交）。也可以把自己写的 `.conf` 放进 `~/apps-local/`，会显示在「本地应用列表」。
+列表下方的第三方应用，输入名称即可安装（目录来自上游 kejilion/apps，已锁定到固定提交；大乱斗、炸弹派对、敲冰块大逃脱、魔力彩票助手、霓虹竞技场已移除）。也可以把自己写的 `.conf` 放进 `~/apps-local/`，会显示在「本地应用列表」。
 
 | 输入名称 | 应用 | 用途 | 磁盘占用 |
 | --- | --- | --- | --- |
@@ -245,9 +245,7 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 | `airadio` | AIradio | AI 驱动的在线电台，可制作节目、生成配音并管理音乐播放 | 2 GB |
 | `aistudio-to-api` | AIStudioToAPI | 将 Google AI Studio Build 封装为 OpenAI、Gemini、Anthropic 兼容 API | 2 GB |
 | `antigravity` | Antigravity Manager | 专业级 AI 账号管理与协议代理系统 | 1 GB |
-| `arena-brawl` | 大乱斗 Arena Brawl | 实时多人在线网页大乱斗游戏，支持排行榜与聊天 | 1 GB |
 | `artalk` | Artalk | 自托管网站评论系统，支持评论审核与多站点管理 | 1 GB |
-| `bomb-party` | 炸弹派对 Bomb Party | Q版多人在线炸弹人对战游戏，实时联机，排行榜持久化 | 1 GB |
 | `clouddrive2` | clouddrive2 | 一个全方位的云存储管理平台，旨在无缝集成多个云存储服务 | 1 GB |
 | `coolify` | Coolify | 一个开源的自动化部署平台，是自托管的 Vercel、Netlify、Heroku、Railway 等平台的免费替代方案 | 10 GB |
 | `copaw` | CoPaw AI Assistant | 阿里开源的个人AI助手，支持钉钉/飞书/QQ/Discord多渠道，内置技能系统与长期记忆 | 2 GB |
@@ -269,16 +267,13 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 | `headscale` | Headscale | 自托管 Tailscale 控制服务器 + Web管理面板，基于 WireGuard 的 Mesh VPN 组网 | 1 GB |
 | `homebox` | HomeBox | 家庭物品管理，记录位置、标签、购买资料和保修信息，支持搜索 | 1 GB |
 | `hubproxy` | HubProxy | Docker和GitHub加速服务器 | 1 GB |
-| `ice-climber-arena` | 敲冰块大逃脱 Ice Climber Arena | 多人在线敲冰块爬塔逃杀游戏，实时联机，排行榜持久化 | 1 GB |
 | `iyuuplus` | IYUUPlus | 全自动PT辅种与管理工具，支持多客户端互通 | 1 GB |
 | `kpanel` | KPanel | 完全贴合 kejilion.sh 业务的现代化 Linux Web 管理面板 | 1 GB |
 | `lanqin-email` | LanQin Email 蓝钦邮件 | 自托管邮件系统，支持 Webmail、多域名、外部 IMAP 与细粒度权限；需配置邮件 DNS 和 TLS | 3 GB |
 | `lsky-pro` | Lsky Pro | 高性能、功能丰富的自托管图床系统(Postgres + Redis版) | 1 GB |
 | `mlflow` | MLflow | 开源AI/ML开发平台，支持实验追踪、模型管理、LLM可观测性与评估 | 2 GB |
-| `molilotto` | 魔力彩票助手（Lottery Prediction Assistant） | 自动抓取开奖信息+ 自定义AI大模型分析对比+后台管理 | 1 GB |
 | `monitor` | Monitor Probe | 极简探针 Rust 编写的轻量级服务器探针，支持实时监控、流量统计与掉线通知 | 1 GB |
 | `mytube` | MyTube | 私人视频收藏与管理工具(支持 YouTube BiliBli 下载) | 2 GB |
-| `neon-arena-fps` | 霓虹竞技场 NEON ARENA | 3D第一人称多人在线射击游戏，霓虹风格竞技场 | 1 GB |
 | `next-terminal` | Next Terminal | Web 运维审计堡垒机，支持 SSH、RDP、VNC 等协议 | 2 GB |
 | `nodeget` | NodeGet | NodeGet 服务器节点监控、API 扩展与自动化运维平台 | 1 GB |
 | `npc` | NPC | NPS内网穿透客户端，连接服务端后支持TCP/UDP/HTTP/HTTPS/SOCKS5等隧道穿透 | 1 GB |

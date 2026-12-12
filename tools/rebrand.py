@@ -573,20 +573,56 @@ def apply_v3(t: str) -> str:
     return t
 
 SUBMENU_HELPERS = r"""
-# anon-tool: 二级菜单统一样式（标题条 / 细分隔线 / 彩色提示符）
-ANON_W=$(tput cols 2>/dev/null); [[ "$ANON_W" =~ ^[0-9]+$ ]] || ANON_W=80
-(( ANON_W > 72 )) && ANON_W=72; (( ANON_W < 32 )) && ANON_W=32
+# anon-tool: 子菜单统一样式（与首页一致：彩色标题条 / 细分隔线 / 自适应分栏 / 彩色提示符）
+ANON_COLS=$(tput cols 2>/dev/null); [[ "$ANON_COLS" =~ ^[0-9]+$ ]] || ANON_COLS=80
+if (( ANON_COLS >= 76 )); then ANON_W=68; elif (( ANON_COLS >= 50 )); then ANON_W=48; else ANON_W=36; fi
 printf -v ANON_SEP '%*s' "$ANON_W" ''; ANON_SEP=${ANON_SEP// /─}
 ANON_PS=$'\001\033[1;38;5;81m\002» \001\033[0m\002'
+ANON_BGS=(24 22 54 94 30 89 58 130 60 124 25 64)
 anon_line() { echo -e "${gl_line}${ANON_SEP}${gl_bai}"; }
+anon_dw() {
+	local LC_ALL=C.UTF-8 s="$1" re=$'\033''\[[0-9;]*m' wide
+	while [[ $s =~ $re ]]; do s=${s/"${BASH_REMATCH[0]}"/}; done
+	wide=${s//[^　-〿ぁ-ヿ一-鿿가-힯＀-｠]/}
+	echo $(( ${#s} + ${#wide} ))
+}
 anon_title() {
-	local s plain w pad bar=$'\033[48;5;24m\033[1;38;5;231m'
+	local s plain w pad h bar
 	s=$(printf '%b' "$*")
 	plain=$(printf '%s' "$s" | sed 's/\x1b\[[0-9;]*m//g')
+	h=$(printf '%s' "$plain" | cksum 2>/dev/null); h=${h%% *}; [[ "$h" =~ ^[0-9]+$ ]] || h=0
+	bar=$'\033[48;5;'"${ANON_BGS[h % ${#ANON_BGS[@]}]}"$'m\033[1;38;5;231m'
 	w=$(printf '%s' "$plain" | wc -L 2>/dev/null); [[ "$w" =~ ^[0-9]+$ ]] || w=${#plain}
-	pad=$(( ANON_W - w - 3 )); (( pad < 1 )) && pad=1
+	pad=$(( ANON_W - w - 2 )); (( pad < 1 )) && pad=1
 	s=${s//$'\033[0m'/$'\033[0m'$bar}
 	printf '%s ▍%s%*s\033[0m\n' "$bar" "$s" "$pad" ''
+	ANON_MCOLS=0
+}
+# anon_items "<彩色编号>" "<文字>" ...  按屏宽自动排成 3/2/1 栏（行优先）
+anon_items() {
+	local -a N T NW TW; local i c cnt maxn=0 maxw=0 cols=1 cw line="" R
+	R=$(printf '%b' "${gl_bai:-\033[0m}")
+	while (( $# >= 2 )); do N+=("$(printf '%b' "$1")"); T+=("$(printf '%b' "$2")"); shift 2; done
+	cnt=${#N[@]}; (( cnt == 0 )) && return 0
+	for ((i = 0; i < cnt; i++)); do
+		NW[i]=$(anon_dw "${N[i]}"); TW[i]=$(anon_dw "${T[i]}")
+		[[ "${NW[i]}" =~ ^[0-9]+$ ]] || NW[i]=3; [[ "${TW[i]}" =~ ^[0-9]+$ ]] || TW[i]=20
+		(( NW[i] > maxn )) && maxn=${NW[i]}
+	done
+	(( maxn < 3 )) && maxn=3
+	for ((i = 0; i < cnt; i++)); do (( maxn + 1 + TW[i] > maxw )) && maxw=$(( maxn + 1 + TW[i] )); done
+	for c in 3 2; do (( maxw + 2 <= ANON_W / c )) && { cols=$c; break; }; done
+	# 同一菜单内各组栏数保持一致（以第一组为准，放不下才减少）
+	if (( ${ANON_MCOLS:-0} > 0 )); then (( cols > ANON_MCOLS )) && cols=$ANON_MCOLS; else ANON_MCOLS=$cols; fi
+	cw=$(( ANON_W / cols ))
+	for ((i = 0; i < cnt; i++)); do
+		line+="${N[i]}${R}$(printf '%*s' $(( maxn - NW[i] + 1 )) '')${T[i]}${R}"
+		if (( (i + 1) % cols == 0 || i == cnt - 1 )); then
+			printf '%s\n' "$line"; line=""
+		else
+			line+=$(printf '%*s' $(( cw - maxn - 1 - TW[i] )) '')
+		fi
+	done
 }
 """
 
@@ -619,8 +655,9 @@ HELPER_UI = r"""
 __ANON_W() { local w; w=$(tput cols 2>/dev/null); [[ "$w" =~ ^[0-9]+$ ]] || w=80; ((w>72)) && w=72; ((w<32)) && w=32; echo "$w"; }
 __P_title() {
     local w tw pad; w=$(__ANON_W); tw=$(printf '%s' "$1" | wc -L 2>/dev/null); [[ "$tw" =~ ^[0-9]+$ ]] || tw=${#1}
-    pad=$((w - tw - 3)); ((pad < 1)) && pad=1
-    if [ -n "$__NC" ]; then printf '\033[48;5;24m\033[1;38;5;231m ▍%s%*s\033[0m\n' "$1" "$pad" ''; else printf '\n== %s ==\n' "$1"; fi
+    pad=$((w - tw - 2)); ((pad < 1)) && pad=1
+    local bgs=(24 22 54 94 30 89 58 130 60 124 25 64) h; h=$(printf '%s' "$1" | cksum 2>/dev/null); h=${h%% *}; [[ "$h" =~ ^[0-9]+$ ]] || h=0
+    if [ -n "$__NC" ]; then printf '\033[48;5;%sm\033[1;38;5;231m ▍%s%*s\033[0m\n' "${bgs[h % 12]}" "$1" "$pad" ''; else printf '\n== %s ==\n' "$1"; fi
 }
 __P_separator() {
     local s; printf -v s '%*s' "$(__ANON_W)" ''; s=${s// /─}
@@ -661,6 +698,93 @@ def apply_helper_ui(name: str, t: str) -> str:
         t = t.replace("""read -r -p "$(printf '%b请选择:%b ' "$AI_CLI_CYAN" "$AI_CLI_RESET")" choice""",
                       """read -r -p "$(ai_cli_menu_prompt '请选择: ')" choice""")
         return t
+    return t
+
+_ITEM_START = re.compile(r'(\$\{gl_[a-z]+(?::-)?\})(\d{1,3}\.)[ \t]*(?:\$\{gl_bai(?::-)?\})?[ \t]*')
+_PF_ITEM = re.compile(r"""^([ \t]*)printf ' %b%2s\.%b %b%s%b\\n' "(\$\{gl_[a-z]+:-\})" (\d{1,3}) "\$\{gl_bai:-\}" ("[^"]*"|'') ("[^"$`]*") "\$\{gl_bai:-\}"[ \t]*$""")
+
+def _parse_item_line(l):
+    """echo -e line made only of numbered items -> (indent, [(num, text), ...]) or None"""
+    m = re.match(r'^([ \t]*)echo -e "(.*)"[ \t]*$', l)
+    if not m:
+        m2 = _PF_ITEM.match(l)
+        if not m2:
+            return None
+        col = m2.group(4) if m2.group(4) != "''" else '""'
+        return m2.group(1), [(f'"{m2.group(2)}{m2.group(3)}."', col[:-1] + m2.group(5)[1:])]
+    ind, body = m.group(1), m.group(2)
+    if "$(" in body or "`" in body or '\\"' in body or '"' in body or body.count("${") > 12:
+        return None
+    starts = list(_ITEM_START.finditer(body))
+    if not starts or starts[0].start() != len(body) - len(body.lstrip(" ")):
+        return None
+    items = []
+    for k, st in enumerate(starts):
+        end = starts[k + 1].start() if k + 1 < len(starts) else len(body)
+        text = body[st.end():end].rstrip()
+        if not re.sub(r'\$\{gl_\w+\}', '', text).strip():
+            return None
+        items.append((f'"{st.group(1)}{st.group(2)}"', f'"{text}"'))
+    return ind, items
+
+def apply_submenu_layout(t: str) -> str:
+    if "anon_items() {" not in t or "\nanon_items " in t:
+        return t
+    L = t.split("\n")
+    main_s = next((i for i, l in enumerate(L) if l.startswith("kejilion_sh() {")), -1)
+    main_e = next((i for i in range(main_s + 1, len(L)) if L[i] == "}"), -1) if main_s >= 0 else -1
+    # menu blocks: from `clear` (or anon_title) up to a » prompt
+    in_menu = [False] * len(L)
+    blk = [-1] * len(L)
+    seen = set()
+    for i, l in enumerate(L):
+        if ("ANON_PS" in l or "38;5;81m»" in l) and not (main_s <= i <= main_e):
+            j = i
+            while j > max(0, i - 150) and L[j].strip() != "clear" and "anon_title " not in L[j]:
+                j -= 1
+            if L[j].strip() == "clear" or "anon_title " in L[j]:
+                for k in range(j, i):
+                    in_menu[k] = True
+                    blk[k] = j
+    out, i = [], 0
+    while i < len(L):
+        p = _parse_item_line(L[i]) if in_menu[i] else None
+        if not p:
+            out.append(L[i]); i += 1; continue
+        ind, items = p
+        j = i + 1
+        while j < len(L) and in_menu[j]:
+            q = _parse_item_line(L[j])
+            if not q or q[0] != ind:
+                break
+            items += q[1]; j += 1
+        reset = "" if blk[i] in seen else "ANON_MCOLS=0; "
+        seen.add(blk[i])
+        out.append(ind + reset + "anon_items " + " ".join(f"{n} {x}" for n, x in items))
+        i = j
+    return "\n".join(out)
+
+ANON_APP_BLOCK = ["arena-brawl", "bomb-party", "ice-climber-arena", "molilotto", "neon-arena-fps"]
+
+def apply_app_block(t: str) -> str:
+    """remove selected third-party apps from the app market (user request 2026-12-12)"""
+    if "anon_app_blocked() {" in t or "\nrefresh_apps_catalog() {" not in t:
+        return t
+    lst = " ".join(ANON_APP_BLOCK)
+    func = ("# anon-tool: 已从应用市场移除的第三方应用\n"
+            f"ANON_APP_BLOCK=({lst})\n"
+            'anon_app_blocked() { local a; for a in "${ANON_APP_BLOCK[@]}"; do [ "$1" = "$a" ] && return 0; done; return 1; }\n'
+            'anon_apps_prune() { local a; for a in "${ANON_APP_BLOCK[@]}"; do rm -f -- "$1/$a.conf"; done; }\n'
+            'anon_apps_restore() { local a; [ -d "$1/.git" ] || return 0; for a in "${ANON_APP_BLOCK[@]}"; do git -C "$1" checkout -q HEAD -- "$a.conf" 2>/dev/null; done; return 0; }\n\n')
+    t = t.replace("\nrefresh_apps_catalog() {", "\n" + func + "refresh_apps_catalog() {", 1)
+    t = re.sub(r'(\n\tif ! \{ timeout 30s git -C "\$apps_dir" fetch)', '\n\tanon_apps_restore "$apps_dir"' + r'\1', t, count=1)
+    m = re.search(r'\nrefresh_apps_catalog\(\) \{\n.*?\n\}\n', t, flags=re.S)
+    if m:
+        body = m.group(0)
+        nb = body[:-3] + '\n\tanon_apps_prune "$apps_dir"\n}\n'
+        t = t[:m.start()] + nb + t[m.end():]
+    t = t.replace('resolve_app_config() {\n\tlocal name="$1" local_only=0\n',
+                  'resolve_app_config() {\n\tlocal name="$1" local_only=0\n\tanon_app_blocked "${name#local:}" && { echo -e "${gl_hong}错误: ${gl_bai}${name} 已从应用市场移除" >&2; return 1; }\n', 1)
     return t
 
 def apply_submenu_ui(t: str) -> str:
@@ -789,6 +913,10 @@ def transform_sh(t: str) -> str:
     t = apply_v3(t)
     # 15. submenus: title bars, adaptive thin lines, colored numbers, » prompt
     t = apply_submenu_ui(t)
+    # 15b. app market: removed apps
+    t = apply_app_block(t)
+    # 16. submenus: home-style adaptive 3/2/1-column item layout
+    t = apply_submenu_layout(t)
     return t
 
 def main():

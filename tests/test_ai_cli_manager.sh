@@ -361,6 +361,12 @@ ai_cli_main claude-code <<< 0
 awk '/^run_ai_cli_manager\(\) \(/ { capture=1 } /^linux_work\(\) \{/ { exit } capture { print }' "$root/kejilion.sh" > "$scratch/dispatcher.sh"
 source "$scratch/dispatcher.sh"
 clear() { :; }
+# anon-tool: 已从应用市场移除的第三方应用
+ANON_APP_BLOCK=(arena-brawl bomb-party ice-climber-arena molilotto neon-arena-fps)
+anon_app_blocked() { local a; for a in "${ANON_APP_BLOCK[@]}"; do [ "$1" = "$a" ] && return 0; done; return 1; }
+anon_apps_prune() { local a; for a in "${ANON_APP_BLOCK[@]}"; do rm -f -- "$1/$a.conf"; done; }
+anon_apps_restore() { local a; [ -d "$1/.git" ] || return 0; for a in "${ANON_APP_BLOCK[@]}"; do git -C "$1" checkout -q HEAD -- "$a.conf" 2>/dev/null; done; return 0; }
+
 refresh_apps_catalog() { :; }
 gh_proxy=''
 gl_kjlan='' gl_bai=''

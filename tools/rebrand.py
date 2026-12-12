@@ -788,7 +788,7 @@ def apply_app_block(t: str) -> str:
     return t
 
 # user request 2026-12-12: drop app market 76/77 and the terminal games in 基础工具
-REMOVE_ITEMS = [("linux_tools", ["26", "27", "28"], []), ("linux_panel", ["76", "77"], ["dosgame", "xunlei"])]
+REMOVE_ITEMS = [("linux_tools", ["21", "22", "26", "27", "28", "32"], []), ("linux_panel", ["76", "77"], ["dosgame", "xunlei"])]
 
 def _func_span(L, name):
     s = next((i for i, l in enumerate(L) if re.match(rf'^{name}\(\) \{{', l)), -1)
@@ -825,10 +825,15 @@ def apply_remove_items(t: str) -> str:
                     j += 1
                 i = j + 1; continue
             out.append(l); i += 1
-        L = L[:s] + out + L[e + 1:]
+        # collapse separator lines left back-to-back by the removal
+        ded = []
+        for l in out:
+            if ded and re.match(r'^[ \t]*echo -e "\$\{gl_kjlan\}-{10,}"[ \t]*$', l) and ded[-1].strip() == l.strip():
+                continue
+            ded.append(l)
+        L = L[:s] + ded + L[e + 1:]
     t = "\n".join(L)
-    t = t.replace(" cmatrix sl bastet nsnake ninvaders ", " cmatrix sl ")
-    t = t.replace("全部安装（不含屏保和游戏）", "全部安装（不含屏保）")
+    t = t.replace(" cmatrix sl bastet nsnake ninvaders ", " ")
     return t
 
 def apply_submenu_ui(t: str) -> str:

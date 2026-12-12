@@ -6012,9 +6012,7 @@ linux_tools() {
 	  anon_line
 	  anon_items "${gl_kjlan}11." "ابزارهای نظارت مدرن BTOP${gl_huang}★${gl_bai}" "${gl_kjlan}12." "ابزار مدیریت پرونده" "${gl_kjlan}13." "ابزار مشاهده اشغال دیسک NCDU" "${gl_kjlan}14." "ابزار جستجوی جهانی FZF" "${gl_kjlan}15." "ویرایشگر متن VIM" "${gl_kjlan}16." "ویرایشگر متن نانو${gl_huang}★${gl_bai}" "${gl_kjlan}17." "سیستم کنترل نسخه GIT"
 	  anon_line
-	  anon_items "${gl_kjlan}21." "ضمانت صفحه ماتریس" "${gl_kjlan}22." "امنیت صفحه نمایش"
-	  anon_line
-	  anon_items "${gl_kjlan}31." "همه را نصب کنید" "${gl_kjlan}32." "همه نصب ها (به استثنای ذخیره کننده های صفحه نمایش و بازی)${gl_huang}★${gl_bai}" "${gl_kjlan}33." "حذف همه"
+	  anon_items "${gl_kjlan}31." "همه را نصب کنید" "${gl_kjlan}33." "حذف همه"
 	  anon_line
 	  anon_items "${gl_kjlan}41." "ابزار مشخص شده را نصب کنید" "${gl_kjlan}42." "ابزار مشخص شده را حذف کنید"
 	  anon_line
@@ -6166,38 +6164,19 @@ linux_tools() {
 			  send_stats "git را نصب کنید"
 			  ;;
 
-			21)
-			  clear
-			  install cmatrix
-			  clear
-			  cmatrix
-			  send_stats "نصب cmatrix"
-			  ;;
-			22)
-			  clear
-			  install sl
-			  clear
-			  sl
-			  send_stats "نصب SL"
-			  ;;
 
 		  31)
 			  clear
 			  send_stats "همه را نصب کنید"
-			  install curl wget sudo socat htop iftop unzip tar tmux ffmpeg btop ranger ncdu fzf cmatrix sl vim nano git
-			  ;;
-
-		  32)
-			  clear
-			  send_stats "نصب همه (به استثنای بازی ها و ذخیره های صفحه نمایش)"
 			  install curl wget sudo socat htop iftop unzip tar tmux ffmpeg btop ranger ncdu fzf vim nano git
 			  ;;
+
 
 
 		  33)
 			  clear
 			  send_stats "حذف همه"
-			  remove htop iftop tmux ffmpeg btop ranger ncdu fzf cmatrix sl vim nano git
+			  remove htop iftop tmux ffmpeg btop ranger ncdu fzf vim nano git
 			  ;;
 
 		  41)

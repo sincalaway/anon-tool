@@ -6043,9 +6043,7 @@ linux_tools() {
 	  anon_line
 	  anon_items "${gl_kjlan}11." "BTOP Modern Monitoring Tools${gl_huang}★${gl_bai}" "${gl_kjlan}12." "Инструмент управления файлами диапазона" "${gl_kjlan}13." "инструмент просмотра диска NCDU" "${gl_kjlan}14." "FZF Global Search Tool" "${gl_kjlan}15." "VIM Текстовый редактор" "${gl_kjlan}16." "Нано текстовый редактор${gl_huang}★${gl_bai}" "${gl_kjlan}17." "система управления версией GIT"
 	  anon_line
-	  anon_items "${gl_kjlan}21." "Гарантия экрана матрицы" "${gl_kjlan}22." "Охрана экрана поезда"
-	  anon_line
-	  anon_items "${gl_kjlan}31." "Установить все" "${gl_kjlan}32." "Все инсталляции (за исключением экранов и игр)${gl_huang}★${gl_bai}" "${gl_kjlan}33." "Удалить все"
+	  anon_items "${gl_kjlan}31." "Установить все" "${gl_kjlan}33." "Удалить все"
 	  anon_line
 	  anon_items "${gl_kjlan}41." "Установите указанный инструмент" "${gl_kjlan}42." "Удалить указанный инструмент"
 	  anon_line
@@ -6197,38 +6195,19 @@ linux_tools() {
 			  send_stats "Установить git"
 			  ;;
 
-			21)
-			  clear
-			  install cmatrix
-			  clear
-			  cmatrix
-			  send_stats "Установите Cmatrix"
-			  ;;
-			22)
-			  clear
-			  install sl
-			  clear
-			  sl
-			  send_stats "Установить Sl"
-			  ;;
 
 		  31)
 			  clear
 			  send_stats "Установить все"
-			  install curl wget sudo socat htop iftop unzip tar tmux ffmpeg btop ranger ncdu fzf cmatrix sl vim nano git
-			  ;;
-
-		  32)
-			  clear
-			  send_stats "Установите все (за исключением игр и экранов)"
 			  install curl wget sudo socat htop iftop unzip tar tmux ffmpeg btop ranger ncdu fzf vim nano git
 			  ;;
+
 
 
 		  33)
 			  clear
 			  send_stats "Удалить все"
-			  remove htop iftop tmux ffmpeg btop ranger ncdu fzf cmatrix sl vim nano git
+			  remove htop iftop tmux ffmpeg btop ranger ncdu fzf vim nano git
 			  ;;
 
 		  41)

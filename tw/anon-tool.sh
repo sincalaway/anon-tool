@@ -14701,9 +14701,7 @@ linux_tools() {
 	  anon_line
 	  anon_items "${gl_kjlan}11." "btop 现代化监控工具 ${gl_huang}★${gl_bai}" "${gl_kjlan}12." "ranger 文件管理工具" "${gl_kjlan}13." "ncdu 磁盘占用查看工具" "${gl_kjlan}14." "fzf 全局搜索工具" "${gl_kjlan}15." "vim 文本编辑器" "${gl_kjlan}16." "nano 文本编辑器 ${gl_huang}★${gl_bai}" "${gl_kjlan}17." "git 版本控制系统"
 	  anon_line
-	  anon_items "${gl_kjlan}21." "黑客帝国屏保" "${gl_kjlan}22." "跑火车屏保"
-	  anon_line
-	  anon_items "${gl_kjlan}31." "全部安装" "${gl_kjlan}32." "全部安装（不含屏保）${gl_huang}★${gl_bai}" "${gl_kjlan}33." "全部卸载"
+	  anon_items "${gl_kjlan}31." "全部安装" "${gl_kjlan}33." "全部卸载"
 	  anon_line
 	  anon_items "${gl_kjlan}41." "安装指定工具" "${gl_kjlan}42." "卸载指定工具"
 	  anon_line
@@ -14855,39 +14853,20 @@ linux_tools() {
 			  send_stats "安装git"
 			  ;;
 
-			21)
-			  clear
-			  install cmatrix
-			  clear
-			  cmatrix
-			  send_stats "安装cmatrix"
-			  ;;
-			22)
-			  clear
-			  install sl
-			  clear
-			  sl
-			  send_stats "安装sl"
-			  ;;
 
 
 		  31)
 			  clear
 			  send_stats "全部安装"
-			  install curl wget sudo socat htop iftop unzip tar tmux ffmpeg btop ranger ncdu fzf cmatrix sl vim nano git
-			  ;;
-
-		  32)
-			  clear
-			  send_stats "全部安装（不含游戏和屏保）"
 			  install curl wget sudo socat htop iftop unzip tar tmux ffmpeg btop ranger ncdu fzf vim nano git
 			  ;;
+
 
 
 		  33)
 			  clear
 			  send_stats "全部卸载"
-			  remove htop iftop tmux ffmpeg btop ranger ncdu fzf cmatrix sl vim nano git
+			  remove htop iftop tmux ffmpeg btop ranger ncdu fzf vim nano git
 			  ;;
 
 		  41)

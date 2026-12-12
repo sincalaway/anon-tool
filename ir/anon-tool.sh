@@ -220,7 +220,7 @@ UserLicenseAgreement() {
 	echo "برای اولین بار با استفاده از اسکریپت ، لطفاً توافق نامه مجوز کاربر را بخوانید و موافقت کنید."
 	echo "توافق نامه مجوز کاربر: https://github.com/sincalaway/anon-tool/blob/main/LICENSE"
 	anon_line
-	read -r -p "آیا با اصطلاحات فوق موافق هستید؟ (y/n):" user_input
+	read -r -p "${ANON_PS}آیا با اصطلاحات فوق موافق هستید؟ (y/n):" user_input
 
 
 	if [ "$user_input" = "y" ] || [ "$user_input" = "Y" ]; then
@@ -582,7 +582,7 @@ docker_ps() {
 while true; do
 	clear
 	send_stats "مدیریت کانتینر داکر"
-	echo "لیست کانتینر داکر"
+	anon_title "لیست کانتینر داکر"
 	docker ps -a --format "table {{.ID}}\t{{.Names}}\t{{.Status}}\t{{.Ports}}"
 	echo ""
 	echo "کانتینر"
@@ -599,31 +599,31 @@ while true; do
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 	anon_line
-	read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+	read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 	case $sub_choice in
 		1)
 			send_stats "یک ظرف جدید ایجاد کنید"
-			read -e -p "لطفاً دستور ایجاد را وارد کنید:" dockername
+			read -e -p "${ANON_PS}لطفاً دستور ایجاد را وارد کنید:" dockername
 			$dockername
 			;;
 		2)
 			send_stats "ظرف مشخص شده را شروع کنید"
-			read -e -p "لطفاً نام کانتینر را وارد کنید (نام چند کانتینر که توسط فضاها جدا شده اند):" dockername
+			read -e -p "${ANON_PS}لطفاً نام کانتینر را وارد کنید (نام چند کانتینر که توسط فضاها جدا شده اند):" dockername
 			docker start $dockername
 			;;
 		3)
 			send_stats "ظرف مشخص شده را متوقف کنید"
-			read -e -p "لطفاً نام کانتینر را وارد کنید (نام چند کانتینر که توسط فضاها جدا شده اند):" dockername
+			read -e -p "${ANON_PS}لطفاً نام کانتینر را وارد کنید (نام چند کانتینر که توسط فضاها جدا شده اند):" dockername
 			docker stop $dockername
 			;;
 		4)
 			send_stats "ظرف مشخص شده را حذف کنید"
-			read -e -p "لطفاً نام کانتینر را وارد کنید (نام چند کانتینر که توسط فضاها جدا شده اند):" dockername
+			read -e -p "${ANON_PS}لطفاً نام کانتینر را وارد کنید (نام چند کانتینر که توسط فضاها جدا شده اند):" dockername
 			docker rm -f $dockername
 			;;
 		5)
 			send_stats "ظرف مشخص شده را مجدداً راه اندازی کنید"
-			read -e -p "لطفاً نام کانتینر را وارد کنید (چندین نام کانتینر که توسط فضاها جدا شده اند):" dockername
+			read -e -p "${ANON_PS}لطفاً نام کانتینر را وارد کنید (چندین نام کانتینر که توسط فضاها جدا شده اند):" dockername
 			docker restart $dockername
 			;;
 		6)
@@ -654,13 +654,13 @@ while true; do
 			;;
 		11)
 			send_stats "ظرف را وارد کنید"
-			read -e -p "لطفاً نام کانتینر را وارد کنید:" dockername
+			read -e -p "${ANON_PS}لطفاً نام کانتینر را وارد کنید:" dockername
 			docker exec -it $dockername /bin/sh
 			break_end
 			;;
 		12)
 			send_stats "مشاهده کانتینر"
-			read -e -p "لطفاً نام کانتینر را وارد کنید:" dockername
+			read -e -p "${ANON_PS}لطفاً نام کانتینر را وارد کنید:" dockername
 			docker logs $dockername
 			break_end
 			;;
@@ -699,7 +699,7 @@ docker_image() {
 while true; do
 	clear
 	send_stats "مدیریت تصویر داکر"
-	echo "لیست تصویر Docker"
+	anon_title "لیست تصویر Docker"
 	docker image ls
 	echo ""
 	echo "عمل آینه"
@@ -709,11 +709,11 @@ while true; do
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 	anon_line
-	read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+	read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 	case $sub_choice in
 		1)
 			send_stats "آینه را بکشید"
-			read -e -p "لطفاً نام آینه را وارد کنید (لطفاً چندین نام آینه را با فضاها جدا کنید):" imagenames
+			read -e -p "${ANON_PS}لطفاً نام آینه را وارد کنید (لطفاً چندین نام آینه را با فضاها جدا کنید):" imagenames
 			for name in $imagenames; do
 				echo -e "${gl_huang}گرفتن تصویر:$name${gl_bai}"
 				docker pull $name
@@ -721,7 +721,7 @@ while true; do
 			;;
 		2)
 			send_stats "تصویر را به روز کنید"
-			read -e -p "لطفاً نام آینه را وارد کنید (لطفاً چندین نام آینه را با فضاها جدا کنید):" imagenames
+			read -e -p "${ANON_PS}لطفاً نام آینه را وارد کنید (لطفاً چندین نام آینه را با فضاها جدا کنید):" imagenames
 			for name in $imagenames; do
 				echo -e "${gl_huang}تصویر به روز شده:$name${gl_bai}"
 				docker pull $name
@@ -729,7 +729,7 @@ while true; do
 			;;
 		3)
 			send_stats "آینه را حذف کنید"
-			read -e -p "لطفاً نام آینه را وارد کنید (لطفاً چندین نام آینه را با فضاها جدا کنید):" imagenames
+			read -e -p "${ANON_PS}لطفاً نام آینه را وارد کنید (لطفاً چندین نام آینه را با فضاها جدا کنید):" imagenames
 			for name in $imagenames; do
 				docker rmi -f $name
 			done
@@ -1167,7 +1167,7 @@ iptables_panel() {
   save_iptables_rules
   while true; do
 		  clear
-		  echo "مدیریت پیشرفته فایروال"
+		  anon_title "مدیریت پیشرفته فایروال"
 		  send_stats "مدیریت پیشرفته فایروال"
 		  anon_line
 		  iptables -L INPUT
@@ -1189,15 +1189,15 @@ iptables_panel() {
 		  anon_line
 		  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 		  anon_line
-		  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+		  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 		  case $sub_choice in
 			  1)
-				  read -e -p "لطفاً شماره پورت باز را وارد کنید:" o_port
+				  read -e -p "${ANON_PS}لطفاً شماره پورت باز را وارد کنید:" o_port
 				  open_port $o_port
 				  send_stats "یک درگاه مشخص را باز کنید"
 				  ;;
 			  2)
-				  read -e -p "لطفاً شماره پورت بسته را وارد کنید:" c_port
+				  read -e -p "${ANON_PS}لطفاً شماره پورت بسته را وارد کنید:" c_port
 				  close_port $c_port
 				  send_stats "بندر مشخص شده را ببندید"
 				  ;;
@@ -1236,17 +1236,17 @@ iptables_panel() {
 
 			  5)
 				  # وایتلیست
-				  read -e -p "لطفاً بخش IP یا IP را وارد کنید تا منتشر شود:" o_ip
+				  read -e -p "${ANON_PS}لطفاً بخش IP یا IP را وارد کنید تا منتشر شود:" o_ip
 				  allow_ip $o_ip
 				  ;;
 			  6)
 				  # لیست سیاه IP
-				  read -e -p "لطفاً بخش IP یا IP مسدود شده را وارد کنید:" c_ip
+				  read -e -p "${ANON_PS}لطفاً بخش IP یا IP مسدود شده را وارد کنید:" c_ip
 				  block_ip $c_ip
 				  ;;
 			  7)
 				  # IP مشخص شده را پاک کنید
-				  read -e -p "لطفاً IP پاک شده را وارد کنید:" d_ip
+				  read -e -p "${ANON_PS}لطفاً IP پاک شده را وارد کنید:" d_ip
 				  iptables -D INPUT -s $d_ip -j ACCEPT 2>/dev/null
 				  iptables -D INPUT -s $d_ip -j DROP 2>/dev/null
 				  iptables-save > /etc/iptables/rules.v4
@@ -1274,18 +1274,18 @@ iptables_panel() {
 				  ;;
 
 			  15)
-				  read -e -p "لطفاً کد کشور مسدود شده را وارد کنید (مانند CN ، ایالات متحده ، JP):" country_code
+				  read -e -p "${ANON_PS}لطفاً کد کشور مسدود شده را وارد کنید (مانند CN ، ایالات متحده ، JP):" country_code
 				  manage_country_rules block $country_code
 				  send_stats "کشورهای مجاز$country_codeبا منبت کاری کردن"
 				  ;;
 			  16)
-				  read -e -p "لطفاً کد کشور مجاز (مانند CN ، ایالات متحده ، JP) را وارد کنید:" country_code
+				  read -e -p "${ANON_PS}لطفاً کد کشور مجاز (مانند CN ، ایالات متحده ، JP) را وارد کنید:" country_code
 				  manage_country_rules allow $country_code
 				  send_stats "کشور را مسدود کنید$country_codeبا منبت کاری کردن"
 				  ;;
 
 			  17)
-				  read -e -p "لطفاً کد کشور پاک شده را وارد کنید (مانند CN ، ایالات متحده ، JP):" country_code
+				  read -e -p "${ANON_PS}لطفاً کد کشور پاک شده را وارد کنید (مانند CN ، ایالات متحده ، JP):" country_code
 				  manage_country_rules unblock $country_code
 				  send_stats "کشور را پاک کنید$country_codeبا منبت کاری کردن"
 				  ;;
@@ -1657,7 +1657,7 @@ fi
 add_yuming() {
 	  ip_address
 	  echo -e "ابتدا نام دامنه را به IP محلی حل کنید:${gl_huang}$ipv4_address  $ipv6_address${gl_bai}"
-	  read -e -p "لطفاً IP یا نام دامنه حل شده خود را وارد کنید:" yuming
+	  read -e -p "${ANON_PS}لطفاً IP یا نام دامنه حل شده خود را وارد کنید:" yuming
 }
 
 
@@ -1765,12 +1765,12 @@ cf_purge_cache() {
 	ZONE_IDS=($ZONE_IDS)
   else
 	# کاربر را برای تمیز کردن حافظه نهان راهنمایی کنید
-	read -e -p "آیا نیاز به تمیز کردن حافظه پنهان Cloudflare دارید؟ (y/n):" answer
+	read -e -p "${ANON_PS}آیا نیاز به تمیز کردن حافظه پنهان Cloudflare دارید؟ (y/n):" answer
 	if [[ "$answer" == "y" ]]; then
 	  echo "اطلاعات CF ذخیره می شود$CONFIG_FILE، بعداً می توانید اطلاعات CF را تغییر دهید"
-	  read -e -p "لطفاً API_TOKEN خود را وارد کنید:" API_TOKEN
-	  read -e -p "لطفا نام کاربری CF خود را وارد کنید:" EMAIL
-	  read -e -p "لطفاً Zone_Id را وارد کنید (چند برابر با فضاها از هم جدا شده است):" -a ZONE_IDS
+	  read -e -p "${ANON_PS}لطفاً API_TOKEN خود را وارد کنید:" API_TOKEN
+	  read -e -p "${ANON_PS}لطفا نام کاربری CF خود را وارد کنید:" EMAIL
+	  read -e -p "${ANON_PS}لطفاً Zone_Id را وارد کنید (چند برابر با فضاها از هم جدا شده است):" -a ZONE_IDS
 
 	  mkdir -p /home/web/config/
 	  echo "$API_TOKEN $EMAIL ${ZONE_IDS[*]}" > "$CONFIG_FILE"
@@ -1811,7 +1811,7 @@ web_del() {
 	send_stats "داده های سایت را حذف کنید"
 	yuming_list="${1:-}"
 	if [ -z "$yuming_list" ]; then
-		read -e -p "برای حذف داده های سایت ، لطفاً نام دامنه خود را وارد کنید (نام دامنه های چندگانه توسط فضاها از هم جدا می شوند):" yuming_list
+		read -e -p "${ANON_PS}برای حذف داده های سایت ، لطفاً نام دامنه خود را وارد کنید (نام دامنه های چندگانه توسط فضاها از هم جدا می شوند):" yuming_list
 		if [[ -z "$yuming_list" ]]; then
 			return
 		fi
@@ -2248,7 +2248,7 @@ while true; do
 	clear
 	check_docker_app
 	check_docker_image_update $docker_name
-	echo -e "$docker_name $check_docker $update_status"
+	anon_title "$docker_name $check_docker $update_status"
 	echo "$docker_describe"
 	echo "$docker_url"
 	if docker inspect "$docker_name" &>/dev/null; then
@@ -2265,11 +2265,11 @@ while true; do
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 	anon_line
-	read -e -p "لطفا انتخاب خود را وارد کنید:" choice
+	read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" choice
 	 case $choice in
 		1)
 			check_disk_space $app_size
-			read -e -p "درگاه سرویس خارجی برنامه را وارد کنید و پیش فرض را وارد کنید${docker_port}بندر:" app_port
+			read -e -p "${ANON_PS}درگاه سرویس خارجی برنامه را وارد کنید و پیش فرض را وارد کنید${docker_port}بندر:" app_port
 			local app_port=${app_port:-${docker_port}}
 			local docker_port=$app_port
 
@@ -2347,7 +2347,7 @@ docker_app_plus() {
 		clear
 		check_docker_app
 		check_docker_image_update $docker_name
-		echo -e "$app_name $check_docker $update_status"
+		anon_title "$app_name $check_docker $update_status"
 		echo "$app_text"
 		echo "$app_url"
 		if docker inspect "$docker_name" &>/dev/null; then
@@ -2364,11 +2364,11 @@ docker_app_plus() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 		anon_line
-		read -e -p "انتخاب خود را وارد کنید:" choice
+		read -e -p "${ANON_PS}انتخاب خود را وارد کنید:" choice
 		case $choice in
 			1)
 				check_disk_space $app_size
-				read -e -p "درگاه سرویس خارجی برنامه را وارد کنید و پیش فرض را وارد کنید${docker_port}بندر:" app_port
+				read -e -p "${ANON_PS}درگاه سرویس خارجی برنامه را وارد کنید و پیش فرض را وارد کنید${docker_port}بندر:" app_port
 				local app_port=${app_port:-${docker_port}}
 				local docker_port=$app_port
 				install jq
@@ -2759,11 +2759,11 @@ ldnmp_Proxy() {
 		add_yuming
 	fi
 	if [ -z "$reverseproxy" ]; then
-		read -e -p "لطفاً IP ضد نسل خود را وارد کنید:" reverseproxy
+		read -e -p "${ANON_PS}لطفاً IP ضد نسل خود را وارد کنید:" reverseproxy
 	fi
 
 	if [ -z "$port" ]; then
-		read -e -p "لطفاً درگاه ضد نسل خود را وارد کنید:" port
+		read -e -p "${ANON_PS}لطفاً درگاه ضد نسل خود را وارد کنید:" port
 	fi
 	nginx_install_status
 	install_ssltls
@@ -2793,7 +2793,7 @@ ldnmp_Proxy_backend() {
 
 	# دریافت چندین IP توسط کاربر: پورت ها (جدا شده توسط فضاها)
 	if [ -z "$reverseproxy_port" ]; then
-		read -e -p "لطفاً چندین پورت IP+ ضد نسل خود را که توسط فضاها از هم جدا شده اند وارد کنید (به عنوان مثال ، 127.0.0.1:3000 127.0.0.1:3002):" reverseproxy_port
+		read -e -p "${ANON_PS}لطفاً چندین پورت IP+ ضد نسل خود را که توسط فضاها از هم جدا شده اند وارد کنید (به عنوان مثال ، 127.0.0.1:3000 127.0.0.1:3002):" reverseproxy_port
 	fi
 
 	nginx_install_status
@@ -2836,7 +2836,7 @@ ldnmp_web_status() {
 
 		clear
 		send_stats "مدیریت سایت LDNMP"
-		echo "محیط LDNMP"
+		anon_title "محیط LDNMP"
 		anon_line
 		ldnmp_v
 
@@ -2878,11 +2878,11 @@ ldnmp_web_status() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 		anon_line
-		read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+		read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 		case $sub_choice in
 			1)
 				send_stats "برای گواهی نام دامنه اقدام کنید"
-				read -e -p "لطفاً نام دامنه خود را وارد کنید:" yuming
+				read -e -p "${ANON_PS}لطفاً نام دامنه خود را وارد کنید:" yuming
 				install_certbot
 				docker run -it --rm -v /etc/letsencrypt/:/etc/letsencrypt certbot/certbot delete --cert-name "$yuming" -n 2>/dev/null
 				install_ssltls
@@ -2893,8 +2893,8 @@ ldnmp_web_status() {
 			2)
 				send_stats "نام دامنه سایت را تغییر دهید"
 				echo -e "${gl_hong}بسیار توصیه می شود:${gl_bai}ابتدا از کل داده های سایت نسخه پشتیبان تهیه کرده و سپس نام دامنه سایت را تغییر دهید!"
-				read -e -p "لطفاً نام دامنه قدیمی را وارد کنید:" oddyuming
-				read -e -p "لطفاً نام دامنه جدید را وارد کنید:" yuming
+				read -e -p "${ANON_PS}لطفاً نام دامنه قدیمی را وارد کنید:" oddyuming
+				read -e -p "${ANON_PS}لطفاً نام دامنه جدید را وارد کنید:" yuming
 				install_certbot
 				install_ssltls
 				certs_status
@@ -2940,8 +2940,8 @@ ldnmp_web_status() {
 			4)
 				send_stats "یک سایت مرتبط ایجاد کنید"
 				echo -e "نام دامنه جدیدی را برای سایت موجود برای دسترسی مرتبط کنید"
-				read -e -p "لطفاً نام دامنه موجود را وارد کنید:" oddyuming
-				read -e -p "لطفاً نام دامنه جدید را وارد کنید:" yuming
+				read -e -p "${ANON_PS}لطفاً نام دامنه موجود را وارد کنید:" oddyuming
+				read -e -p "${ANON_PS}لطفاً نام دامنه جدید را وارد کنید:" yuming
 				install_certbot
 				install_ssltls
 				certs_status
@@ -2973,7 +2973,7 @@ ldnmp_web_status() {
 
 			8)
 				send_stats "پیکربندی سایت را ویرایش کنید"
-				read -e -p "برای ویرایش پیکربندی سایت ، لطفاً نام دامنه مورد نظر برای ویرایش را وارد کنید:" yuming
+				read -e -p "${ANON_PS}برای ویرایش پیکربندی سایت ، لطفاً نام دامنه مورد نظر برای ویرایش را وارد کنید:" yuming
 				install nano
 				nano /home/web/conf.d/$yuming.conf
 				docker exec nginx nginx -s reload
@@ -3018,7 +3018,7 @@ send_stats "${panelname}مدیریت کردن"
 while true; do
 	clear
 	check_panel_app
-	echo -e "$panelname $check_panel"
+	anon_title "$panelname $check_panel"
 	echo "${panelname}امروزه این یک هیئت مدیره عملیاتی و مدیریت نگهداری محبوب و قدرتمند است."
 	echo "معرفی رسمی وب سایت:$panelurl "
 
@@ -3028,7 +3028,7 @@ while true; do
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 	anon_line
-	read -e -p "لطفا انتخاب خود را وارد کنید:" choice
+	read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" choice
 	 case $choice in
 		1)
 			check_disk_space 1
@@ -3153,8 +3153,8 @@ EOF
 
 configure_frpc() {
 	send_stats "مشتری FRP را نصب کنید"
-	read -e -p "لطفاً IP Docking Network External را وارد کنید:" server_addr
-	read -e -p "لطفاً توکن docking شبکه خارجی را وارد کنید:" token
+	read -e -p "${ANON_PS}لطفاً IP Docking Network External را وارد کنید:" server_addr
+	read -e -p "${ANON_PS}لطفاً توکن docking شبکه خارجی را وارد کنید:" token
 	echo
 
 	if command -v opkg >/dev/null 2>&1; then
@@ -3186,13 +3186,13 @@ EOF
 add_forwarding_service() {
 	send_stats "سرویس Intranet FRP را اضافه کنید"
 	# کاربر را وادار به وارد کردن نام سرویس و اطلاعات ارسال کنید
-	read -e -p "لطفاً نام سرویس را وارد کنید:" service_name
-	read -e -p "لطفاً نوع حمل و نقل (TCP/UDP) را وارد کنید [TCP پیش فرض] را وارد کنید:" service_type
+	read -e -p "${ANON_PS}لطفاً نام سرویس را وارد کنید:" service_name
+	read -e -p "${ANON_PS}لطفاً نوع حمل و نقل (TCP/UDP) را وارد کنید [TCP پیش فرض] را وارد کنید:" service_type
 	local service_type=${service_type:-tcp}
-	read -e -p "لطفاً IP Intranet را وارد کنید [پیش فرض 127.0.0.1 را وارد کنید]:" local_ip
+	read -e -p "${ANON_PS}لطفاً IP Intranet را وارد کنید [پیش فرض 127.0.0.1 را وارد کنید]:" local_ip
 	local local_ip=${local_ip:-127.0.0.1}
-	read -e -p "لطفاً درگاه اینترانت را وارد کنید:" local_port
-	read -e -p "لطفاً درگاه شبکه خارجی را وارد کنید:" remote_port
+	read -e -p "${ANON_PS}لطفاً درگاه اینترانت را وارد کنید:" local_port
+	read -e -p "${ANON_PS}لطفاً درگاه شبکه خارجی را وارد کنید:" remote_port
 
 	# ورودی کاربر را به پرونده پیکربندی بنویسید
 	cat <<EOF >> /home/frp/frp_0.61.0_linux_amd64/frpc.toml
@@ -3219,7 +3219,7 @@ EOF
 delete_forwarding_service() {
 	send_stats "سرویس Intranet FRP را حذف کنید"
 	# کاربر را وادار به وارد کردن نام خدماتی که باید حذف شود
-	read -e -p "لطفاً نام خدماتی را که باید حذف شود وارد کنید:" service_name
+	read -e -p "${ANON_PS}لطفاً نام خدماتی را که باید حذف شود وارد کنید:" service_name
 	# برای حذف سرویس و تنظیمات مربوط به آن از SED استفاده کنید
 	sed -i "/\[$service_name\]/,/^$/d" /home/frp/frp_0.61.0_linux_amd64/frpc.toml
 	echo "خدمت کردن$service_nameبا موفقیت از frpc.toml حذف شد"
@@ -3379,7 +3379,7 @@ frps_panel() {
 	while true; do
 		clear
 		check_frp_app
-		echo -e "سرور FRP$check_frp"
+		anon_title "سرور FRP$check_frp"
 		echo "برای افشای دستگاه ها بدون IP عمومی در اینترنت ، یک محیط سرویس نفوذ Intranet FRP ایجاد کنید"
 		echo "معرفی وب سایت رسمی: https://github.com/fatedier/frp/"
 		echo "آموزش ویدیو: https://www.bilibili.com/video/bv1ymw6e2ewl؟t=124.0"
@@ -3397,7 +3397,7 @@ frps_panel() {
 		anon_line
 		echo -e "${gl_kjlan}00.${gl_bai} وضعیت خدمات را تازه کنید. به منوی قبلی برگردید"
 		anon_line
-		read -e -p "انتخاب خود را وارد کنید:" choice
+		read -e -p "${ANON_PS}انتخاب خود را وارد کنید:" choice
 		case $choice in
 			1)
 				generate_frps_config
@@ -3427,7 +3427,7 @@ frps_panel() {
 				echo "سرویس نفوذ اینترانت معکوس در دسترسی به نام دامنه"
 				send_stats "دسترسی FRP به نام دامنه خارجی"
 				add_yuming
-				read -e -p "لطفاً درگاه سرویس نفوذ Intranet خود را وارد کنید:" frps_port
+				read -e -p "${ANON_PS}لطفاً درگاه سرویس نفوذ Intranet خود را وارد کنید:" frps_port
 				ldnmp_Proxy ${yuming} ${ipv4_address} ${frps_port}
 				block_host_port "$frps_port" "$ipv4_address"
 				;;
@@ -3438,14 +3438,14 @@ frps_panel() {
 
 			7)
 				send_stats "دسترسی به IP"
-				read -e -p "لطفاً برای انتشار درگاه را وارد کنید:" frps_port
+				read -e -p "${ANON_PS}لطفاً برای انتشار درگاه را وارد کنید:" frps_port
 				clear_host_port_rules "$frps_port" "$ipv4_address"
 				;;
 
 			8)
 				send_stats "دسترسی به IP"
 				echo "اگر به نام دامنه ضد نسل دسترسی پیدا کرده اید ، می توانید از این عملکرد برای مسدود کردن دسترسی به پورت IP+ استفاده کنید ، که امنیت بیشتری دارد."
-				read -e -p "لطفاً درگاه مورد نیاز خود را وارد کنید:" frps_port
+				read -e -p "${ANON_PS}لطفاً درگاه مورد نیاز خود را وارد کنید:" frps_port
 				block_host_port "$frps_port" "$ipv4_address"
 				;;
 
@@ -3469,7 +3469,7 @@ frpc_panel() {
 	while true; do
 		clear
 		check_frp_app
-		echo -e "مشتری FRP$check_frp"
+		anon_title "مشتری FRP$check_frp"
 		echo "با اتصال به سرور ، پس از اتصال ، می توانید سرویس نفوذ اینترانت را به دسترسی به اینترنت ایجاد کنید"
 		echo "معرفی وب سایت رسمی: https://github.com/fatedier/frp/"
 		echo "آموزش ویدیو: https://www.bilibili.com/video/bv1ymw6e2ewl؟t=173.9"
@@ -3485,7 +3485,7 @@ frpc_panel() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 		anon_line
-		read -e -p "انتخاب خود را وارد کنید:" choice
+		read -e -p "${ANON_PS}انتخاب خود را وارد کنید:" choice
 		case $choice in
 			1)
 				configure_frpc
@@ -3556,7 +3556,7 @@ yt_menu_pro() {
 
 		clear
 		send_stats "ابزار بارگیری YT-DLP"
-		echo -e "yt-dlp $YTDLP_STATUS"
+		anon_title "yt-dlp $YTDLP_STATUS"
 		echo -e "YT-DLP یک ابزار قدرتمند بارگیری ویدیویی است که از هزاران سایت از جمله YouTube ، Bilibili ، Twitter و غیره پشتیبانی می کند."
 		echo -e "آدرس وب سایت رسمی: https://github.com/yt-dlp/yt-dlp"
 		anon_line
@@ -3570,7 +3570,7 @@ yt_menu_pro() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 		anon_line
-		read -e -p "لطفاً شماره گزینه را وارد کنید:" choice
+		read -e -p "${ANON_PS}لطفاً شماره گزینه را وارد کنید:" choice
 
 		case $choice in
 			1)
@@ -3595,14 +3595,14 @@ yt_menu_pro() {
 				read ;;
 			5)
 				send_stats "بارگیری ویدیویی تک"
-				read -e -p "لطفا لینک ویدیویی را وارد کنید:" url
+				read -e -p "${ANON_PS}لطفا لینک ویدیویی را وارد کنید:" url
 				yt-dlp -P "$VIDEO_DIR" -f "bv*+ba/b" --merge-output-format mp4 \
 					--write-subs --sub-langs all \
 					--write-thumbnail --embed-thumbnail \
 					--write-info-json \
 					-o "$VIDEO_DIR/%(title)s/%(title)s.%(ext)s" \
 					--no-overwrites --no-post-overwrites "$url"
-				read -e -p "پس از اتمام بارگیری ، هر کلید را فشار دهید تا ادامه یابد ..." ;;
+				read -e -p "${ANON_PS}پس از اتمام بارگیری ، هر کلید را فشار دهید تا ادامه یابد ..." ;;
 			6)
 				send_stats "دانلود ویدیوی دسته ای"
 				install nano
@@ -3618,31 +3618,31 @@ yt_menu_pro() {
 					-a "$URL_FILE" \
 					-o "$VIDEO_DIR/%(title)s/%(title)s.%(ext)s" \
 					--no-overwrites --no-post-overwrites
-				read -e -p "بارگیری دسته ای تکمیل شده است ، برای ادامه ... هر کلید را فشار دهید ..." ;;
+				read -e -p "${ANON_PS}بارگیری دسته ای تکمیل شده است ، برای ادامه ... هر کلید را فشار دهید ..." ;;
 			7)
 				send_stats "بارگیری ویدیوی سفارشی"
-				read -e -p "لطفاً پارامتر کامل YT-DLP را وارد کنید (به استثنای YT-DLP):" custom
+				read -e -p "${ANON_PS}لطفاً پارامتر کامل YT-DLP را وارد کنید (به استثنای YT-DLP):" custom
 				yt-dlp -P "$VIDEO_DIR" $custom \
 					--write-subs --sub-langs all \
 					--write-thumbnail --embed-thumbnail \
 					--write-info-json \
 					-o "$VIDEO_DIR/%(title)s/%(title)s.%(ext)s" \
 					--no-overwrites --no-post-overwrites
-				read -e -p "پس از اتمام اجرای ، برای ادامه ... هر کلید را فشار دهید ..." ;;
+				read -e -p "${ANON_PS}پس از اتمام اجرای ، برای ادامه ... هر کلید را فشار دهید ..." ;;
 			8)
 				send_stats "دانلود MP3"
-				read -e -p "لطفا لینک ویدیویی را وارد کنید:" url
+				read -e -p "${ANON_PS}لطفا لینک ویدیویی را وارد کنید:" url
 				yt-dlp -P "$VIDEO_DIR" -x --audio-format mp3 \
 					--write-subs --sub-langs all \
 					--write-thumbnail --embed-thumbnail \
 					--write-info-json \
 					-o "$VIDEO_DIR/%(title)s/%(title)s.%(ext)s" \
 					--no-overwrites --no-post-overwrites "$url"
-				read -e -p "بارگیری صوتی به پایان رسیده است ، برای ادامه ... هر کلید را فشار دهید ..." ;;
+				read -e -p "${ANON_PS}بارگیری صوتی به پایان رسیده است ، برای ادامه ... هر کلید را فشار دهید ..." ;;
 
 			9)
 				send_stats "حذف ویدیو"
-				read -e -p "لطفاً نام فیلم حذف را وارد کنید:" rmdir
+				read -e -p "${ANON_PS}لطفاً نام فیلم حذف را وارد کنید:" rmdir
 				rm -rf "$VIDEO_DIR/$rmdir"
 				;;
 			*)
@@ -3826,7 +3826,7 @@ root_use
 send_stats "DNS را بهینه کنید"
 while true; do
 	clear
-	echo "آدرس DNS را بهینه کنید"
+	anon_title "آدرس DNS را بهینه کنید"
 	anon_line
 	echo "آدرس DNS فعلی"
 	cat /etc/resolv.conf
@@ -3842,7 +3842,7 @@ while true; do
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 	anon_line
-	read -e -p "لطفا انتخاب خود را وارد کنید:" Limiting
+	read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" Limiting
 	case "$Limiting" in
 	  1)
 		local dns1_ipv4="1.1.1.1"
@@ -3958,7 +3958,7 @@ add_sshkey() {
 
 import_sshkey() {
 
-	read -e -p "لطفاً محتویات کلید عمومی SSH خود را وارد کنید (معمولاً با "SSH-RSA" یا "SSH-ED25519" شروع می شود):" public_key
+	read -e -p "${ANON_PS}لطفاً محتویات کلید عمومی SSH خود را وارد کنید (معمولاً با "SSH-RSA" یا "SSH-ED25519" شروع می شود):" public_key
 
 	if [[ -z "$public_key" ]]; then
 		echo -e "${gl_hong}خطا: محتوای کلید عمومی وارد نشده است.${gl_bai}"
@@ -4072,7 +4072,7 @@ dd_xitong() {
 			anon_line
 			echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 			anon_line
-			read -e -p "لطفاً سیستم را برای نصب مجدد انتخاب کنید:" sys_choice
+			read -e -p "${ANON_PS}لطفاً سیستم را برای نصب مجدد انتخاب کنید:" sys_choice
 			case "$sys_choice" in
 			  1)
 				send_stats "نصب مجدد دبیان 12"
@@ -4336,7 +4336,7 @@ bbrv3() {
 			while true; do
 				  clear
 				  local kernel_version=$(uname -r)
-				  echo "شما هسته bbrv3 xanmod را نصب کرده اید"
+				  anon_title "شما هسته bbrv3 xanmod را نصب کرده اید"
 				  echo "نسخه هسته فعلی:$kernel_version"
 
 				  echo ""
@@ -4346,7 +4346,7 @@ bbrv3() {
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				  anon_line
-				  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+				  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 				  case $sub_choice in
 					  1)
@@ -4395,7 +4395,7 @@ bbrv3() {
 		  echo "لطفاً از داده ها نسخه پشتیبان تهیه کنید و BBR3 را برای ارتقاء هسته لینوکس فعال کنید."
 		  echo "VPS دارای حافظه 512 متر است ، لطفاً حافظه مجازی 1G را از قبل اضافه کنید تا از تماس تلفنی به دلیل حافظه ناکافی جلوگیری شود!"
 		  anon_line
-		  read -e -p "آیا مطمئناً ادامه خواهید داد؟ (y/n):" choice
+		  read -e -p "${ANON_PS}آیا مطمئناً ادامه خواهید داد؟ (y/n):" choice
 
 		  case "$choice" in
 			[Yy])
@@ -4491,7 +4491,7 @@ elrepo() {
 			while true; do
 				  clear
 				  kernel_version=$(uname -r)
-				  echo "شما هسته Elrepo را نصب کرده اید"
+				  anon_title "شما هسته Elrepo را نصب کرده اید"
 				  echo "نسخه هسته فعلی:$kernel_version"
 
 				  echo ""
@@ -4501,7 +4501,7 @@ elrepo() {
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				  anon_line
-				  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+				  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 				  case $sub_choice in
 					  1)
@@ -4535,7 +4535,7 @@ elrepo() {
 		  echo "فقط پشتیبانی از توزیع سری Red Hat Centos/Redhat/Alma/Rocky/Oracle"
 		  echo "ارتقاء هسته لینوکس می تواند عملکرد و امنیت سیستم را بهبود بخشد. توصیه می شود در صورت اجازه و ارتقاء محیط تولید با احتیاط ، آن را امتحان کنید!"
 		  anon_line
-		  read -e -p "آیا مطمئناً ادامه خواهید داد؟ (y/n):" choice
+		  read -e -p "${ANON_PS}آیا مطمئناً ادامه خواهید داد؟ (y/n):" choice
 
 		  case "$choice" in
 			[Yy])
@@ -4615,7 +4615,7 @@ clamav() {
 		  send_stats "病毒扫描管理"
 		  while true; do
 				clear
-				echo "ابزار اسکن ویروس Clamav"
+				anon_title "ابزار اسکن ویروس Clamav"
 				echo "مقدمه ویدیویی: https://www.bilibili.com/video/bv1tqvze4eqm؟t=0.1"
 				anon_line
 				echo "این یک ابزار نرم افزاری آنتی ویروس منبع باز است که عمدتاً برای تشخیص و حذف انواع بدافزار مورد استفاده قرار می گیرد."
@@ -4625,7 +4625,7 @@ clamav() {
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				anon_line
-				read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+				read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 				case $sub_choice in
 					1)
 					  send_stats "اسکن دیسک کامل"
@@ -4646,7 +4646,7 @@ clamav() {
 						;;
 					3)
 					  send_stats "اسکن دایرکتوری سفارشی"
-					  read -e -p "لطفاً برای اسکن ، جدا شده توسط فضاها (به عنوان مثال: /etc /var /usr /home /root) دایرکتوری را وارد کنید:" directories
+					  read -e -p "${ANON_PS}لطفاً برای اسکن ، جدا شده توسط فضاها (به عنوان مثال: /etc /var /usr /home /root) دایرکتوری را وارد کنید:" directories
 					  install_docker
 					  clamav_freshclam
 					  clamav_scan $directories
@@ -4834,7 +4834,7 @@ Kernel_optimize() {
 	while true; do
 	  clear
 	  send_stats "مدیریت تنظیم هسته لینوکس"
-	  echo "بهینه سازی پارامترهای هسته در سیستم لینوکس"
+	  anon_title "بهینه سازی پارامترهای هسته در سیستم لینوکس"
 	  echo "مقدمه ویدیویی: https://www.bilibili.com/video/bv1kb421j7yg؟t=0.1"
 	  anon_line
 	  echo "انواع مختلفی از حالت های تنظیم پارامتر سیستم ارائه شده است و کاربران می توانند مطابق سناریوهای استفاده خودشان انتخاب و تغییر کنند."
@@ -4849,7 +4849,7 @@ Kernel_optimize() {
 	  anon_line
 	  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 	  anon_line
-	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+	  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 	  case $sub_choice in
 		  1)
 			  cd ~
@@ -4947,13 +4947,13 @@ root_use
 send_stats "سوئیچ زبان سیستم"
 while true; do
   clear
-  echo "زبان فعلی سیستم:$LANG"
+  anon_title "زبان فعلی سیستم:$LANG"
   anon_line
   echo -e "${gl_kjlan}1.${gl_bai} انگلیسی 2. ساده چینی 3. چینی سنتی"
   anon_line
   echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
   anon_line
-  read -e -p "انتخاب خود را وارد کنید:" choice
+  read -e -p "${ANON_PS}انتخاب خود را وارد کنید:" choice
 
   case $choice in
 	  1)
@@ -5002,7 +5002,7 @@ shell_bianse() {
   send_stats "ابزار زیباسازی خط فرمان"
   while true; do
 	clear
-	echo "ابزار زیباسازی خط فرمان"
+	anon_title "ابزار زیباسازی خط فرمان"
 	anon_line
 	echo -e "1. \033[1;32mroot \033[1;34mlocalhost \033[1;31m~ \033[0m${gl_bai}#"
 	echo -e "2. \033[1;35mroot \033[1;36mlocalhost \033[1;33m~ \033[0m${gl_bai}#"
@@ -5014,7 +5014,7 @@ shell_bianse() {
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 	anon_line
-	read -e -p "انتخاب خود را وارد کنید:" choice
+	read -e -p "${ANON_PS}انتخاب خود را وارد کنید:" choice
 
 	case $choice in
 	  1)
@@ -5074,7 +5074,7 @@ linux_trash() {
 	fi
 
 	clear
-	echo -e "سطل بازیافت فعلی${trash_status}"
+	anon_title "سطل بازیافت فعلی${trash_status}"
 	echo -e "پس از فعال کردن ، پرونده های حذف شده توسط RM ابتدا وارد سطل بازیافت می شوند تا از حذف اشتباه پرونده های مهم جلوگیری شود!"
 	anon_line
 	ls -l --color=auto "$TRASH_DIR" 2>/dev/null || echo "سطل بازیافت خالی است"
@@ -5084,7 +5084,7 @@ linux_trash() {
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 	anon_line
-	read -e -p "انتخاب خود را وارد کنید:" choice
+	read -e -p "${ANON_PS}انتخاب خود را وارد کنید:" choice
 
 	case $choice in
 	  1)
@@ -5104,7 +5104,7 @@ linux_trash() {
 		sleep 2
 		;;
 	  3)
-		read -e -p "برای بازیابی نام پرونده را وارد کنید:" file_to_restore
+		read -e -p "${ANON_PS}برای بازیابی نام پرونده را وارد کنید:" file_to_restore
 		if [ -e "$TRASH_DIR/$file_to_restore" ]; then
 		  mv "$TRASH_DIR/$file_to_restore" "$HOME/"
 		  echo "$file_to_restoreبه فهرست خانه بازگردانده شد."
@@ -5113,7 +5113,7 @@ linux_trash() {
 		fi
 		;;
 	  4)
-		read -e -p "تأیید سطل بازیافت را تأیید کنید؟ [y/n]:" confirm
+		read -e -p "${ANON_PS}تأیید سطل بازیافت را تأیید کنید؟ [y/n]:" confirm
 		if [[ "$confirm" == "y" ]]; then
 		  trash-empty
 		  echo "سطل بازیافت پاک شده است."
@@ -5138,7 +5138,7 @@ create_backup() {
 	echo "- از یک دایرکتوری واحد نسخه پشتیبان تهیه کنید: /var /www"
 	echo "- پشتیبان گیری از دایرکتوری های متعدد: /etc /home /var /log"
 	echo "- Enter Enter از دایرکتوری پیش فرض ( /etc /usr /home) استفاده می کند"
-	read -r -p "لطفاً برای تهیه نسخه پشتیبان از دایرکتوری وارد کنید (چندین دایرکتوری توسط فضاها از هم جدا می شوند و اگر مستقیماً وارد شوید ، از فهرست پیش فرض استفاده کنید):" input
+	read -r -p "${ANON_PS}لطفاً برای تهیه نسخه پشتیبان از دایرکتوری وارد کنید (چندین دایرکتوری توسط فضاها از هم جدا می شوند و اگر مستقیماً وارد شوید ، از فهرست پیش فرض استفاده کنید):" input
 
 	# اگر کاربر دایرکتوری را وارد نکرد ، از فهرست پیش فرض استفاده کنید
 	if [ -z "$input" ]; then
@@ -5190,7 +5190,7 @@ create_backup() {
 restore_backup() {
 	send_stats "بازیابی پشتیبان گیری"
 	# پشتیبان مورد نظر برای بازیابی را انتخاب کنید
-	read -e -p "لطفاً نام پرونده پشتیبان را برای بازیابی وارد کنید:" BACKUP_NAME
+	read -e -p "${ANON_PS}لطفاً نام پرونده پشتیبان را برای بازیابی وارد کنید:" BACKUP_NAME
 
 	# بررسی کنید که آیا پرونده پشتیبان وجود دارد
 	if [ ! -f "$BACKUP_DIR/$BACKUP_NAME" ]; then
@@ -5219,7 +5219,7 @@ list_backups() {
 delete_backup() {
 	send_stats "تهیه نسخه پشتیبان"
 
-	read -e -p "لطفاً نام پرونده پشتیبان را وارد کنید تا حذف شود:" BACKUP_NAME
+	read -e -p "${ANON_PS}لطفاً نام پرونده پشتیبان را وارد کنید تا حذف شود:" BACKUP_NAME
 
 	# بررسی کنید که آیا پرونده پشتیبان وجود دارد
 	if [ ! -f "$BACKUP_DIR/$BACKUP_NAME" ]; then
@@ -5245,7 +5245,7 @@ linux_backup() {
 	while true; do
 		clear
 		send_stats "عملکرد پشتیبان گیری سیستم"
-		echo "عملکرد پشتیبان گیری سیستم"
+		anon_title "عملکرد پشتیبان گیری سیستم"
 		anon_line
 		list_backups
 		anon_line
@@ -5253,14 +5253,14 @@ linux_backup() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 		anon_line
-		read -e -p "لطفا انتخاب خود را وارد کنید:" choice
+		read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" choice
 		case $choice in
 			1) create_backup ;;
 			2) restore_backup ;;
 			3) delete_backup ;;
 			*) break ;;
 		esac
-		read -e -p "برای ادامه ... Enter را فشار دهید ..."
+		read -e -p "${ANON_PS}برای ادامه ... Enter را فشار دهید ..."
 	done
 }
 
@@ -5290,21 +5290,21 @@ add_connection() {
 	echo "- نام کاربری: ریشه"
 	echo "- بندر: 22"
 	anon_line
-	read -e -p "لطفاً نام اتصال را وارد کنید:" name
-	read -e -p "لطفا آدرس IP خود را وارد کنید:" ip
-	read -e -p "لطفاً نام کاربری (پیش فرض: ریشه) را وارد کنید:" user
+	read -e -p "${ANON_PS}لطفاً نام اتصال را وارد کنید:" name
+	read -e -p "${ANON_PS}لطفا آدرس IP خود را وارد کنید:" ip
+	read -e -p "${ANON_PS}لطفاً نام کاربری (پیش فرض: ریشه) را وارد کنید:" user
 	local user=${user:-root}  # 如果用户未输入，则使用默认值 root
-	read -e -p "لطفاً شماره پورت را وارد کنید (پیش فرض: 22):" port
+	read -e -p "${ANON_PS}لطفاً شماره پورت را وارد کنید (پیش فرض: 22):" port
 	local port=${port:-22}  # 如果用户未输入，则使用默认值 22
 
 	echo "لطفاً روش احراز هویت را انتخاب کنید:"
 	echo -e "${gl_kjlan}1.${gl_bai} رمز عبور"
 	echo -e "${gl_kjlan}2.${gl_bai} کلید"
-	read -e -p "لطفاً انتخاب را وارد کنید (1/2):" auth_choice
+	read -e -p "${ANON_PS}لطفاً انتخاب را وارد کنید (1/2):" auth_choice
 
 	case $auth_choice in
 		1)
-			read -s -p "لطفا رمز ورود خود را وارد کنید:" password_or_key
+			read -s -p "${ANON_PS}لطفا رمز ورود خود را وارد کنید:" password_or_key
 			echo  # 换行
 			;;
 		2)
@@ -5344,7 +5344,7 @@ add_connection() {
 # اتصال را حذف کنید
 delete_connection() {
 	send_stats "اتصال را حذف کنید"
-	read -e -p "لطفاً شماره اتصال را وارد کنید تا حذف شود:" num
+	read -e -p "${ANON_PS}لطفاً شماره اتصال را وارد کنید تا حذف شود:" num
 
 	local connection=$(sed -n "${num}p" "$CONFIG_FILE")
 	if [[ -z "$connection" ]]; then
@@ -5366,7 +5366,7 @@ delete_connection() {
 # از اتصال استفاده کنید
 use_connection() {
 	send_stats "از اتصال استفاده کنید"
-	read -e -p "لطفاً شماره اتصال را برای استفاده وارد کنید:" num
+	read -e -p "${ANON_PS}لطفاً شماره اتصال را برای استفاده وارد کنید:" num
 
 	local connection=$(sed -n "${num}p" "$CONFIG_FILE")
 	if [[ -z "$connection" ]]; then
@@ -5424,7 +5424,7 @@ ssh_manager() {
 
 	while true; do
 		clear
-		echo "ابزار اتصال از راه دور SSH"
+		anon_title "ابزار اتصال از راه دور SSH"
 		echo "از طریق SSH می تواند به سایر سیستم های لینوکس متصل شود"
 		anon_line
 		list_connections
@@ -5432,7 +5432,7 @@ ssh_manager() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 		anon_line
-		read -e -p "لطفا انتخاب خود را وارد کنید:" choice
+		read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" choice
 		case $choice in
 			1) add_connection ;;
 			2) use_connection ;;
@@ -5463,7 +5463,7 @@ list_partitions() {
 # پارتیشن را سوار کنید
 mount_partition() {
 	send_stats "پارتیشن را سوار کنید"
-	read -e -p "لطفاً نام پارتیشن را برای نصب وارد کنید (به عنوان مثال SDA1):" PARTITION
+	read -e -p "${ANON_PS}لطفاً نام پارتیشن را برای نصب وارد کنید (به عنوان مثال SDA1):" PARTITION
 
 	# بررسی کنید که آیا پارتیشن وجود دارد
 	if ! lsblk -o NAME | grep -w "$PARTITION" > /dev/null; then
@@ -5495,7 +5495,7 @@ mount_partition() {
 # پارتیشن را حذف نصب کنید
 unmount_partition() {
 	send_stats "پارتیشن را حذف نصب کنید"
-	read -e -p "لطفاً نام پارتیشن را وارد کنید (به عنوان مثال SDA1):" PARTITION
+	read -e -p "${ANON_PS}لطفاً نام پارتیشن را وارد کنید (به عنوان مثال SDA1):" PARTITION
 
 	# بررسی کنید که آیا پارتیشن از قبل نصب شده است
 	MOUNT_POINT=$(lsblk -o MOUNTPOINT | grep -w "$PARTITION")
@@ -5524,7 +5524,7 @@ list_mounted_partitions() {
 # پارتیشن فرمت
 format_partition() {
 	send_stats "پارتیشن فرمت"
-	read -e -p "لطفاً نام پارتیشن را به قالب وارد کنید (به عنوان مثال SDA1):" PARTITION
+	read -e -p "${ANON_PS}لطفاً نام پارتیشن را به قالب وارد کنید (به عنوان مثال SDA1):" PARTITION
 
 	# بررسی کنید که آیا پارتیشن وجود دارد
 	if ! lsblk -o NAME | grep -w "$PARTITION" > /dev/null; then
@@ -5544,7 +5544,7 @@ format_partition() {
 	echo -e "${gl_kjlan}2.${gl_bai} xfs"
 	echo -e "${gl_kjlan}3.${gl_bai} ntfs"
 	echo -e "${gl_kjlan}4.${gl_bai} vfat"
-	read -e -p "لطفا انتخاب خود را وارد کنید:" FS_CHOICE
+	read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" FS_CHOICE
 
 	case $FS_CHOICE in
 		1) FS_TYPE="ext4" ;;
@@ -5555,7 +5555,7 @@ format_partition() {
 	esac
 
 	# تأیید قالب بندی
-	read -e -p "تأیید قالب بندی پارتیشن /dev /$PARTITIONبرای$FS_TYPEاین است؟ (y/n):" CONFIRM
+	read -e -p "${ANON_PS}تأیید قالب بندی پارتیشن /dev /$PARTITIONبرای$FS_TYPEاین است؟ (y/n):" CONFIRM
 	if [ "$CONFIRM" != "y" ]; then
 		echo "این عملیات لغو شده است."
 		return
@@ -5575,7 +5575,7 @@ format_partition() {
 # وضعیت پارتیشن را بررسی کنید
 check_partition() {
 	send_stats "وضعیت پارتیشن را بررسی کنید"
-	read -e -p "لطفاً نام پارتیشن را برای بررسی وارد کنید (به عنوان مثال SDA1):" PARTITION
+	read -e -p "${ANON_PS}لطفاً نام پارتیشن را برای بررسی وارد کنید (به عنوان مثال SDA1):" PARTITION
 
 	# بررسی کنید که آیا پارتیشن وجود دارد
 	if ! lsblk -o NAME | grep -w "$PARTITION" > /dev/null; then
@@ -5593,7 +5593,7 @@ disk_manager() {
 	send_stats "عملکرد مدیریت دیسک سخت"
 	while true; do
 		clear
-		echo "مدیریت پارتیشن دیسک سخت"
+		anon_title "مدیریت پارتیشن دیسک سخت"
 		echo -e "${gl_huang}این عملکرد در داخل دوره آزمایش آزمایش می شود ، لطفاً از آن در محیط تولید استفاده نکنید.${gl_bai}"
 		anon_line
 		list_partitions
@@ -5603,7 +5603,7 @@ disk_manager() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 		anon_line
-		read -e -p "لطفا انتخاب خود را وارد کنید:" choice
+		read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" choice
 		case $choice in
 			1) mount_partition ;;
 			2) unmount_partition ;;
@@ -5612,7 +5612,7 @@ disk_manager() {
 			5) check_partition ;;
 			*) break ;;
 		esac
-		read -e -p "برای ادامه ... Enter را فشار دهید ..."
+		read -e -p "${ANON_PS}برای ادامه ... Enter را فشار دهید ..."
 	done
 }
 
@@ -5637,21 +5637,21 @@ add_task() {
 	echo "- دایرکتوری از راه دور: /پشتیبان /www"
 	echo "- شماره پورت (پیش فرض 22)"
 	anon_line
-	read -e -p "لطفاً نام کار را وارد کنید:" name
-	read -e -p "لطفا وارد فهرست محلی شوید:" local_path
-	read -e -p "لطفاً فهرست راه دور را وارد کنید:" remote_path
-	read -e -p "لطفاً کاربر از راه دور IP را وارد کنید:" remote
-	read -e -p "لطفاً درگاه SSH را وارد کنید (پیش فرض 22):" port
+	read -e -p "${ANON_PS}لطفاً نام کار را وارد کنید:" name
+	read -e -p "${ANON_PS}لطفا وارد فهرست محلی شوید:" local_path
+	read -e -p "${ANON_PS}لطفاً فهرست راه دور را وارد کنید:" remote_path
+	read -e -p "${ANON_PS}لطفاً کاربر از راه دور IP را وارد کنید:" remote
+	read -e -p "${ANON_PS}لطفاً درگاه SSH را وارد کنید (پیش فرض 22):" port
 	port=${port:-22}
 
 	echo "لطفاً روش احراز هویت را انتخاب کنید:"
 	echo -e "${gl_kjlan}1.${gl_bai} رمز عبور"
 	echo -e "${gl_kjlan}2.${gl_bai} کلید"
-	read -e -p "لطفاً (1/2) را انتخاب کنید:" auth_choice
+	read -e -p "${ANON_PS}لطفاً (1/2) را انتخاب کنید:" auth_choice
 
 	case $auth_choice in
 		1)
-			read -s -p "لطفا رمز ورود خود را وارد کنید:" password_or_key
+			read -s -p "${ANON_PS}لطفا رمز ورود خود را وارد کنید:" password_or_key
 			echo  # 换行
 			auth_method="password"
 			;;
@@ -5690,7 +5690,7 @@ add_task() {
 	echo "لطفاً حالت همگام سازی را انتخاب کنید:"
 	echo -e "${gl_kjlan}1.${gl_bai} حالت استاندارد (-AVZ)"
 	echo -e "${gl_kjlan}2.${gl_bai} پرونده هدف را حذف کنید (-avz-delete)"
-	read -e -p "لطفاً (1/2) را انتخاب کنید:" mode
+	read -e -p "${ANON_PS}لطفاً (1/2) را انتخاب کنید:" mode
 	case $mode in
 		1) options="-avz" ;;
 		2) options="-avz --delete" ;;
@@ -5707,7 +5707,7 @@ add_task() {
 # یک کار را حذف کنید
 delete_task() {
 	send_stats "کارهای همگام سازی را حذف کنید"
-	read -e -p "لطفاً شماره کار را وارد کنید تا حذف شود:" num
+	read -e -p "${ANON_PS}لطفاً شماره کار را وارد کنید تا حذف شود:" num
 
 	local task=$(sed -n "${num}p" "$CONFIG_FILE")
 	if [[ -z "$task" ]]; then
@@ -5746,7 +5746,7 @@ run_task() {
 
 	# اگر شماره کار ورودی وجود ندارد ، کاربر را مجبور به ورود کنید
 	if [[ -z "$num" ]]; then
-		read -e -p "لطفاً شماره کار را برای اجرای آن وارد کنید:" num
+		read -e -p "${ANON_PS}لطفاً شماره کار را برای اجرای آن وارد کنید:" num
 	fi
 
 	local task=$(sed -n "${num}p" "$CONFIG_FILE")
@@ -5811,7 +5811,7 @@ run_task() {
 schedule_task() {
 	send_stats "کارهای زمان بندی همگام سازی را اضافه کنید"
 
-	read -e -p "لطفاً شماره کار را وارد کنید تا مرتباً هماهنگ شود:" num
+	read -e -p "${ANON_PS}لطفاً شماره کار را وارد کنید تا مرتباً هماهنگ شود:" num
 	if ! [[ "$num" =~ ^[0-9]+$ ]]; then
 		echo "خطا: لطفاً یک شماره کار معتبر وارد کنید!"
 		return
@@ -5821,7 +5821,7 @@ schedule_task() {
 	echo "1) یک بار در ساعت اجرا کنید"
 	echo "2) یک بار در روز اجرا کنید"
 	echo "3) هفته ای یک بار اجرا کنید"
-	read -e -p "لطفاً گزینه ها را وارد کنید (1/2/3):" interval
+	read -e -p "${ANON_PS}لطفاً گزینه ها را وارد کنید (1/2/3):" interval
 
 	local random_minute=$(shuf -i 0-59 -n 1)  # 生成 0-59 之间的随机分钟数
 	local cron_time=""
@@ -5857,7 +5857,7 @@ view_tasks() {
 # کارهای زمان بندی را حذف کنید
 delete_task_schedule() {
 	send_stats "وظایف زمان بندی همگام سازی را حذف کنید"
-	read -e -p "لطفاً شماره کار را وارد کنید تا حذف شود:" num
+	read -e -p "${ANON_PS}لطفاً شماره کار را وارد کنید تا حذف شود:" num
 	if ! [[ "$num" =~ ^[0-9]+$ ]]; then
 		echo "خطا: لطفاً یک شماره کار معتبر وارد کنید!"
 		return
@@ -5875,7 +5875,7 @@ rsync_manager() {
 
 	while true; do
 		clear
-		echo "ابزار همگام سازی از راه دور RSYNC"
+		anon_title "ابزار همگام سازی از راه دور RSYNC"
 		echo "هماهنگ سازی بین دایرکتوری های از راه دور از هماهنگ سازی افزایشی ، کارآمد و پایدار پشتیبانی می کند."
 		anon_line
 		list_tasks
@@ -5888,7 +5888,7 @@ rsync_manager() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 		anon_line
-		read -e -p "لطفا انتخاب خود را وارد کنید:" choice
+		read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" choice
 		case $choice in
 			1) add_task ;;
 			2) delete_task ;;
@@ -5899,7 +5899,7 @@ rsync_manager() {
 			0) break ;;
 			*) echo "انتخاب نامعتبر ، لطفاً دوباره امتحان کنید." ;;
 		esac
-		read -e -p "برای ادامه ... Enter را فشار دهید ..."
+		read -e -p "${ANON_PS}برای ادامه ... Enter را فشار دهید ..."
 	done
 }
 
@@ -6011,7 +6011,7 @@ linux_tools() {
   while true; do
 	  clear
 	  # send_stats "ابزارهای اساسی"
-	  echo -e "ابزارهای اساسی"
+	  anon_title "ابزارهای اساسی"
 	  anon_line
 	  echo -e "${gl_kjlan}1.   ${gl_bai}ابزار دانلود فرفری${gl_huang}★${gl_bai}                ${gl_kjlan}2.   ${gl_bai}ابزار بارگیری Wget${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}3.   ${gl_bai}ابزار مجوز مدیریت فوق العاده سودو${gl_kjlan}4.   ${gl_bai}ابزار ارتباط ارتباطی SOCAT"
@@ -6035,7 +6035,7 @@ linux_tools() {
 	  anon_line
 	  echo -e "${gl_hong}0.   ${gl_bai}بازگشت به منوی اصلی"
 	  anon_line
-	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+	  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
 		  1)
@@ -6238,13 +6238,13 @@ linux_tools() {
 
 		  41)
 			  clear
-			  read -e -p "لطفاً نام ابزار نصب شده را وارد کنید (wget curl sudo htop):" installname
+			  read -e -p "${ANON_PS}لطفاً نام ابزار نصب شده را وارد کنید (wget curl sudo htop):" installname
 			  install $installname
 			  send_stats "نرم افزار مشخص شده را نصب کنید"
 			  ;;
 		  42)
 			  clear
-			  read -e -p "لطفاً نام ابزار حذف شده را وارد کنید (HTOP UFW TMUX CMATRIX):" removename
+			  read -e -p "${ANON_PS}لطفاً نام ابزار حذف شده را وارد کنید (HTOP UFW TMUX CMATRIX):" removename
 			  remove $removename
 			  send_stats "نرم افزار مشخص شده را حذف کنید"
 			  ;;
@@ -6283,7 +6283,7 @@ linux_bbr() {
 			  anon_line
 			  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 			  anon_line
-			  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+			  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 			  case $sub_choice in
 				  1)
@@ -6320,7 +6320,7 @@ linux_docker() {
 	while true; do
 	  clear
 	  # Send_stats "مدیریت داکر"
-	  echo -e "مدیریت داکر"
+	  anon_title "مدیریت داکر"
 	  docker_tato
 	  anon_line
 	  echo -e "${gl_kjlan}1.   ${gl_bai}محیط داکر را نصب و به روز کنید${gl_huang}★${gl_bai}"
@@ -6344,7 +6344,7 @@ linux_docker() {
 	  anon_line
 	  echo -e "${gl_hong}0.   ${gl_bai}بازگشت به منوی اصلی"
 	  anon_line
-	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+	  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
 		  1)
@@ -6391,7 +6391,7 @@ linux_docker() {
 			  while true; do
 				  clear
 				  send_stats "مدیریت شبکه داکر"
-				  echo "لیست شبکه داکر"
+				  anon_title "لیست شبکه داکر"
 				  anon_line
 				  docker network ls
 				  echo ""
@@ -6424,18 +6424,18 @@ linux_docker() {
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				  anon_line
-				  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+				  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 				  case $sub_choice in
 					  1)
 						  send_stats "ایجاد یک شبکه"
-						  read -e -p "یک نام شبکه جدید تنظیم کنید:" dockernetwork
+						  read -e -p "${ANON_PS}یک نام شبکه جدید تنظیم کنید:" dockernetwork
 						  docker network create $dockernetwork
 						  ;;
 					  2)
 						  send_stats "به اینترنت بپیوندید"
-						  read -e -p "به نام شبکه بپیوندید:" dockernetwork
-						  read -e -p "این ظروف به شبکه اضافه می شوند (نام های چند ظرف توسط فضاها از هم جدا می شوند):" dockernames
+						  read -e -p "${ANON_PS}به نام شبکه بپیوندید:" dockernetwork
+						  read -e -p "${ANON_PS}این ظروف به شبکه اضافه می شوند (نام های چند ظرف توسط فضاها از هم جدا می شوند):" dockernames
 
 						  for dockername in $dockernames; do
 							  docker network connect $dockernetwork $dockername
@@ -6443,8 +6443,8 @@ linux_docker() {
 						  ;;
 					  3)
 						  send_stats "به اینترنت بپیوندید"
-						  read -e -p "نام شبکه خروجی:" dockernetwork
-						  read -e -p "این ظروف از شبکه خارج می شوند (نام های چند ظرف توسط فضاها از هم جدا می شوند):" dockernames
+						  read -e -p "${ANON_PS}نام شبکه خروجی:" dockernetwork
+						  read -e -p "${ANON_PS}این ظروف از شبکه خارج می شوند (نام های چند ظرف توسط فضاها از هم جدا می شوند):" dockernames
 
 						  for dockername in $dockernames; do
 							  docker network disconnect $dockernetwork $dockername
@@ -6454,7 +6454,7 @@ linux_docker() {
 
 					  4)
 						  send_stats "شبکه را حذف کنید"
-						  read -e -p "لطفاً نام شبکه را وارد کنید تا حذف شود:" dockernetwork
+						  read -e -p "${ANON_PS}لطفاً نام شبکه را وارد کنید تا حذف شود:" dockernetwork
 						  docker network rm $dockernetwork
 						  ;;
 
@@ -6469,7 +6469,7 @@ linux_docker() {
 			  while true; do
 				  clear
 				  send_stats "مدیریت حجم داکر"
-				  echo "لیست حجم داکر"
+				  anon_title "لیست حجم داکر"
 				  docker volume ls
 				  echo ""
 				  echo "عملیات حجم"
@@ -6480,17 +6480,17 @@ linux_docker() {
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				  anon_line
-				  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+				  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 				  case $sub_choice in
 					  1)
 						  send_stats "یک جلد جدید ایجاد کنید"
-						  read -e -p "نام جلد جدید را تنظیم کنید:" dockerjuan
+						  read -e -p "${ANON_PS}نام جلد جدید را تنظیم کنید:" dockerjuan
 						  docker volume create $dockerjuan
 
 						  ;;
 					  2)
-						  read -e -p "نام حجم حذف را وارد کنید (لطفاً چندین نام حجم را با فضاها جدا کنید):" dockerjuans
+						  read -e -p "${ANON_PS}نام حجم حذف را وارد کنید (لطفاً چندین نام حجم را با فضاها جدا کنید):" dockerjuans
 
 						  for dockerjuan in $dockerjuans; do
 							  docker volume rm $dockerjuan
@@ -6600,7 +6600,7 @@ linux_test() {
 	while true; do
 	  clear
 	  # send_stats "مجموعه اسکریپت تست"
-	  echo -e "مجموعه اسکریپت تست"
+	  anon_title "مجموعه اسکریپت تست"
 	  anon_line
 	  echo -e "${gl_kjlan}تشخیص وضعیت IP و باز کردن وضعیت"
 	  echo -e "${gl_kjlan}1.   ${gl_bai}تشخیص وضعیت قفل chatgpt"
@@ -6631,7 +6631,7 @@ linux_test() {
 	  anon_line
 	  echo -e "${gl_hong}0.   ${gl_bai}بازگشت به منوی اصلی"
 	  anon_line
-	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+	  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
 		  1)
@@ -6682,7 +6682,7 @@ linux_test() {
 		  15)
 			  clear
 			  send_stats "NxTrace اسکریپت تست Backhaul IP را مشخص می کند"
-			  echo "لیست IP هایی که می توانند ارجاع شوند"
+			  anon_title "لیست IP هایی که می توانند ارجاع شوند"
 			  anon_line
 			  echo "مخابرات پکن: 219.141.136.12"
 			  echo "پکن یونیکوم: 202.106.50.1"
@@ -6700,7 +6700,7 @@ linux_test() {
 			  echo "Hunan Unicom: 42.48.16.100"
 			  echo "Hunan Mobile: 39.134.254.6"
 			  anon_line
-			  read -e -p "یک IP مشخص را وارد کنید:" testip
+			  read -e -p "${ANON_PS}یک IP مشخص را وارد کنید:" testip
 			  curl nxtrace.org/nt |bash
 			  nexttrace $testip
 			  ;;
@@ -6769,7 +6769,7 @@ linux_Oracle() {
 	 while true; do
 	  clear
 	  send_stats "مجموعه اسکریپت Oracle Cloud"
-	  echo -e "مجموعه اسکریپت Oracle Cloud"
+	  anon_title "مجموعه اسکریپت Oracle Cloud"
 	  anon_line
 	  echo -e "${gl_kjlan}1.   ${gl_bai}اسکریپت فعال دستگاه بیکار را نصب کنید"
 	  echo -e "${gl_kjlan}2.   ${gl_bai}اسکریپت فعال دستگاه بیکار را حذف نصب کنید"
@@ -6781,13 +6781,13 @@ linux_Oracle() {
 	  anon_line
 	  echo -e "${gl_hong}0.   ${gl_bai}بازگشت به منوی اصلی"
 	  anon_line
-	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+	  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
 		  1)
 			  clear
 			  echo "اسکریپت فعال: CPU 10-20 ٪ حافظه 20 ٪ اشغال می کند"
-			  read -e -p "آیا مطمئناً آن را نصب می کنید؟ (y/n):" choice
+			  read -e -p "${ANON_PS}آیا مطمئناً آن را نصب می کنید؟ (y/n):" choice
 			  case "$choice" in
 				[Yy])
 
@@ -6800,16 +6800,16 @@ linux_Oracle() {
 				  local DEFAULT_SPEEDTEST_INTERVAL=120
 
 				  # کاربر را وادار کنید تا تعداد هسته های CPU و درصد اشغال را وارد کند و در صورت ورود ، از مقدار پیش فرض استفاده کنید.
-				  read -e -p "لطفاً تعداد هسته های CPU را وارد کنید [پیش فرض:$DEFAULT_CPU_CORE]: " cpu_core
+				  read -e -p "${ANON_PS}لطفاً تعداد هسته های CPU را وارد کنید [پیش فرض:$DEFAULT_CPU_CORE]: " cpu_core
 				  local cpu_core=${cpu_core:-$DEFAULT_CPU_CORE}
 
-				  read -e -p "لطفاً محدوده درصد استفاده از CPU را وارد کنید (به عنوان مثال ، 10-20) [پیش فرض:$DEFAULT_CPU_UTIL]: " cpu_util
+				  read -e -p "${ANON_PS}لطفاً محدوده درصد استفاده از CPU را وارد کنید (به عنوان مثال ، 10-20) [پیش فرض:$DEFAULT_CPU_UTIL]: " cpu_util
 				  local cpu_util=${cpu_util:-$DEFAULT_CPU_UTIL}
 
-				  read -e -p "لطفاً درصد استفاده از حافظه را وارد کنید [پیش فرض:$DEFAULT_MEM_UTIL]: " mem_util
+				  read -e -p "${ANON_PS}لطفاً درصد استفاده از حافظه را وارد کنید [پیش فرض:$DEFAULT_MEM_UTIL]: " mem_util
 				  local mem_util=${mem_util:-$DEFAULT_MEM_UTIL}
 
-				  read -e -p "لطفاً زمان فاصله زمانی (ثانیه) را وارد کنید [پیش فرض:$DEFAULT_SPEEDTEST_INTERVAL]: " speedtest_interval
+				  read -e -p "${ANON_PS}لطفاً زمان فاصله زمانی (ثانیه) را وارد کنید [پیش فرض:$DEFAULT_SPEEDTEST_INTERVAL]: " speedtest_interval
 				  local speedtest_interval=${speedtest_interval:-$DEFAULT_SPEEDTEST_INTERVAL}
 
 				  # ظرف داکر را اجرا کنید
@@ -6843,12 +6843,12 @@ linux_Oracle() {
 		  echo "نصب مجدد سیستم"
 		  anon_line
 		  echo -e "${gl_hong}توجه:${gl_bai}نصب مجدد برای از دست دادن تماس خطرناک است و کسانی که نگران هستند باید با احتیاط از آن استفاده کنند. انتظار می رود نصب مجدد 15 دقیقه طول بکشد ، لطفاً از قبل از داده ها نسخه پشتیبان تهیه کنید."
-		  read -e -p "آیا مطمئناً ادامه خواهید داد؟ (y/n):" choice
+		  read -e -p "${ANON_PS}آیا مطمئناً ادامه خواهید داد؟ (y/n):" choice
 
 		  case "$choice" in
 			[Yy])
 			  while true; do
-				read -e -p "لطفاً سیستم را برای نصب مجدد انتخاب کنید: 1. Debian12 | 2. Ubuntu20.04:" sys_choice
+				read -e -p "${ANON_PS}لطفاً سیستم را برای نصب مجدد انتخاب کنید: 1. Debian12 | 2. Ubuntu20.04:" sys_choice
 
 				case "$sys_choice" in
 				  1)
@@ -6865,7 +6865,7 @@ linux_Oracle() {
 				esac
 			  done
 
-			  read -e -p "لطفاً رمز ورود مجدد خود را وارد کنید:" vpspasswd
+			  read -e -p "${ANON_PS}لطفاً رمز ورود مجدد خود را وارد کنید:" vpspasswd
 			  install wget
 			  bash <(wget --no-check-certificate -qO- "${gh_proxy}raw.githubusercontent.com/MoeClub/Note/master/InstallNET.sh") $xitong -v 64 -p $vpspasswd -port 22
 			  send_stats "Oracle Cloud دوباره نصب اسکریپت سیستم"
@@ -7019,7 +7019,7 @@ linux_ldnmp() {
 
 	clear
 	# SEND_STATS "ساختمان وب سایت LDNMP"
-	echo -e "${gl_huang}ساختمان وب سایت LDNMP"
+	anon_title "${gl_huang}ساختمان وب سایت LDNMP"
 	ldnmp_tato
 	anon_line
 	echo -e "${gl_huang}1.   ${gl_bai}محیط LDNMP را نصب کنید${gl_huang}★${gl_bai}                   ${gl_huang}2.   ${gl_bai}وردپرس را نصب کنید${gl_huang}★${gl_bai}"
@@ -7042,7 +7042,7 @@ linux_ldnmp() {
 	anon_line
 	echo -e "${gl_huang}0.   ${gl_bai}بازگشت به منوی اصلی"
 	anon_line
-	read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+	read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 
 	case $sub_choice in
@@ -7367,7 +7367,7 @@ linux_ldnmp() {
 	  echo -e "[${gl_huang}1/6${gl_bai}] کد منبع PHP را بارگذاری کنید"
 	  anon_line
 	  echo "در حال حاضر ، فقط بسته های کد منبع زیپ مجاز است. لطفاً بسته های کد منبع را در/صفحه اصلی/وب/html/قرار دهید${yuming}در فهرست"
-	  read -e -p "همچنین می توانید لینک بارگیری را برای بارگیری از راه دور بسته کد منبع وارد کنید. مستقیماً Enter را فشار دهید تا از راه دور بارگیری کنید:" url_download
+	  read -e -p "${ANON_PS}همچنین می توانید لینک بارگیری را برای بارگیری از راه دور بسته کد منبع وارد کنید. مستقیماً Enter را فشار دهید تا از راه دور بارگیری کنید:" url_download
 
 	  if [ -n "$url_download" ]; then
 		  wget "$url_download"
@@ -7382,7 +7382,7 @@ linux_ldnmp() {
 	  # find "$(realpath .)" -name "index.php" -print
 	  find "$(realpath .)" -name "index.php" -print | xargs -I {} dirname {}
 
-	  read -e -p "لطفاً مسیر index.php را وارد کنید ، مشابه (/home/web/html/$yuming/wordpress/）： " index_lujing
+	  read -e -p "${ANON_PS}لطفاً مسیر index.php را وارد کنید ، مشابه (/home/web/html/$yuming/wordpress/）： " index_lujing
 
 	  sed -i "s#root /var/www/html/$yuming/#root $index_lujing#g" /home/web/conf.d/$yuming.conf
 	  sed -i "s#/home/web/#/var/www/#g" /home/web/conf.d/$yuming.conf
@@ -7390,7 +7390,7 @@ linux_ldnmp() {
 	  clear
 	  echo -e "[${gl_huang}3/6${gl_bai}] لطفاً نسخه PHP را انتخاب کنید"
 	  anon_line
-	  read -e -p "1. آخرین نسخه PHP | 2. PHP7.4:" pho_v
+	  read -e -p "${ANON_PS}1. آخرین نسخه PHP | 2. PHP7.4:" pho_v
 	  case "$pho_v" in
 		1)
 		  sed -i "s#php:9000#php:9000#g" /home/web/conf.d/$yuming.conf
@@ -7430,14 +7430,14 @@ linux_ldnmp() {
 	  clear
 	  echo -e "[${gl_huang}6/6${gl_bai}] مدیریت پایگاه داده"
 	  anon_line
-	  read -e -p "1. من یک سایت جدید می سازم. من یک سایت قدیمی می سازم و یک نسخه پشتیبان از پایگاه داده دارم:" use_db
+	  read -e -p "${ANON_PS}1. من یک سایت جدید می سازم. من یک سایت قدیمی می سازم و یک نسخه پشتیبان از پایگاه داده دارم:" use_db
 	  case $use_db in
 		  1)
 			  echo
 			  ;;
 		  2)
 			  echo "پشتیبان گیری از پایگاه داده باید یک بسته فشرده شده .GZ-end باشد. لطفاً آن را در/خانه/فهرست قرار دهید تا از واردات داده های پشتیبان Pagoda/1Panel پشتیبانی کنید."
-			  read -e -p "همچنین می توانید لینک بارگیری را برای بارگیری از راه دور داده های پشتیبان وارد کنید. مستقیماً Enter را فشار دهید از راه دور بارگیری می شود:" url_download_db
+			  read -e -p "${ANON_PS}همچنین می توانید لینک بارگیری را برای بارگیری از راه دور داده های پشتیبان وارد کنید. مستقیماً Enter را فشار دهید از راه دور بارگیری می شود:" url_download_db
 
 			  cd /home/
 			  if [ -n "$url_download_db" ]; then
@@ -7483,7 +7483,7 @@ linux_ldnmp() {
 	  send_stats "نصب کردن$webname"
 	  echo "استقرار را شروع کنید$webname"
 	  add_yuming
-	  read -e -p "لطفاً نام دامنه پرش را وارد کنید:" reverseproxy
+	  read -e -p "${ANON_PS}لطفاً نام دامنه پرش را وارد کنید:" reverseproxy
 	  nginx_install_status
 	  install_ssltls
 	  certs_status
@@ -7511,7 +7511,7 @@ linux_ldnmp() {
 	  echo "استقرار را شروع کنید$webname"
 	  add_yuming
 	  echo -e "قالب نام دامنه:${gl_huang}google.com${gl_bai}"
-	  read -e -p "لطفاً نام دامنه ضد نسل خود را وارد کنید:" fandai_yuming
+	  read -e -p "${ANON_PS}لطفاً نام دامنه ضد نسل خود را وارد کنید:" fandai_yuming
 	  nginx_install_status
 	  install_ssltls
 	  certs_status
@@ -7627,7 +7627,7 @@ linux_ldnmp() {
 	  echo -e "[${gl_huang}1/2${gl_bai}] کد منبع استاتیک را بارگذاری کنید"
 	  anon_line
 	  echo "در حال حاضر ، فقط بسته های کد منبع زیپ مجاز است. لطفاً بسته های کد منبع را در/صفحه اصلی/وب/html/قرار دهید${yuming}در فهرست"
-	  read -e -p "همچنین می توانید لینک بارگیری را برای بارگیری از راه دور بسته کد منبع وارد کنید. مستقیماً Enter را فشار دهید تا از راه دور بارگیری کنید:" url_download
+	  read -e -p "${ANON_PS}همچنین می توانید لینک بارگیری را برای بارگیری از راه دور بسته کد منبع وارد کنید. مستقیماً Enter را فشار دهید تا از راه دور بارگیری کنید:" url_download
 
 	  if [ -n "$url_download" ]; then
 		  wget "$url_download"
@@ -7642,7 +7642,7 @@ linux_ldnmp() {
 	  # find "$(realpath .)" -name "index.html" -print
 	  find "$(realpath .)" -name "index.html" -print | xargs -I {} dirname {}
 
-	  read -e -p "لطفاً مسیر index.html را وارد کنید ، مشابه (/home/web/html/$yuming/index/）： " index_lujing
+	  read -e -p "${ANON_PS}لطفاً مسیر index.html را وارد کنید ، مشابه (/home/web/html/$yuming/index/）： " index_lujing
 
 	  sed -i "s#root /var/www/html/$yuming/#root $index_lujing#g" /home/web/conf.d/$yuming.conf
 	  sed -i "s#/home/web/#/var/www/#g" /home/web/conf.d/$yuming.conf
@@ -7676,10 +7676,10 @@ linux_ldnmp() {
 	  while true; do
 		clear
 		echo "پرونده پشتیبان ایجاد شده است: /صفحه اصلی$backup_filename"
-		read -e -p "آیا می خواهید داده های پشتیبان را به یک سرور از راه دور منتقل کنید؟ (y/n):" choice
+		read -e -p "${ANON_PS}آیا می خواهید داده های پشتیبان را به یک سرور از راه دور منتقل کنید؟ (y/n):" choice
 		case "$choice" in
 		  [Yy])
-			read -e -p "لطفاً IP از راه دور سرور را وارد کنید:" remote_ip
+			read -e -p "${ANON_PS}لطفاً IP از راه دور سرور را وارد کنید:" remote_ip
 			if [ -z "$remote_ip" ]; then
 			  echo "خطا: لطفاً IP از راه دور سرور را وارد کنید."
 			  continue
@@ -7708,8 +7708,8 @@ linux_ldnmp() {
 	33)
 	  clear
 	  send_stats "پشتیبان گیری از راه دور به موقع"
-	  read -e -p "IP سرور از راه دور را وارد کنید:" useip
-	  read -e -p "رمز ورود سرور از راه دور را وارد کنید:" usepasswd
+	  read -e -p "${ANON_PS}IP سرور از راه دور را وارد کنید:" useip
+	  read -e -p "${ANON_PS}رمز ورود سرور از راه دور را وارد کنید:" usepasswd
 
 	  cd ~
 	  wget -O ${useip}_beifen.sh ${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/beifen.sh > /dev/null 2>&1
@@ -7720,17 +7720,17 @@ linux_ldnmp() {
 
 	  anon_line
 	  echo -e "${gl_kjlan}1.${gl_bai} پشتیبان گیری هفتگی 2. پشتیبان گیری روزانه"
-	  read -e -p "لطفا انتخاب خود را وارد کنید:" dingshi
+	  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" dingshi
 
 	  case $dingshi in
 		  1)
 			  check_crontab_installed
-			  read -e -p "روز هفته را برای پشتیبان گیری هفتگی خود انتخاب کنید (0-6 ، 0 نشان دهنده یکشنبه):" weekday
+			  read -e -p "${ANON_PS}روز هفته را برای پشتیبان گیری هفتگی خود انتخاب کنید (0-6 ، 0 نشان دهنده یکشنبه):" weekday
 			  (crontab -l ; echo "0 0 * * $weekday ./${useip}_beifen.sh") | crontab - > /dev/null 2>&1
 			  ;;
 		  2)
 			  check_crontab_installed
-			  read -e -p "زمان پشتیبان گیری روزانه (ساعت ، 0-23) را انتخاب کنید:" hour
+			  read -e -p "${ANON_PS}زمان پشتیبان گیری روزانه (ساعت ، 0-23) را انتخاب کنید:" hour
 			  (crontab -l ; echo "0 $hour * * * ./${useip}_beifen.sh") | crontab - > /dev/null 2>&1
 			  ;;
 		  *)
@@ -7749,7 +7749,7 @@ linux_ldnmp() {
 	  anon_line
 	  ls -lt /home/*.gz | awk '{print $NF}'
 	  echo ""
-	  read -e -p  "برای بازیابی آخرین نسخه پشتیبان وارد شوید ، نام فایل پشتیبان را وارد کنید تا نسخه پشتیبان تهیه شده را بازیابی کنید ، 0 را وارد کنید تا از آن خارج شوید:" filename
+	  read -e -p  "${ANON_PS}برای بازیابی آخرین نسخه پشتیبان وارد شوید ، نام فایل پشتیبان را وارد کنید تا نسخه پشتیبان تهیه شده را بازیابی کنید ، 0 را وارد کنید تا از آن خارج شوید:" filename
 
 	  if [ "$filename" == "0" ]; then
 		  break_end
@@ -7811,7 +7811,7 @@ linux_ldnmp() {
 			  anon_line
 			  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 			  anon_line
-			  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+			  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 			  case $sub_choice in
 				  1)
 					  f2b_install_sshd
@@ -7888,8 +7888,8 @@ linux_ldnmp() {
 					  send_stats "حالت CloudFlare"
 					  echo "به گوشه سمت راست بالای پس زمینه CF بروید ، API Token را در سمت چپ انتخاب کنید و کلید جهانی API را بدست آورید"
 					  echo "https://dash.cloudflare.com/login"
-					  read -e -p "شماره حساب CF را وارد کنید:" cfuser
-					  read -e -p "کلید جهانی API را برای CF وارد کنید:" cftoken
+					  read -e -p "${ANON_PS}شماره حساب CF را وارد کنید:" cfuser
+					  read -e -p "${ANON_PS}کلید جهانی API را برای CF وارد کنید:" cftoken
 
 					  wget -O /home/web/conf.d/default.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/default11.conf
 					  docker exec nginx nginx -s reload
@@ -7916,9 +7916,9 @@ linux_ldnmp() {
 					  echo -e "برای دریافت به سمت راست پایین صفحه خلاصه نام دامنه پس زمینه CF بروید${gl_huang}شناسه منطقه${gl_bai}"
 					  echo "https://dash.cloudflare.com/login"
 					  anon_line
-					  read -e -p "شماره حساب CF را وارد کنید:" cfuser
-					  read -e -p "کلید جهانی API را برای CF وارد کنید:" cftoken
-					  read -e -p "شناسه منطقه نام دامنه را در CF وارد کنید:" cfzonID
+					  read -e -p "${ANON_PS}شماره حساب CF را وارد کنید:" cfuser
+					  read -e -p "${ANON_PS}کلید جهانی API را برای CF وارد کنید:" cftoken
+					  read -e -p "${ANON_PS}شناسه منطقه نام دامنه را در CF وارد کنید:" cfzonID
 
 					  cd ~
 					  install jq bc
@@ -7971,13 +7971,13 @@ linux_ldnmp() {
 		  while true; do
 			  clear
 			  send_stats "محیط LDNMP را بهینه کنید"
-			  echo "محیط LDNMP را بهینه کنید"
+			  anon_title "محیط LDNMP را بهینه کنید"
 			  anon_line
 			  echo -e "${gl_kjlan}1.${gl_bai} حالت استاندارد 2. حالت عملکرد بالا (توصیه می شود 2H2G یا بالاتر)"
 			  anon_line
 			  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 			  anon_line
-			  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+			  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 			  case $sub_choice in
 				  1)
 				  send_stats "حالت استاندارد سایت"
@@ -8066,7 +8066,7 @@ linux_ldnmp() {
 	  while true; do
 		  clear
 		  send_stats "محیط LDNMP را به روز کنید"
-		  echo "محیط LDNMP را به روز کنید"
+		  anon_title "محیط LDNMP را به روز کنید"
 		  anon_line
 		  ldnmp_v
 		  echo "نسخه جدیدی از قطعات را کشف کنید"
@@ -8095,7 +8095,7 @@ linux_ldnmp() {
 		  anon_line
 		  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 		  anon_line
-		  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+		  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 		  case $sub_choice in
 			  1)
 			  nginx_upgrade
@@ -8104,7 +8104,7 @@ linux_ldnmp() {
 
 			  2)
 			  local ldnmp_pods="mysql"
-			  read -e -p "لطفا وارد کنید${ldnmp_pods}شماره نسخه (مانند: 8.0 8.3 8.4 9.0) (برای دریافت آخرین نسخه وارد شوید):" version
+			  read -e -p "${ANON_PS}لطفا وارد کنید${ldnmp_pods}شماره نسخه (مانند: 8.0 8.3 8.4 9.0) (برای دریافت آخرین نسخه وارد شوید):" version
 			  local version=${version:-latest}
 
 			  cd /home/web/
@@ -8121,7 +8121,7 @@ linux_ldnmp() {
 				  ;;
 			  3)
 			  local ldnmp_pods="php"
-			  read -e -p "لطفا وارد کنید${ldnmp_pods}شماره نسخه (مانند: 7.4 8.0 8.1 8.2 8.3) (برای دریافت آخرین نسخه وارد شوید):" version
+			  read -e -p "${ANON_PS}لطفا وارد کنید${ldnmp_pods}شماره نسخه (مانند: 7.4 8.0 8.1 8.2 8.3) (برای دریافت آخرین نسخه وارد شوید):" version
 			  local version=${version:-8.3}
 			  cd /home/web/
 			  cp /home/web/docker-compose.yml /home/web/docker-compose1.yml
@@ -8239,7 +8239,7 @@ linux_panel() {
 	while true; do
 	  clear
 	  # send_stats "بازار برنامه"
-	  echo -e "بازار کاربرد"
+	  anon_title "بازار کاربرد"
 	  anon_line
 	  echo -e "${gl_kjlan}1.   ${gl_bai}نسخه رسمی پنل باوتا${gl_kjlan}2.   ${gl_bai}نسخه بین المللی Aapanel"
 	  echo -e "${gl_kjlan}3.   ${gl_bai}پانل مدیریت نسل 1 پانل${gl_kjlan}4.   ${gl_bai}پانل بصری nginxproxymanager"
@@ -8284,7 +8284,7 @@ linux_panel() {
 	  anon_line
 	  echo -e "${gl_hong}0.   ${gl_bai}بازگشت به منوی اصلی"
 	  anon_line
-	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+	  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
 		  1)
@@ -8466,7 +8466,7 @@ linux_panel() {
 				check_docker_app
 				check_docker_image_update $docker_name
 				clear
-				echo -e "نظارت بر نزا$check_docker $update_status"
+				anon_title "نظارت بر نزا$check_docker $update_status"
 				echo "منبع باز ، نظارت بر سرور سبک و کاربردی آسان و کاربردی و بهره برداری از سرور"
 				echo "مقدمه ویدیویی: https://www.bilibili.com/video/bv1wv421c71t؟t=0.1"
 				if docker inspect "$docker_name" &>/dev/null; then
@@ -8482,7 +8482,7 @@ linux_panel() {
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				anon_line
-				read -e -p "انتخاب خود را وارد کنید:" choice
+				read -e -p "${ANON_PS}انتخاب خود را وارد کنید:" choice
 
 				case $choice in
 					1)
@@ -8569,7 +8569,7 @@ linux_panel() {
 				check_docker_image_update $docker_name
 
 				clear
-				echo -e "خدمات پستی$check_docker $update_status"
+				anon_title "خدمات پستی$check_docker $update_status"
 				echo "Poste.io یک راه حل سرور Mail Source Source است."
 				echo "مقدمه ویدیویی: https://www.bilibili.com/video/bv1wv421c71t؟t=0.1"
 
@@ -8595,12 +8595,12 @@ linux_panel() {
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				anon_line
-				read -e -p "انتخاب خود را وارد کنید:" choice
+				read -e -p "${ANON_PS}انتخاب خود را وارد کنید:" choice
 
 				case $choice in
 					1)
 						check_disk_space 2
-						read -e -p "لطفاً نام دامنه ایمیل را به عنوان مثال ، mail.yuming.com تنظیم کنید:" yuming
+						read -e -p "${ANON_PS}لطفاً نام دامنه ایمیل را به عنوان مثال ، mail.yuming.com تنظیم کنید:" yuming
 						mkdir -p /home/docker
 						echo "$yuming" > /home/docker/mail.txt
 						anon_line
@@ -8958,7 +8958,7 @@ linux_panel() {
 			while true; do
 				check_docker_app
 				clear
-				echo -e "سرویس استخر تندر$check_docker"
+				anon_title "سرویس استخر تندر$check_docker"
 				echo "لی چی یک صفحه برنامه فایروال سایت WAF است که توسط Changting Technology ساخته شده است که می تواند سایت آژانس را برای دفاع خودکار معکوس کند."
 				echo "مقدمه ویدیویی: https://www.bilibili.com/video/bv1mz421t74c؟t=0.1"
 				if docker inspect "$docker_name" &>/dev/null; then
@@ -8971,7 +8971,7 @@ linux_panel() {
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				anon_line
-				read -e -p "انتخاب خود را وارد کنید:" choice
+				read -e -p "${ANON_PS}انتخاب خود را وارد کنید:" choice
 
 				case $choice in
 					1)
@@ -10160,7 +10160,7 @@ linux_work() {
 	while true; do
 	  clear
 	  send_stats "فضای کاری من"
-	  echo -e "فضای کاری من"
+	  anon_title "فضای کاری من"
 	  echo -e "این سیستم فضای کاری را در اختیار شما قرار می دهد که می تواند روی پس زمینه اجرا شود ، که می توانید برای انجام کارهای بلند مدت از آن استفاده کنید."
 	  echo -e "حتی اگر SSH را قطع کنید ، وظایف موجود در فضای کاری قطع نمی شود و وظایف موجود در پس زمینه مقیم خواهد شد."
 	  echo -e "${gl_huang}نکته:${gl_bai}پس از ورود به فضای کاری ، از Ctrl+B استفاده کنید و D را به تنهایی فشار دهید تا از فضای کاری خارج شوید!"
@@ -10187,7 +10187,7 @@ linux_work() {
 	  anon_line
 	  echo -e "${gl_hong}0.   ${gl_bai}بازگشت به منوی اصلی"
 	  anon_line
-	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+	  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
 
@@ -10272,14 +10272,14 @@ linux_work() {
 				  local tmux_sshd_status="${gl_hui}关闭${gl_bai}"
 			  fi
 			  send_stats "حالت مقیم SSH"
-			  echo -e "حالت مقیم SSH${tmux_sshd_status}"
+			  anon_title "حالت مقیم SSH${tmux_sshd_status}"
 			  echo "پس از فعال شدن اتصال SSH ، مستقیماً وارد حالت مقیم شده و به حالت کار قبلی باز می گردد."
 			  anon_line
 			  echo -e "${gl_kjlan}1.${gl_bai} روشن را روشن کنید. خاموش کنید"
 			  anon_line
 			  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 			  anon_line
-			  read -e -p "لطفا انتخاب خود را وارد کنید:" gongzuoqu_del
+			  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" gongzuoqu_del
 			  case "$gongzuoqu_del" in
 				1)
 			  	  install tmux
@@ -10301,20 +10301,20 @@ linux_work() {
 			  ;;
 
 		  22)
-			  read -e -p "لطفاً نام فضای کاری را که ایجاد کرده اید یا وارد کرده اید ، مانند 1001 KJ001 Work1 وارد کنید:" SESSION_NAME
+			  read -e -p "${ANON_PS}لطفاً نام فضای کاری را که ایجاد کرده اید یا وارد کرده اید ، مانند 1001 KJ001 Work1 وارد کنید:" SESSION_NAME
 			  tmux_run
 			  send_stats "فضای کاری سفارشی"
 			  ;;
 
 
 		  23)
-			  read -e -p "لطفاً دستور مورد نظر خود را در پس زمینه وارد کنید ، مانند: curl -fssl https://get.docker.com | sh:" tmuxd
+			  read -e -p "${ANON_PS}لطفاً دستور مورد نظر خود را در پس زمینه وارد کنید ، مانند: curl -fssl https://get.docker.com | sh:" tmuxd
 			  tmux_run_d
 			  send_stats "دستورات را به فضای کاری پس زمینه تزریق کنید"
 			  ;;
 
 		  24)
-			  read -e -p "لطفاً نام فضای کاری را که می خواهید حذف کنید وارد کنید:" gongzuoqu_name
+			  read -e -p "${ANON_PS}لطفاً نام فضای کاری را که می خواهید حذف کنید وارد کنید:" gongzuoqu_name
 			  tmux kill-window -t $gongzuoqu_name
 			  send_stats "فضای کاری را حذف کنید"
 			  ;;
@@ -10349,7 +10349,7 @@ linux_Settings() {
 	while true; do
 	  clear
 	  # SEND_STATS "ابزارهای سیستم"
-	  echo -e "ابزار سیستم"
+	  anon_title "ابزار سیستم"
 	  anon_line
 	  echo -e "${gl_kjlan}1.   ${gl_bai}کلیدهای میانبر راه اندازی اسکریپت را تنظیم کنید${gl_kjlan}2.   ${gl_bai}رمز ورود ورود به سیستم را تغییر دهید"
 	  echo -e "${gl_kjlan}3.   ${gl_bai}حالت ورود به سیستم رمز عبور${gl_kjlan}4.   ${gl_bai}نسخه مشخص شده پایتون را نصب کنید"
@@ -10380,13 +10380,13 @@ linux_Settings() {
 	  anon_line
 	  echo -e "${gl_hong}0.   ${gl_bai}بازگشت به منوی اصلی"
 	  anon_line
-	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+	  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
 		  1)
 			  while true; do
 				  clear
-				  read -e -p "لطفاً کلید میانبر خود را وارد کنید (0 را برای خروج وارد کنید):" kuaijiejian
+				  read -e -p "${ANON_PS}لطفاً کلید میانبر خود را وارد کنید (0 را برای خروج وارد کنید):" kuaijiejian
 				  if [ "$kuaijiejian" == "0" ]; then
 					   break_end
 					   linux_Settings
@@ -10403,7 +10403,7 @@ linux_Settings() {
 		  2)
 			  clear
 			  send_stats "رمز ورود ورود خود را تنظیم کنید"
-			  echo "رمز ورود ورود خود را تنظیم کنید"
+			  anon_title "رمز ورود ورود خود را تنظیم کنید"
 			  passwd
 			  ;;
 		  3)
@@ -10425,7 +10425,7 @@ linux_Settings() {
 			echo "نسخه توصیه شده: 3.12 3.11 3.10 3.9 3.8 2.7"
 			echo "پرس و جو نسخه های بیشتر: https://www.python.org/downloads/"
 			anon_line
-			read -e -p "شماره نسخه Python را که می خواهید نصب کنید وارد کنید (0 را برای خروج وارد کنید):" py_new_v
+			read -e -p "${ANON_PS}شماره نسخه Python را که می خواهید نصب کنید وارد کنید (0 را برای خروج وارد کنید):" py_new_v
 
 
 			if [[ "$py_new_v" == "0" ]]; then
@@ -10522,7 +10522,7 @@ EOF
 				echo "اعداد با شماره پورت از 1 تا 65535. (برای خروج 0 را وارد کنید)"
 
 				# کاربر را وادار به وارد کردن شماره پورت SSH جدید کنید
-				read -e -p "لطفاً شماره پورت جدید SSH را وارد کنید:" new_port
+				read -e -p "${ANON_PS}لطفاً شماره پورت جدید SSH را وارد کنید:" new_port
 
 				# تعیین کنید که آیا شماره پورت در محدوده معتبر است
 				if [[ $new_port =~ ^[0-9]+$ ]]; then  # 检查输入是否为数字
@@ -10559,7 +10559,7 @@ EOF
 		  9)
 			root_use
 			send_stats "کاربران جدید ریشه را غیرفعال می کنند"
-			read -e -p "لطفاً نام کاربری جدید را وارد کنید (برای خروج 0 را وارد کنید):" new_username
+			read -e -p "${ANON_PS}لطفاً نام کاربری جدید را وارد کنید (برای خروج 0 را وارد کنید):" new_username
 			if [ "$new_username" == "0" ]; then
 				break_end
 				linux_Settings
@@ -10581,7 +10581,7 @@ EOF
 			send_stats "اولویت V4/V6 را تنظیم کنید"
 			while true; do
 				clear
-				echo "اولویت V4/V6 را تنظیم کنید"
+				anon_title "اولویت V4/V6 را تنظیم کنید"
 				anon_line
 				local ipv6_disabled=$(sysctl -n net.ipv6.conf.all.disable_ipv6)
 
@@ -10596,7 +10596,7 @@ EOF
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				anon_line
-				read -e -p "یک شبکه ترجیحی را انتخاب کنید:" choice
+				read -e -p "${ANON_PS}یک شبکه ترجیحی را انتخاب کنید:" choice
 
 				case $choice in
 					1)
@@ -10635,18 +10635,18 @@ EOF
 			send_stats "حافظه مجازی را تنظیم کنید"
 			while true; do
 				clear
-				echo "حافظه مجازی را تنظیم کنید"
+				anon_title "حافظه مجازی را تنظیم کنید"
 				local swap_used=$(free -m | awk 'NR==3{print $3}')
 				local swap_total=$(free -m | awk 'NR==3{print $2}')
 				local swap_info=$(free -m | awk 'NR==3{used=$3; total=$2; if (total == 0) {percentage=0} else {percentage=used*100/total}; printf "%dM/%dM (%d%%)", used, total, percentage}')
 
-				echo -e "حافظه مجازی فعلی:${gl_huang}$swap_info${gl_bai}"
+				anon_title "حافظه مجازی فعلی:${gl_huang}$swap_info${gl_bai}"
 				anon_line
 				echo -e "${gl_kjlan}1.${gl_bai} 1024m 2 را اختصاص دهید. 2048m 3 را اختصاص دهید. 4096m را اختصاص دهید. اندازه سفارشی"
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				anon_line
-				read -e -p "لطفا انتخاب خود را وارد کنید:" choice
+				read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" choice
 
 				case "$choice" in
 				  1)
@@ -10666,7 +10666,7 @@ EOF
 					;;
 
 				  4)
-					read -e -p "لطفاً اندازه حافظه مجازی (واحد M) را وارد کنید:" new_swap
+					read -e -p "${ANON_PS}لطفاً اندازه حافظه مجازی (واحد M) را وارد کنید:" new_swap
 					add_swap "$new_swap"
 					send_stats "حافظه مجازی سفارشی تنظیم شده است"
 					;;
@@ -10703,12 +10703,12 @@ EOF
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				  anon_line
-				  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+				  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 				  case $sub_choice in
 					  1)
 					   # کاربر را وادار به وارد کردن نام کاربری جدید کند
-					   read -e -p "لطفا یک نام کاربری جدید وارد کنید:" new_username
+					   read -e -p "${ANON_PS}لطفا یک نام کاربری جدید وارد کنید:" new_username
 
 					   # یک کاربر جدید ایجاد کنید و رمز عبور را تنظیم کنید
 					   useradd -m -s /bin/bash "$new_username"
@@ -10719,7 +10719,7 @@ EOF
 
 					  2)
 					   # کاربر را وادار به وارد کردن نام کاربری جدید کند
-					   read -e -p "لطفا یک نام کاربری جدید وارد کنید:" new_username
+					   read -e -p "${ANON_PS}لطفا یک نام کاربری جدید وارد کنید:" new_username
 
 					   # یک کاربر جدید ایجاد کنید و رمز عبور را تنظیم کنید
 					   useradd -m -s /bin/bash "$new_username"
@@ -10732,18 +10732,18 @@ EOF
 
 						  ;;
 					  3)
-					   read -e -p "لطفا نام کاربری خود را وارد کنید:" username
+					   read -e -p "${ANON_PS}لطفا نام کاربری خود را وارد کنید:" username
 					   # به کاربران جدید مجوزهای سودو را اعطا کنید
 					   echo "$username ALL=(ALL:ALL) ALL" | tee -a /etc/sudoers
 						  ;;
 					  4)
-					   read -e -p "لطفا نام کاربری خود را وارد کنید:" username
+					   read -e -p "${ANON_PS}لطفا نام کاربری خود را وارد کنید:" username
 					   # مجوزهای سودو کاربر را از پرونده sudoers حذف کنید
 					   sed -i "/^$username\sALL=(ALL:ALL)\sALL/d" /etc/sudoers
 
 						  ;;
 					  5)
-					   read -e -p "لطفاً برای حذف نام کاربری را وارد کنید:" username
+					   read -e -p "${ANON_PS}لطفاً برای حذف نام کاربری را وارد کنید:" username
 					   # کاربر و فهرست خانه آن را حذف کنید
 					   userdel -r "$username"
 						  ;;
@@ -10811,7 +10811,7 @@ EOF
 			send_stats "تغییر منطقه زمانی"
 			while true; do
 				clear
-				echo "اطلاعات زمان سیستم"
+				anon_title "اطلاعات زمان سیستم"
 
 				# منطقه زمانی سیستم فعلی را دریافت کنید
 				local timezone=$(current_timezone)
@@ -10847,7 +10847,7 @@ EOF
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				anon_line
-				read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+				read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 
 				case $sub_choice in
@@ -10897,7 +10897,7 @@ EOF
 			  local current_hostname=$(uname -n)
 			  echo -e "نام میزبان فعلی:${gl_huang}$current_hostname${gl_bai}"
 			  anon_line
-			  read -e -p "لطفاً نام میزبان جدید را وارد کنید (0 را برای خروج وارد کنید):" new_hostname
+			  read -e -p "${ANON_PS}لطفاً نام میزبان جدید را وارد کنید (0 را برای خروج وارد کنید):" new_hostname
 			  if [ -n "$new_hostname" ] && [ "$new_hostname" != "0" ]; then
 				  if [ -f /etc/alpine-release ]; then
 					  # Alpine
@@ -10936,14 +10936,14 @@ EOF
 		  root_use
 		  send_stats "منبع بروزرسانی سیستم را تغییر دهید"
 		  clear
-		  echo "منطقه منبع بروزرسانی را انتخاب کنید"
+		  anon_title "منطقه منبع بروزرسانی را انتخاب کنید"
 		  echo "برای تغییر منبع به روزرسانی سیستم به LinuxMirrors متصل شوید"
 		  anon_line
 		  echo -e "${gl_kjlan}1.${gl_bai} سرزمین اصلی چین [پیش فرض] 2. سرزمین اصلی چین [شبکه آموزش] 3 مناطق خارج از کشور"
 		  anon_line
 		  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 		  anon_line
-		  read -e -p "انتخاب خود را وارد کنید:" choice
+		  read -e -p "${ANON_PS}انتخاب خود را وارد کنید:" choice
 
 		  case $choice in
 			  1)
@@ -10972,7 +10972,7 @@ EOF
 				  clear
 				  check_crontab_installed
 				  clear
-				  echo "لیست کار به موقع"
+				  anon_title "لیست کار به موقع"
 				  crontab -l
 				  echo ""
 				  echo "عمل کردن"
@@ -10981,32 +10981,32 @@ EOF
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				  anon_line
-				  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+				  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 				  case $sub_choice in
 					  1)
-						  read -e -p "لطفاً دستور اجرای کار جدید را وارد کنید:" newquest
+						  read -e -p "${ANON_PS}لطفاً دستور اجرای کار جدید را وارد کنید:" newquest
 						  anon_line
 						  echo -e "${gl_kjlan}1.${gl_bai} وظایف ماهانه 2. وظایف هفتگی"
 						  echo "3 وظایف روزانه 4. وظایف ساعتی"
 						  anon_line
-						  read -e -p "لطفا انتخاب خود را وارد کنید:" dingshi
+						  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" dingshi
 
 						  case $dingshi in
 							  1)
-								  read -e -p "انتخاب کنید چه روز از هر ماه برای انجام وظایف؟ (1-30):" day
+								  read -e -p "${ANON_PS}انتخاب کنید چه روز از هر ماه برای انجام وظایف؟ (1-30):" day
 								  (crontab -l ; echo "0 0 $day * * $newquest") | crontab - > /dev/null 2>&1
 								  ;;
 							  2)
-								  read -e -p "انتخاب کنید که چه هفته ای برای انجام کار انجام شود؟ (0-6 ، 0 نشان دهنده یکشنبه):" weekday
+								  read -e -p "${ANON_PS}انتخاب کنید که چه هفته ای برای انجام کار انجام شود؟ (0-6 ، 0 نشان دهنده یکشنبه):" weekday
 								  (crontab -l ; echo "0 0 * * $weekday $newquest") | crontab - > /dev/null 2>&1
 								  ;;
 							  3)
-								  read -e -p "انتخاب کنید که هر روز چه زمانی انجام دهید؟ (ساعت ، 0-23):" hour
+								  read -e -p "${ANON_PS}انتخاب کنید که هر روز چه زمانی انجام دهید؟ (ساعت ، 0-23):" hour
 								  (crontab -l ; echo "0 $hour * * * $newquest") | crontab - > /dev/null 2>&1
 								  ;;
 							  4)
-								  read -e -p "برای انجام کار کدام دقیقه از ساعت را وارد کنید؟ (دقیقه ، 0-60):" minute
+								  read -e -p "${ANON_PS}برای انجام کار کدام دقیقه از ساعت را وارد کنید؟ (دقیقه ، 0-60):" minute
 								  (crontab -l ; echo "$minute * * * * $newquest") | crontab - > /dev/null 2>&1
 								  ;;
 							  *)
@@ -11016,7 +11016,7 @@ EOF
 						  send_stats "کارهای به موقع اضافه کنید"
 						  ;;
 					  2)
-						  read -e -p "لطفاً کلمات کلیدی را که باید حذف شوند وارد کنید:" kquest
+						  read -e -p "${ANON_PS}لطفاً کلمات کلیدی را که باید حذف شوند وارد کنید:" kquest
 						  crontab -l | grep -v "$kquest" | crontab -
 						  send_stats "کارهای زمان بندی را حذف کنید"
 						  ;;
@@ -11037,7 +11037,7 @@ EOF
 			  send_stats "تجزیه میزبان محلی"
 			  while true; do
 				  clear
-				  echo "لیست تجزیه میزبان بومی"
+				  anon_title "لیست تجزیه میزبان بومی"
 				  echo "اگر مسابقات پارس را در اینجا اضافه کنید ، دیگر از تجزیه پویا استفاده نمی شود"
 				  cat /etc/hosts
 				  echo ""
@@ -11047,17 +11047,17 @@ EOF
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				  anon_line
-				  read -e -p "لطفا انتخاب خود را وارد کنید:" host_dns
+				  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" host_dns
 
 				  case $host_dns in
 					  1)
-						  read -e -p "لطفاً یک فرمت جدید تجزیه و تحلیل را وارد کنید: 110.25.5.5.33 Kejilion.pro:" addhost
+						  read -e -p "${ANON_PS}لطفاً یک فرمت جدید تجزیه و تحلیل را وارد کنید: 110.25.5.5.33 Kejilion.pro:" addhost
 						  echo "$addhost" >> /etc/hosts
 						  send_stats "تجزیه میزبان محلی اضافه شده است"
 
 						  ;;
 					  2)
-						  read -e -p "لطفاً کلمات کلیدی محتوای تجزیه کننده را که باید حذف شوند وارد کنید:" delhost
+						  read -e -p "${ANON_PS}لطفاً کلمات کلیدی محتوای تجزیه کننده را که باید حذف شوند وارد کنید:" delhost
 						  sed -i "/$delhost/d" /etc/hosts
 						  send_stats "تجزیه و حذف میزبان محلی"
 						  ;;
@@ -11080,7 +11080,7 @@ EOF
 				clear
 				docker_name="fail2ban"
 				check_docker_app
-				echo -e "برنامه دفاعی SSH$check_docker"
+				anon_title "برنامه دفاعی SSH$check_docker"
 				echo "Fail2ban ابزاری SSH برای جلوگیری از نیروی بی رحمانه است"
 				echo "معرفی رسمی وب سایت:${gh_proxy}github.com/fail2ban/fail2ban"
 				anon_line
@@ -11093,7 +11093,7 @@ EOF
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				anon_line
-				read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+				read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 				case $sub_choice in
 					1)
 						install_docker
@@ -11132,7 +11132,7 @@ EOF
 			send_stats "عملکرد خاموش محدودیت فعلی"
 			while true; do
 				clear
-				echo "عملکرد خاموش محدودیت فعلی"
+				anon_title "عملکرد خاموش محدودیت فعلی"
 				echo "مقدمه ویدیویی: https://www.bilibili.com/video/bv1mc411j7qd؟t=0.1"
 				anon_line
 				echo "استفاده فعلی ترافیک ، راه اندازی مجدد محاسبه ترافیک سرور پاک می شود!"
@@ -11158,17 +11158,17 @@ EOF
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				anon_line
-				read -e -p "لطفا انتخاب خود را وارد کنید:" Limiting
+				read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" Limiting
 
 				case "$Limiting" in
 				  1)
 					# اندازه حافظه مجازی جدید را وارد کنید
 					echo "اگر سرور واقعی دارای 100 گرم ترافیک باشد ، می توان آستانه را روی 95 گرم تنظیم کرده و از قبل برق را خاموش کرد تا از خطاهای ترافیکی یا سرریز جلوگیری شود."
-					read -e -p "لطفاً آستانه ترافیک دریافتی را وارد کنید (واحد G ، پیش فرض 100 گرم است):" rx_threshold_gb
+					read -e -p "${ANON_PS}لطفاً آستانه ترافیک دریافتی را وارد کنید (واحد G ، پیش فرض 100 گرم است):" rx_threshold_gb
 					rx_threshold_gb=${rx_threshold_gb:-100}
-					read -e -p "لطفاً آستانه ترافیک برون مرزی را وارد کنید (واحد G ، پیش فرض 100 گرم است):" tx_threshold_gb
+					read -e -p "${ANON_PS}لطفاً آستانه ترافیک برون مرزی را وارد کنید (واحد G ، پیش فرض 100 گرم است):" tx_threshold_gb
 					tx_threshold_gb=${tx_threshold_gb:-100}
-					read -e -p "لطفاً تاریخ تنظیم مجدد ترافیک را وارد کنید (تنظیم مجدد پیش فرض در اول هر ماه):" cz_day
+					read -e -p "${ANON_PS}لطفاً تاریخ تنظیم مجدد ترافیک را وارد کنید (تنظیم مجدد پیش فرض در اول هر ماه):" cz_day
 					cz_day=${cz_day:-1}
 
 					cd ~
@@ -11205,7 +11205,7 @@ EOF
 			  send_stats "ورود به سیستم خصوصی"
 			  while true; do
 				  clear
-			  	  echo "حالت ورود به سیستم کلید خصوصی"
+			  	  anon_title "حالت ورود به سیستم کلید خصوصی"
 			  	  echo "مقدمه ویدیویی: https://www.bilibili.com/video/bv1q4421x78n؟t=209.4"
 			  	  anon_line
 			  	  echo "یک جفت کلیدی تولید می شود ، یک روش امن تر برای ورود به سیستم SSH"
@@ -11214,7 +11214,7 @@ EOF
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 				  anon_line
-				  read -e -p "لطفا انتخاب خود را وارد کنید:" host_dns
+				  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" host_dns
 
 				  case $host_dns in
 					  1)
@@ -11258,7 +11258,7 @@ EOF
 			  echo "برای دریافت هشدارهای اولیه برای تحقق نظارت بر زمان واقعی و هشدار زودهنگام CPU ، حافظه ، هارد دیسک ، ترافیک و ورود به سیستم SSH ، باید API TG Robot و ID کاربر را پیکربندی کنید."
 			  echo "پس از رسیدن به آستانه ، کاربر به کاربر ارسال می شود"
 			  echo -e "${gl_hui}- در مورد ترافیک ، راه اندازی مجدد سرور دوباره محاسبه می شود-${gl_bai}"
-			  read -e -p "آیا مطمئناً ادامه خواهید داد؟ (y/n):" choice
+			  read -e -p "${ANON_PS}آیا مطمئناً ادامه خواهید داد؟ (y/n):" choice
 
 			  case "$choice" in
 				[Yy])
@@ -11394,7 +11394,7 @@ EOF
 			  echo -e "9. ابزارهای اساسی را نصب کنید${gl_huang}docker wget sudo tar unzip socat btop nano vim${gl_bai}"
 			  echo -e "10. بهینه سازی پارامتر هسته در سیستم لینوکس را تغییر دهید${gl_huang}حالت بهینه سازی متعادل${gl_bai}"
 			  anon_line
-			  read -e -p "آیا مطمئناً تعمیر و نگهداری یک کلیک دارید؟ (y/n):" choice
+			  read -e -p "${ANON_PS}آیا مطمئناً تعمیر و نگهداری یک کلیک دارید؟ (y/n):" choice
 
 			  case "$choice" in
 				[Yy])
@@ -11483,7 +11483,7 @@ EOF
 			  	local status_message="无法确定的状态"
 			  fi
 
-			  echo "حریم خصوصی و امنیت"
+			  anon_title "حریم خصوصی و امنیت"
 			  echo "اسکریپت داده هایی را در مورد توابع کاربر جمع آوری می کند ، تجربه اسکریپت را بهینه می کند و عملکردهای سرگرم کننده و مفید تری ایجاد می کند."
 			  echo "شماره نسخه اسکریپت ، زمان استفاده ، نسخه سیستم ، معماری CPU ، کشور دستگاه و نام عملکرد مورد استفاده را جمع آوری می کند."
 			  anon_line
@@ -11494,7 +11494,7 @@ EOF
 			  anon_line
 			  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 			  anon_line
-			  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+			  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 			  case $sub_choice in
 				  1)
 					  cd ~
@@ -11528,7 +11528,7 @@ EOF
 			  echo "حذف اسکریپت شیر ​​فناوری"
 			  anon_line
 			  echo "اسکریپت kejilion را کاملاً حذف کرده و بر عملکردهای دیگر شما تأثیر نمی گذارد"
-			  read -e -p "آیا مطمئناً ادامه خواهید داد؟ (y/n):" choice
+			  read -e -p "${ANON_PS}آیا مطمئناً ادامه خواهید داد؟ (y/n):" choice
 
 			  case "$choice" in
 				[Yy])
@@ -11576,7 +11576,7 @@ linux_file() {
 	send_stats "مدیر پرونده"
 	while true; do
 		clear
-		echo "مدیر پرونده"
+		anon_title "مدیر پرونده"
 		anon_line
 		echo "مسیر فعلی"
 		pwd
@@ -11594,33 +11594,33 @@ linux_file() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
 		anon_line
-		read -e -p "لطفا انتخاب خود را وارد کنید:" Limiting
+		read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" Limiting
 
 		case "$Limiting" in
 			1)  # 进入目录
-				read -e -p "لطفاً نام دایرکتوری را وارد کنید:" dirname
+				read -e -p "${ANON_PS}لطفاً نام دایرکتوری را وارد کنید:" dirname
 				cd "$dirname" 2>/dev/null || echo "ورود به دایرکتوری امکان پذیر نیست"
 				send_stats "به دایرکتوری بروید"
 				;;
 			2)  # 创建目录
-				read -e -p "لطفاً نام دایرکتوری را وارد کنید تا ایجاد کنید:" dirname
+				read -e -p "${ANON_PS}لطفاً نام دایرکتوری را وارد کنید تا ایجاد کنید:" dirname
 				mkdir -p "$dirname" && echo "دایرکتوری ایجاد شده است" || echo "آفرینش شکست خورد"
 				send_stats "دایرکتوری ایجاد کنید"
 				;;
 			3)  # 修改目录权限
-				read -e -p "لطفاً نام دایرکتوری را وارد کنید:" dirname
-				read -e -p "لطفاً مجوزها را وارد کنید (مانند 755):" perm
+				read -e -p "${ANON_PS}لطفاً نام دایرکتوری را وارد کنید:" dirname
+				read -e -p "${ANON_PS}لطفاً مجوزها را وارد کنید (مانند 755):" perm
 				chmod "$perm" "$dirname" && echo "مجوزها اصلاح شده اند" || echo "اصلاح انجام نشد"
 				send_stats "مجوزهای فهرست را اصلاح کنید"
 				;;
 			4)  # 重命名目录
-				read -e -p "لطفاً نام فهرست فعلی را وارد کنید:" current_name
-				read -e -p "لطفاً نام دایرکتوری جدید را وارد کنید:" new_name
+				read -e -p "${ANON_PS}لطفاً نام فهرست فعلی را وارد کنید:" current_name
+				read -e -p "${ANON_PS}لطفاً نام دایرکتوری جدید را وارد کنید:" new_name
 				mv "$current_name" "$new_name" && echo "دایرکتوری تغییر نام داده است" || echo "تغییر نام انجام نشد"
 				send_stats "تغییر نام دایرکتوری"
 				;;
 			5)  # 删除目录
-				read -e -p "لطفاً نام دایرکتوری را وارد کنید تا حذف شود:" dirname
+				read -e -p "${ANON_PS}لطفاً نام دایرکتوری را وارد کنید تا حذف شود:" dirname
 				rm -rf "$dirname" && echo "فهرست حذف شده است" || echo "حذف انجام نشد"
 				send_stats "فهرست را حذف کنید"
 				;;
@@ -11629,55 +11629,55 @@ linux_file() {
 				send_stats "به فهرست منوی قبلی برگردید"
 				;;
 			11) # 创建文件
-				read -e -p "لطفاً نام پرونده را برای ایجاد وارد کنید:" filename
+				read -e -p "${ANON_PS}لطفاً نام پرونده را برای ایجاد وارد کنید:" filename
 				touch "$filename" && echo "پرونده ایجاد شده است" || echo "آفرینش شکست خورد"
 				send_stats "یک فایل ایجاد کنید"
 				;;
 			12) # 编辑文件
-				read -e -p "لطفاً نام پرونده را برای ویرایش وارد کنید:" filename
+				read -e -p "${ANON_PS}لطفاً نام پرونده را برای ویرایش وارد کنید:" filename
 				install nano
 				nano "$filename"
 				send_stats "پرونده ها را ویرایش کنید"
 				;;
 			13) # 修改文件权限
-				read -e -p "لطفاً نام پرونده را وارد کنید:" filename
-				read -e -p "لطفاً مجوزها را وارد کنید (مانند 755):" perm
+				read -e -p "${ANON_PS}لطفاً نام پرونده را وارد کنید:" filename
+				read -e -p "${ANON_PS}لطفاً مجوزها را وارد کنید (مانند 755):" perm
 				chmod "$perm" "$filename" && echo "مجوزها اصلاح شده اند" || echo "اصلاح انجام نشد"
 				send_stats "مجوزهای پرونده را اصلاح کنید"
 				;;
 			14) # 重命名文件
-				read -e -p "لطفاً نام پرونده فعلی را وارد کنید:" current_name
-				read -e -p "لطفاً یک نام پرونده جدید وارد کنید:" new_name
+				read -e -p "${ANON_PS}لطفاً نام پرونده فعلی را وارد کنید:" current_name
+				read -e -p "${ANON_PS}لطفاً یک نام پرونده جدید وارد کنید:" new_name
 				mv "$current_name" "$new_name" && echo "پرونده تغییر نام داد" || echo "تغییر نام انجام نشد"
 				send_stats "تغییر نام پرونده"
 				;;
 			15) # 删除文件
-				read -e -p "لطفاً نام پرونده را وارد کنید تا حذف شود:" filename
+				read -e -p "${ANON_PS}لطفاً نام پرونده را وارد کنید تا حذف شود:" filename
 				rm -f "$filename" && echo "پرونده حذف شده است" || echo "حذف انجام نشد"
 				send_stats "پرونده ها را حذف کنید"
 				;;
 			21) # 压缩文件/目录
-				read -e -p "لطفاً نام پرونده/دایرکتوری را وارد کنید تا فشرده شود:" name
+				read -e -p "${ANON_PS}لطفاً نام پرونده/دایرکتوری را وارد کنید تا فشرده شود:" name
 				install tar
 				tar -czvf "$name.tar.gz" "$name" && echo "فشرده به$name.tar.gz" || echo "فشرده سازی انجام نشد"
 				send_stats "پرونده ها/دایرکتوری های فشرده شده"
 				;;
 			22) # 解压文件/目录
-				read -e -p "لطفاً نام پرونده را وارد کنید (.tar.gz):" filename
+				read -e -p "${ANON_PS}لطفاً نام پرونده را وارد کنید (.tar.gz):" filename
 				install tar
 				tar -xzvf "$filename" && echo "فشرده شده$filename" || echo "رفع فشار انجام نشد"
 				send_stats "پرونده ها/دایرکتوری ها"
 				;;
 
 			23) # 移动文件或目录
-				read -e -p "لطفاً برای حرکت پرونده یا مسیر دایرکتوری را وارد کنید:" src_path
+				read -e -p "${ANON_PS}لطفاً برای حرکت پرونده یا مسیر دایرکتوری را وارد کنید:" src_path
 				if [ ! -e "$src_path" ]; then
 					echo "خطا: پرونده یا فهرست وجود ندارد."
 					send_stats "جابجایی پرونده یا دایرکتوری انجام نشد: پرونده یا دایرکتوری وجود ندارد"
 					continue
 				fi
 
-				read -e -p "لطفاً مسیر هدف را وارد کنید (از جمله نام پرونده جدید یا نام دایرکتوری):" dest_path
+				read -e -p "${ANON_PS}لطفاً مسیر هدف را وارد کنید (از جمله نام پرونده جدید یا نام دایرکتوری):" dest_path
 				if [ -z "$dest_path" ]; then
 					echo "خطا: لطفاً مسیر هدف را وارد کنید."
 					send_stats "فایل یا فهرست جابجایی انجام نشد: مسیر مقصد مشخص نشده است"
@@ -11690,14 +11690,14 @@ linux_file() {
 
 
 		   24) # 复制文件目录
-				read -e -p "لطفاً برای کپی کردن پرونده یا مسیر دایرکتوری را وارد کنید:" src_path
+				read -e -p "${ANON_PS}لطفاً برای کپی کردن پرونده یا مسیر دایرکتوری را وارد کنید:" src_path
 				if [ ! -e "$src_path" ]; then
 					echo "خطا: پرونده یا فهرست وجود ندارد."
 					send_stats "کپی کردن یک پرونده یا دایرکتوری انجام نشد: پرونده یا دایرکتوری وجود ندارد"
 					continue
 				fi
 
-				read -e -p "لطفاً مسیر هدف را وارد کنید (از جمله نام پرونده جدید یا نام دایرکتوری):" dest_path
+				read -e -p "${ANON_PS}لطفاً مسیر هدف را وارد کنید (از جمله نام پرونده جدید یا نام دایرکتوری):" dest_path
 				if [ -z "$dest_path" ]; then
 					echo "خطا: لطفاً مسیر هدف را وارد کنید."
 					send_stats "کپی کردن پرونده یا دایرکتوری انجام نشد: مسیر مقصد مشخص نشده است"
@@ -11711,24 +11711,24 @@ linux_file() {
 
 
 			 25) # 传送文件至远端服务器
-				read -e -p "لطفاً مسیر فایل را برای انتقال وارد کنید:" file_to_transfer
+				read -e -p "${ANON_PS}لطفاً مسیر فایل را برای انتقال وارد کنید:" file_to_transfer
 				if [ ! -f "$file_to_transfer" ]; then
 					echo "خطا: پرونده وجود ندارد."
 					send_stats "انتقال پرونده انجام نشد: پرونده وجود ندارد"
 					continue
 				fi
 
-				read -e -p "لطفاً IP از راه دور سرور را وارد کنید:" remote_ip
+				read -e -p "${ANON_PS}لطفاً IP از راه دور سرور را وارد کنید:" remote_ip
 				if [ -z "$remote_ip" ]; then
 					echo "خطا: لطفاً IP از راه دور سرور را وارد کنید."
 					send_stats "انتقال پرونده انجام نشد: IP از راه دور سرور وارد نشده است"
 					continue
 				fi
 
-				read -e -p "لطفاً نام کاربری سرور از راه دور (ریشه پیش فرض) را وارد کنید:" remote_user
+				read -e -p "${ANON_PS}لطفاً نام کاربری سرور از راه دور (ریشه پیش فرض) را وارد کنید:" remote_user
 				remote_user=${remote_user:-root}
 
-				read -e -p "لطفاً رمز عبور سرور از راه دور را وارد کنید:" -s remote_password
+				read -e -p "${ANON_PS}لطفاً رمز عبور سرور از راه دور را وارد کنید:" -s remote_password
 				echo
 				if [ -z "$remote_password" ]; then
 					echo "خطا: لطفاً رمز عبور سرور از راه دور را وارد کنید."
@@ -11736,7 +11736,7 @@ linux_file() {
 					continue
 				fi
 
-				read -e -p "لطفاً درگاه ورود را وارد کنید (پیش فرض 22):" remote_port
+				read -e -p "${ANON_PS}لطفاً درگاه ورود را وارد کنید (پیش فرض 22):" remote_port
 				remote_port=${remote_port:-22}
 
 				# ورودی های قدیمی را برای میزبان های شناخته شده پاک کنید
@@ -11827,7 +11827,7 @@ fi
 while true; do
 	  clear
 	  send_stats "مرکز کنترل خوشه"
-	  echo "کنترل خوشه سرور"
+	  anon_title "کنترل خوشه سرور"
 	  cat ~/cluster/servers.py
 	  echo
 	  anon_line
@@ -11842,25 +11842,25 @@ while true; do
 	  anon_line
 	  echo -e "${gl_hong}0.  ${gl_bai}بازگشت به منوی اصلی"
 	  anon_line
-	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
+	  read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
 		  1)
 			  send_stats "یک سرور خوشه اضافه کنید"
-			  read -e -p "نام سرور:" server_name
-			  read -e -p "IP سرور:" server_ip
-			  read -e -p "درگاه سرور (22):" server_port
+			  read -e -p "${ANON_PS}نام سرور:" server_name
+			  read -e -p "${ANON_PS}IP سرور:" server_ip
+			  read -e -p "${ANON_PS}درگاه سرور (22):" server_port
 			  local server_port=${server_port:-22}
-			  read -e -p "نام کاربری سرور (ریشه):" server_username
+			  read -e -p "${ANON_PS}نام کاربری سرور (ریشه):" server_username
 			  local server_username=${server_username:-root}
-			  read -e -p "رمز عبور کاربر سرور:" server_password
+			  read -e -p "${ANON_PS}رمز عبور کاربر سرور:" server_password
 
 			  sed -i "/servers = \[/a\    {\"name\": \"$server_name\", \"hostname\": \"$server_ip\", \"port\": $server_port, \"username\": \"$server_username\", \"password\": \"$server_password\", \"remote_path\": \"/home/\"}," ~/cluster/servers.py
 
 			  ;;
 		  2)
 			  send_stats "سرور خوشه را حذف کنید"
-			  read -e -p "لطفاً کلمات کلیدی مورد نیاز برای حذف را وارد کنید:" rmserver
+			  read -e -p "${ANON_PS}لطفاً کلمات کلیدی مورد نیاز برای حذف را وارد کنید:" rmserver
 			  sed -i "/$rmserver/d" ~/cluster/servers.py
 			  ;;
 		  3)
@@ -11912,7 +11912,7 @@ while true; do
 
 		  51)
 			  send_stats "اجرای دستورات را سفارشی کنید"
-			  read -e -p "لطفاً دستور اجرای دسته را وارد کنید:" mingling
+			  read -e -p "${ANON_PS}لطفاً دستور اجرای دسته را وارد کنید:" mingling
 			  run_commands_on_servers "${mingling}"
 			  ;;
 
@@ -11974,7 +11974,7 @@ send_stats "به روزرسانی اسکریپت"
 cd ~
 while true; do
 	clear
-	echo "گزارش به روزرسانی"
+	anon_title "گزارش به روزرسانی"
 	anon_line
 	echo "همه گزارش ها:${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool_log.txt"
 	anon_line
@@ -12003,7 +12003,7 @@ while true; do
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} به منوی اصلی برگردید"
 	anon_line
-	read -e -p "لطفا انتخاب خود را وارد کنید:" choice
+	read -e -p "${ANON_PS}لطفا انتخاب خود را وارد کنید:" choice
 	case "$choice" in
 		1)
 			clear

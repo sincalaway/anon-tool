@@ -1871,7 +1871,7 @@ UserLicenseAgreement() {
 	echo "首次使用脚本，请先阅读并同意用户许可协议。"
 	echo "用户许可协议: https://github.com/sincalaway/anon-tool/blob/main/LICENSE"
 	anon_line
-	read -e -p "是否同意以上条款？(y/n): " user_input
+	read -e -p "${ANON_PS}是否同意以上条款？(y/n): " user_input
 
 
 	if [ "$user_input" = "y" ] || [ "$user_input" = "Y" ]; then
@@ -2268,27 +2268,27 @@ while true; do
 	case $sub_choice in
 		1)
 			send_stats "新建容器"
-			read -e -p "请输入创建命令: " dockername
+			read -e -p "${ANON_PS}请输入创建命令: " dockername
 			$dockername
 			;;
 		2)
 			send_stats "启动指定容器"
-			read -e -p "请输入容器名（多个容器名请用空格分隔）: " dockername
+			read -e -p "${ANON_PS}请输入容器名（多个容器名请用空格分隔）: " dockername
 			docker start $dockername
 			;;
 		3)
 			send_stats "停止指定容器"
-			read -e -p "请输入容器名（多个容器名请用空格分隔）: " dockername
+			read -e -p "${ANON_PS}请输入容器名（多个容器名请用空格分隔）: " dockername
 			docker stop $dockername
 			;;
 		4)
 			send_stats "删除指定容器"
-			read -e -p "请输入容器名（多个容器名请用空格分隔）: " dockername
+			read -e -p "${ANON_PS}请输入容器名（多个容器名请用空格分隔）: " dockername
 			docker rm -f $dockername
 			;;
 		5)
 			send_stats "重启指定容器"
-			read -e -p "请输入容器名（多个容器名请用空格分隔）: " dockername
+			read -e -p "${ANON_PS}请输入容器名（多个容器名请用空格分隔）: " dockername
 			docker restart $dockername
 			;;
 		6)
@@ -2319,13 +2319,13 @@ while true; do
 			;;
 		11)
 			send_stats "进入容器"
-			read -e -p "请输入容器名: " dockername
+			read -e -p "${ANON_PS}请输入容器名: " dockername
 			docker exec -it $dockername /bin/sh
 			break_end
 			;;
 		12)
 			send_stats "查看容器日志"
-			read -e -p "请输入容器名: " dockername
+			read -e -p "${ANON_PS}请输入容器名: " dockername
 			docker logs $dockername
 			break_end
 			;;
@@ -2355,7 +2355,7 @@ while true; do
 
 		15)
 			send_stats "允许容器端口访问"
-			read -e -p "请输入容器名: " docker_name
+			read -e -p "${ANON_PS}请输入容器名: " docker_name
 			ip_address
 			clear_container_rules "$docker_name" "$ipv4_address" || return 1
 			local docker_port=$(docker port $docker_name | awk -F'[:]' '/->/ {print $NF}' | uniq)
@@ -2365,7 +2365,7 @@ while true; do
 
 		16)
 			send_stats "阻止容器端口访问"
-			read -e -p "请输入容器名: " docker_name
+			read -e -p "${ANON_PS}请输入容器名: " docker_name
 			ip_address
 			block_container_port "$docker_name" "$ipv4_address" || return 1
 			local docker_port=$(docker port $docker_name | awk -F'[:]' '/->/ {print $NF}' | uniq)
@@ -2399,7 +2399,7 @@ while true; do
 	case $sub_choice in
 		1)
 			send_stats "拉取镜像"
-			read -e -p "请输入镜像名（多个镜像名请用空格分隔）: " imagenames
+			read -e -p "${ANON_PS}请输入镜像名（多个镜像名请用空格分隔）: " imagenames
 			for name in $imagenames; do
 				echo -e "${gl_kjlan}正在获取镜像: $name${gl_bai}"
 				docker pull $name
@@ -2407,7 +2407,7 @@ while true; do
 			;;
 		2)
 			send_stats "更新镜像"
-			read -e -p "请输入镜像名（多个镜像名请用空格分隔）: " imagenames
+			read -e -p "${ANON_PS}请输入镜像名（多个镜像名请用空格分隔）: " imagenames
 			for name in $imagenames; do
 				echo -e "${gl_kjlan}正在更新镜像: $name${gl_bai}"
 				docker pull $name
@@ -2415,7 +2415,7 @@ while true; do
 			;;
 		3)
 			send_stats "删除镜像"
-			read -e -p "请输入镜像名（多个镜像名请用空格分隔）: " imagenames
+			read -e -p "${ANON_PS}请输入镜像名（多个镜像名请用空格分隔）: " imagenames
 			for name in $imagenames; do
 				docker rmi -f $name
 			done
@@ -3010,12 +3010,12 @@ iptables_panel() {
 		  read -e -p "${ANON_PS}请输入你的选择: " sub_choice
 		  case $sub_choice in
 			  1)
-				  read -e -p "请输入开放的端口号: " o_port
+				  read -e -p "${ANON_PS}请输入开放的端口号: " o_port
 				  open_port $o_port
 				  send_stats "开放指定端口"
 				  ;;
 			  2)
-				  read -e -p "请输入关闭的端口号: " c_port
+				  read -e -p "${ANON_PS}请输入关闭的端口号: " c_port
 				  close_port $c_port
 				  send_stats "关闭指定端口"
 				  ;;
@@ -3082,17 +3082,17 @@ iptables_panel() {
 
 			  5)
 				  # IP 白名单
-				  read -e -p "请输入放行的IP或IP段: " o_ip
+				  read -e -p "${ANON_PS}请输入放行的IP或IP段: " o_ip
 				  allow_ip $o_ip
 				  ;;
 			  6)
 				  # IP 黑名单
-				  read -e -p "请输入封锁的IP或IP段: " c_ip
+				  read -e -p "${ANON_PS}请输入封锁的IP或IP段: " c_ip
 				  block_ip $c_ip
 				  ;;
 			  7)
 				  # 清除指定 IP
-				  read -e -p "请输入清除的IP: " d_ip
+				  read -e -p "${ANON_PS}请输入清除的IP: " d_ip
 				  iptables -D INPUT -s $d_ip -j ACCEPT 2>/dev/null
 				  iptables -D INPUT -s $d_ip -j DROP 2>/dev/null
 				  iptables-save > /etc/iptables/rules.v4
@@ -3120,18 +3120,18 @@ iptables_panel() {
 				  ;;
 
 			  15)
-				  read -e -p "请输入阻止的国家代码（多个国家代码可用空格隔开如 CN US JP）: " country_code
+				  read -e -p "${ANON_PS}请输入阻止的国家代码（多个国家代码可用空格隔开如 CN US JP）: " country_code
 				  manage_country_rules block $country_code
 				  send_stats "允许国家 $country_code 的IP"
 				  ;;
 			  16)
-				  read -e -p "请输入允许的国家代码（多个国家代码可用空格隔开如 CN US JP）: " country_code
+				  read -e -p "${ANON_PS}请输入允许的国家代码（多个国家代码可用空格隔开如 CN US JP）: " country_code
 				  manage_country_rules allow $country_code
 				  send_stats "阻止国家 $country_code 的IP"
 				  ;;
 
 			  17)
-				  read -e -p "请输入清除的国家代码（多个国家代码可用空格隔开如 CN US JP）: " country_code
+				  read -e -p "${ANON_PS}请输入清除的国家代码（多个国家代码可用空格隔开如 CN US JP）: " country_code
 				  manage_country_rules unblock $country_code
 				  send_stats "清除国家 $country_code 的IP"
 				  ;;
@@ -4049,7 +4049,7 @@ add_yuming() {
 	  fi
 	  ip_address
 	  echo -e "先将域名解析到本机IP: ${gl_huang}$ipv4_address  $ipv6_address${gl_bai}"
-	  read -e -p "请输入你的IP或者解析过的域名: " yuming
+	  read -e -p "${ANON_PS}请输入你的IP或者解析过的域名: " yuming
 }
 
 
@@ -4063,7 +4063,7 @@ check_ip_and_get_access_port() {
 
 	if [[ "$yuming" =~ $ipv4_pattern || "$yuming" =~ $ipv6_pattern ]]; then
 		echo "IP 访问默认启用 HTTPS，未提供证书时自动生成自签名证书。"
-		read -e -p "请输入 HTTPS 访问/监听端口，回车默认使用 443: " access_port || return 1
+		read -e -p "${ANON_PS}请输入 HTTPS 访问/监听端口，回车默认使用 443: " access_port || return 1
 		access_port=${access_port:-443}
 		if [[ ! "$access_port" =~ ^[1-9][0-9]{0,4}$ ]] || [ "$access_port" -gt 65535 ]; then
 			echo "无效端口，请输入 1-65535 之间的整数。" >&2
@@ -5534,12 +5534,12 @@ cf_purge_cache() {
 	ZONE_IDS=($ZONE_IDS)
   else
 	# 提示用户是否清理缓存
-	read -e -p "需要清理 Cloudflare 的缓存吗？（y/n）: " answer
+	read -e -p "${ANON_PS}需要清理 Cloudflare 的缓存吗？（y/n）: " answer
 	if [[ "$answer" == "y" ]]; then
 	  echo "CF信息保存在$CONFIG_FILE，可以后期修改CF信息"
-	  read -e -p "请输入你的 API_TOKEN: " API_TOKEN
-	  read -e -p "请输入你的CF用户名: " EMAIL
-	  read -e -p "请输入 zone_id（多个用空格分隔）: " -a ZONE_IDS
+	  read -e -p "${ANON_PS}请输入你的 API_TOKEN: " API_TOKEN
+	  read -e -p "${ANON_PS}请输入你的CF用户名: " EMAIL
+	  read -e -p "${ANON_PS}请输入 zone_id（多个用空格分隔）: " -a ZONE_IDS
 
 	  mkdir -p /home/web/config/
 	  echo "$API_TOKEN $EMAIL ${ZONE_IDS[*]}" > "$CONFIG_FILE"
@@ -5578,7 +5578,7 @@ web_del() {
 		yuming_list=("$@")
 	else
 		local yuming_input=""
-		read -e -p "删除站点数据，请输入你的域名（多个域名用空格隔开）: " yuming_input
+		read -e -p "${ANON_PS}删除站点数据，请输入你的域名（多个域名用空格隔开）: " yuming_input
 		if [[ -z "$yuming_input" ]]; then
 			return
 		fi
@@ -6664,8 +6664,8 @@ web_security() {
 				  21)
 					  echo "使用邮箱和 Global API Key；API Token 用户邮箱留空，需要 Zone Read / Zone WAF Edit。"
 					  echo "按域名同步封禁，不再创建账号级 IP 黑名单。"
-					  read -r -p "输入CF邮箱（Token留空）: " cfuser
-					  read -r -s -p "输入CF Key或Token: " cftoken; echo
+					  read -r -p "${ANON_PS}输入CF邮箱（Token留空）: " cfuser
+					  read -r -s -p "${ANON_PS}输入CF Key或Token: " cftoken; echo
 					  if web_cf_enable "$cfuser" "$cftoken"; then
 						  echo "CF封禁模式已配置，事件按分钟同步，源站封禁持续有效"
 					  else
@@ -6689,9 +6689,9 @@ web_security() {
 					  echo -e "到cf后台域名概要页面右下方获取${gl_huang}区域ID${gl_bai}"
 					  echo "https://dash.cloudflare.com/login"
 					  anon_line
-					  read -e -p "输入CF的账号: " cfuser
-					  read -e -p "输入CF的Global API Key: " cftoken
-					  read -e -p "输入CF中域名的区域ID: " cfzonID
+					  read -e -p "${ANON_PS}输入CF的账号: " cfuser
+					  read -e -p "${ANON_PS}输入CF的Global API Key: " cftoken
+					  read -e -p "${ANON_PS}输入CF中域名的区域ID: " cfzonID
 
 					  cd ~
 					  install jq bc
@@ -7321,7 +7321,7 @@ kpanel_app_interactive_manage_choice() {
 	if [ "${KJ_APP_MARKER_RECOVERY:-0}" != "1" ]; then
 		kpanel_app_verified_service true || return 1
 	fi
-	read -r -e -p "请输入你的选择: " selected_choice || return 1
+	read -r -e -p "${ANON_PS}请输入你的选择: " selected_choice || return 1
 	if [[ ! "$selected_choice" =~ ^[0-9]+$ ]]; then
 		echo "错误: KPanel 应用管理终端只接受菜单编号"
 		return 1
@@ -7575,7 +7575,7 @@ kpanel_app_choose_install_port() {
 		return $?
 	fi
 	while true; do
-		read -e -p "输入应用对外服务端口，回车默认使用${docker_port}端口: " app_port
+		read -e -p "${ANON_PS}输入应用对外服务端口，回车默认使用${docker_port}端口: " app_port
 		app_port=${app_port:-${docker_port}}
 
 		if kpanel_app_port_in_use "$app_port"; then
@@ -9069,9 +9069,9 @@ f2b_basic_config() {
 	fi
 
 	echo "即将配置 SSH jail：$jail_name"
-	read -e -p "封禁时长 bantime (秒/分钟/小时，如 3600 或 1h) [默认 1h]: " bantime
-	read -e -p "时间窗口 findtime (秒/分钟/小时，如 600 或 10m) [默认 10m]: " findtime
-	read -e -p "重试次数 maxretry (整数) [默认 5]: " maxretry
+	read -e -p "${ANON_PS}封禁时长 bantime (秒/分钟/小时，如 3600 或 1h) [默认 1h]: " bantime
+	read -e -p "${ANON_PS}时间窗口 findtime (秒/分钟/小时，如 600 或 10m) [默认 10m]: " findtime
+	read -e -p "${ANON_PS}重试次数 maxretry (整数) [默认 5]: " maxretry
 
 	bantime=${bantime:-1h}
 	findtime=${findtime:-10m}
@@ -9389,12 +9389,12 @@ ldnmp_Proxy() {
 	check_ip_and_get_access_port "$yuming" || return $?
 
 	if [ -z "$reverseproxy" ]; then
-		read -e -p "请输入你的反代IP (回车默认本机IP 127.0.0.1): " reverseproxy
+		read -e -p "${ANON_PS}请输入你的反代IP (回车默认本机IP 127.0.0.1): " reverseproxy
 		reverseproxy=${reverseproxy:-127.0.0.1}
 	fi
 
 	if [ -z "$port" ]; then
-		read -e -p "请输入你的反代端口: " port
+		read -e -p "${ANON_PS}请输入你的反代端口: " port
 	fi
 	kpanel_web_progress 25 "正在准备 kejilion.sh Nginx 环境"
 	nginx_install_status || return $?
@@ -9470,7 +9470,7 @@ ldnmp_Proxy_backend() {
 	check_ip_and_get_access_port "$yuming" || return $?
 
 	if [ -z "$reverseproxy_port" ]; then
-		read -e -p "请输入你的多个反代IP+端口用空格隔开（例如 127.0.0.1:3000 127.0.0.1:3002）： " reverseproxy_port
+		read -e -p "${ANON_PS}请输入你的多个反代IP+端口用空格隔开（例如 127.0.0.1:3000 127.0.0.1:3002）： " reverseproxy_port
 	fi
 
 	nginx_install_status
@@ -9590,7 +9590,7 @@ stream_panel() {
 				send_stats "更新Stream四层代理"
 				;;
 			3)
-				read -e -p "确定要删除 nginx 容器吗？这可能会影响网站功能！(y/N): " confirm
+				read -e -p "${ANON_PS}确定要删除 nginx 容器吗？这可能会影响网站功能！(y/N): " confirm
 				if [[ "$confirm" =~ ^[Yy]$ ]]; then
 					docker rm -f nginx
 					remove_app_id || return 1
@@ -9609,7 +9609,7 @@ stream_panel() {
 				;;
 			5)
 				send_stats "编辑转发配置"
-				read -e -p "请输入你要编辑的服务名: " stream_name
+				read -e -p "${ANON_PS}请输入你要编辑的服务名: " stream_name
 				install nano
 				nano /home/web/stream.d/$stream_name.conf
 				docker restart nginx
@@ -9617,7 +9617,7 @@ stream_panel() {
 				;;
 			6)
 				send_stats "删除转发配置"
-				read -e -p "请输入你要删除的服务名: " stream_name
+				read -e -p "${ANON_PS}请输入你要删除的服务名: " stream_name
 				rm /home/web/stream.d/$stream_name.conf > /dev/null 2>&1
 				docker restart nginx
 				send_stats "删除四层代理"
@@ -9640,20 +9640,20 @@ ldnmp_Proxy_backend_stream() {
 	echo "开始部署 $webname"
 
 	# 获取代理名称
-	read -erp "请输入代理转发名称 (如 mysql_proxy): " proxy_name
+	read -erp "${ANON_PS}请输入代理转发名称 (如 mysql_proxy): " proxy_name
 	if [ -z "$proxy_name" ]; then
 		echo "名称不能为空"; return 1
 	fi
 
 	# 获取监听端口
-	read -erp "请输入本机监听端口 (如 3306): " listen_port
+	read -erp "${ANON_PS}请输入本机监听端口 (如 3306): " listen_port
 	if ! [[ "$listen_port" =~ ^[0-9]+$ ]]; then
 		echo "端口必须是数字"; return 1
 	fi
 
 	echo "请选择协议类型："
 	echo -e "${gl_kjlan}1.${gl_bai} TCP    ${gl_kjlan}2.${gl_bai} UDP"
-	read -erp "请输入序号 [1-2]: " proto_choice
+	read -erp "${ANON_PS}请输入序号 [1-2]: " proto_choice
 
 	case "$proto_choice" in
 		1) proto="tcp"; listen_suffix="" ;;
@@ -9661,7 +9661,7 @@ ldnmp_Proxy_backend_stream() {
 		*) echo "无效选择"; return 1 ;;
 	esac
 
-	read -e -p "请输入你的一个或者多个后端IP+端口用空格隔开（例如 10.13.0.2:3306 10.13.0.3:3306）： " reverseproxy_port
+	read -e -p "${ANON_PS}请输入你的一个或者多个后端IP+端口用空格隔开（例如 10.13.0.2:3306 10.13.0.3:3306）： " reverseproxy_port
 
 	nginx_install_status
 	cd /home && mkdir -p web/stream.d
@@ -9893,7 +9893,7 @@ ldnmp_web_status() {
 		case $sub_choice in
 			1)
 				send_stats "申请域名证书"
-				read -e -p "请输入你的域名: " yuming
+				read -e -p "${ANON_PS}请输入你的域名: " yuming
 				install_certbot
 				docker run --rm -v /etc/letsencrypt/:/etc/letsencrypt certbot/certbot delete --cert-name "$yuming" -n 2>/dev/null
 				install_ssltls
@@ -9903,8 +9903,8 @@ ldnmp_web_status() {
 
 			2)
 				send_stats "克隆站点域名"
-				read -e -p "请输入旧域名: " oddyuming
-				read -e -p "请输入新域名: " yuming
+				read -e -p "${ANON_PS}请输入旧域名: " oddyuming
+				read -e -p "${ANON_PS}请输入新域名: " yuming
 				install_certbot
 				install_ssltls
 				certs_status
@@ -9944,8 +9944,8 @@ ldnmp_web_status() {
 			4)
 				send_stats "创建关联站点"
 				echo -e "为现有的站点再关联一个新域名用于访问"
-				read -e -p "请输入现有的域名: " oddyuming
-				read -e -p "请输入新域名: " yuming
+				read -e -p "${ANON_PS}请输入现有的域名: " oddyuming
+				read -e -p "${ANON_PS}请输入新域名: " yuming
 				install_certbot
 				install_ssltls
 				certs_status
@@ -9977,7 +9977,7 @@ ldnmp_web_status() {
 
 			8)
 				send_stats "编辑站点配置"
-				read -e -p "编辑站点配置，请输入你要编辑的域名: " yuming
+				read -e -p "${ANON_PS}编辑站点配置，请输入你要编辑的域名: " yuming
 				install nano
 				nano /home/web/conf.d/$yuming.conf
 				docker exec nginx nginx -s reload
@@ -10212,8 +10212,8 @@ frps_main_ports() {
 # ===== 第一部分: configure_frpc + 辅助 + 添加/删除/列表/排序 (行4129-4542) =====
 configure_frpc() {
 	send_stats "安装frp客户端"
-	read -e -p "请输入外网对接IP: " server_addr
-	read -e -p "请输入外网对接token: " token
+	read -e -p "${ANON_PS}请输入外网对接IP: " server_addr
+	read -e -p "${ANON_PS}请输入外网对接token: " token
 	echo
 
 	mkdir -p /home/frp
@@ -10285,7 +10285,7 @@ add_forwarding_service() {
 	send_stats "添加frp内网服务"
 
 	while true; do
-		read -e -p "请输入服务名称: " service_name
+		read -e -p "${ANON_PS}请输入服务名称: " service_name
 		service_name=$(echo "$service_name" | xargs)
 		if [ -z "$service_name" ]; then
 			echo "添加失败：服务名称不能为空，请重新输入。"
@@ -10303,7 +10303,7 @@ add_forwarding_service() {
 	done
 
 	while true; do
-		read -e -p "请输入转发类型 (tcp/udp/http/https) [回车默认tcp]: " service_type
+		read -e -p "${ANON_PS}请输入转发类型 (tcp/udp/http/https) [回车默认tcp]: " service_type
 		service_type=${service_type:-tcp}
 		service_type=$(echo "$service_type" | tr '[:upper:]' '[:lower:]' | xargs)
 		case "$service_type" in
@@ -10312,12 +10312,12 @@ add_forwarding_service() {
 		esac
 	done
 
-	read -e -p "请输入内网IP [回车默认127.0.0.1]: " local_ip
+	read -e -p "${ANON_PS}请输入内网IP [回车默认127.0.0.1]: " local_ip
 	local_ip=${local_ip:-127.0.0.1}
 	local_ip=$(echo "$local_ip" | xargs)
 
 	while true; do
-		read -e -p "请输入内网端口: " local_port
+		read -e -p "${ANON_PS}请输入内网端口: " local_port
 		local_port=$(echo "$local_port" | xargs)
 		if ! is_valid_port "$local_port"; then
 			echo "添加失败：内网端口必须是 1-65535 的数字，请重新输入。"
@@ -10329,7 +10329,7 @@ add_forwarding_service() {
 	case "$service_type" in
 		tcp|udp)
 			while true; do
-				read -e -p "请输入外网端口: " remote_port
+				read -e -p "${ANON_PS}请输入外网端口: " remote_port
 				remote_port=$(echo "$remote_port" | xargs)
 				if ! is_valid_port "$remote_port"; then
 					echo "添加失败：外网端口必须是 1-65535 的数字，请重新输入。"
@@ -10353,7 +10353,7 @@ EOF
 			;;
 		http|https)
 			while true; do
-				read -e -p "请输入绑定域名(如 www.cong86.cn): " custom_domains
+				read -e -p "${ANON_PS}请输入绑定域名(如 www.cong86.cn): " custom_domains
 				custom_domains=$(echo "$custom_domains" | xargs)
 				if [ -z "$custom_domains" ]; then
 					echo "添加失败：域名不能为空，请重新输入。"
@@ -10403,7 +10403,7 @@ EOF
 
 delete_forwarding_service() {
 	send_stats "删除frp内网服务"
-	read -e -p "请输入需要删除的服务名称: " service_name
+	read -e -p "${ANON_PS}请输入需要删除的服务名称: " service_name
 	service_name=$(echo "$service_name" | xargs)
 	if [ -z "$service_name" ]; then
 		echo "删除失败：服务名称不能为空。"
@@ -10422,7 +10422,7 @@ delete_forwarding_service() {
 		in_section { print }
 	' /home/frp/frpc.toml
 
-	read -e -p "确认删除服务 $service_name 吗？(y/N): " confirm_delete
+	read -e -p "${ANON_PS}确认删除服务 $service_name 吗？(y/N): " confirm_delete
 	confirm_delete=$(echo "$confirm_delete" | tr '[:upper:]' '[:lower:]' | xargs)
 	if [ "$confirm_delete" != "y" ] && [ "$confirm_delete" != "yes" ]; then
 		echo "已取消删除。"
@@ -10778,7 +10778,7 @@ frps_panel() {
 				echo "将内网穿透服务反代成域名访问"
 				send_stats "FRP对外域名访问"
 				add_yuming
-				read -e -p "请输入你的内网穿透服务端口: " frps_port
+				read -e -p "${ANON_PS}请输入你的内网穿透服务端口: " frps_port
 				ldnmp_Proxy ${yuming} 127.0.0.1 ${frps_port}
 				block_host_port "$frps_port" "$ipv4_address" || return 1
 				;;
@@ -10789,14 +10789,14 @@ frps_panel() {
 
 			7)
 				send_stats "允许IP访问"
-				read -e -p "请输入需要放行的端口: " frps_port
+				read -e -p "${ANON_PS}请输入需要放行的端口: " frps_port
 				clear_host_port_rules "$frps_port" "$ipv4_address" || return 1
 				;;
 
 			8)
 				send_stats "阻止IP访问"
 				echo "如果你已经反代域名访问了，可用此功能阻止IP+端口访问，这样更安全。"
-				read -e -p "请输入需要阻止的端口: " frps_port
+				read -e -p "${ANON_PS}请输入需要阻止的端口: " frps_port
 				block_host_port "$frps_port" "$ipv4_address" || return 1
 				;;
 
@@ -10833,7 +10833,7 @@ yt_menu_pro() {
 
 		clear
 		send_stats "yt-dlp 下载工具"
-		echo -e "yt-dlp $YTDLP_STATUS"
+		anon_title "yt-dlp $YTDLP_STATUS"
 		echo -e "yt-dlp 是一个功能强大的视频下载工具，支持 YouTube、Bilibili、Twitter 等数千站点。"
 		echo -e "官网地址：${gh_https_url}github.com/yt-dlp/yt-dlp"
 		anon_line
@@ -10847,7 +10847,7 @@ yt_menu_pro() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
 		anon_line
-		read -e -p "请输入选项编号: " choice
+		read -e -p "${ANON_PS}请输入选项编号: " choice
 
 		case $choice in
 			1)
@@ -10878,14 +10878,14 @@ yt_menu_pro() {
 				read ;;
 			5)
 				send_stats "单个视频下载"
-				read -e -p "请输入视频链接: " url
+				read -e -p "${ANON_PS}请输入视频链接: " url
 				yt-dlp -P "$VIDEO_DIR" -f "bv*+ba/b" --merge-output-format mp4 \
 					--write-subs --sub-langs all \
 					--write-thumbnail --embed-thumbnail \
 					--write-info-json \
 					-o "$VIDEO_DIR/%(title)s/%(title)s.%(ext)s" \
 					--no-overwrites --no-post-overwrites "$url"
-				read -e -p "下载完成，按任意键继续..." ;;
+				read -e -p "${ANON_PS}下载完成，按任意键继续..." ;;
 			6)
 				send_stats "批量视频下载"
 				install nano
@@ -10901,31 +10901,31 @@ yt_menu_pro() {
 					-a "$URL_FILE" \
 					-o "$VIDEO_DIR/%(title)s/%(title)s.%(ext)s" \
 					--no-overwrites --no-post-overwrites
-				read -e -p "批量下载完成，按任意键继续..." ;;
+				read -e -p "${ANON_PS}批量下载完成，按任意键继续..." ;;
 			7)
 				send_stats "自定义视频下载"
-				read -e -p "请输入完整 yt-dlp 参数（不含 yt-dlp）: " custom
+				read -e -p "${ANON_PS}请输入完整 yt-dlp 参数（不含 yt-dlp）: " custom
 				yt-dlp -P "$VIDEO_DIR" $custom \
 					--write-subs --sub-langs all \
 					--write-thumbnail --embed-thumbnail \
 					--write-info-json \
 					-o "$VIDEO_DIR/%(title)s/%(title)s.%(ext)s" \
 					--no-overwrites --no-post-overwrites
-				read -e -p "执行完成，按任意键继续..." ;;
+				read -e -p "${ANON_PS}执行完成，按任意键继续..." ;;
 			8)
 				send_stats "MP3下载"
-				read -e -p "请输入视频链接: " url
+				read -e -p "${ANON_PS}请输入视频链接: " url
 				yt-dlp -P "$VIDEO_DIR" -x --audio-format mp3 \
 					--write-subs --sub-langs all \
 					--write-thumbnail --embed-thumbnail \
 					--write-info-json \
 					-o "$VIDEO_DIR/%(title)s/%(title)s.%(ext)s" \
 					--no-overwrites --no-post-overwrites "$url"
-				read -e -p "音频下载完成，按任意键继续..." ;;
+				read -e -p "${ANON_PS}音频下载完成，按任意键继续..." ;;
 
 			9)
 				send_stats "删除视频"
-				read -e -p "请输入删除视频名称: " rmdir
+				read -e -p "${ANON_PS}请输入删除视频名称: " rmdir
 				rm -rf "$VIDEO_DIR/$rmdir"
 				;;
 			*)
@@ -11678,7 +11678,7 @@ import_sshkey() {
 	local auth_keys="${ssh_dir}/authorized_keys"
 
 	if [[ -z "$public_key" ]]; then
-		read -e -p "请输入您的SSH公钥内容（通常以 'ssh-rsa' 或 'ssh-ed25519' 开头）: " public_key
+		read -e -p "${ANON_PS}请输入您的SSH公钥内容（通常以 'ssh-rsa' 或 'ssh-ed25519' 开头）: " public_key
 	fi
 
 	if [[ -z "$public_key" ]]; then
@@ -11716,7 +11716,7 @@ fetch_remote_ssh_keys() {
 	local temp_file
 
 	if [[ -z "${keys_url}" ]]; then
-		read -e -p "请输入您的远端公钥URL： " keys_url
+		read -e -p "${ANON_PS}请输入您的远端公钥URL： " keys_url
 	fi
 
 	echo "此脚本将从远程 URL 拉取 SSH 公钥，并添加到 ${authorized_keys}"
@@ -11810,7 +11810,7 @@ fetch_github_ssh_keys() {
 
 
 	if [[ -z "${username}" ]]; then
-		read -e -p "请输入您的 GitHub 用户名（username，不含 @）： " username
+		read -e -p "${ANON_PS}请输入您的 GitHub 用户名（username，不含 @）： " username
 	fi
 
 	if [[ -z "${username}" ]]; then
@@ -11866,7 +11866,7 @@ sshkey_panel() {
 			  ;;
 		  4)
 			send_stats "导入URL远端公钥"
-			read -e -p "请输入您的远端公钥URL： " keys_url
+			read -e -p "${ANON_PS}请输入您的远端公钥URL： " keys_url
 			fetch_remote_ssh_keys "${keys_url}"
 			break_end
 			  ;;
@@ -11913,7 +11913,7 @@ add_sshpasswd() {
 
 	# 如果没有通过参数传入，则交互输入
 	if [[ -z "$target_user" ]]; then
-		read -e -p "请输入要修改密码的用户名（默认 root）: " target_user
+		read -e -p "${ANON_PS}请输入要修改密码的用户名（默认 root）: " target_user
 	fi
 
 	# 回车不输入，默认 root
@@ -12042,7 +12042,7 @@ dd_xitong() {
 			anon_line
 			echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
 			anon_line
-			read -e -p "请选择要重装的系统: " sys_choice
+			read -e -p "${ANON_PS}请选择要重装的系统: " sys_choice
 			case "$sys_choice" in
 
 
@@ -12625,7 +12625,7 @@ bbrv3() {
 		  echo "仅支持Debian/Ubuntu"
 		  echo "请备份数据，将为你升级Linux内核开启BBR3"
 		  anon_line
-		  read -e -p "确定继续吗？(Y/N): " choice
+		  read -e -p "${ANON_PS}确定继续吗？(Y/N): " choice
 
 		  case "$choice" in
 			[Yy])
@@ -12733,7 +12733,7 @@ elrepo() {
 		  echo "仅支持红帽系列发行版 CentOS/RedHat/Alma/Rocky/oracle "
 		  echo "升级Linux内核可提升系统性能和安全，建议有条件的尝试，生产环境谨慎升级！"
 		  anon_line
-		  read -e -p "确定继续吗？(Y/N): " choice
+		  read -e -p "${ANON_PS}确定继续吗？(Y/N): " choice
 
 		  case "$choice" in
 			[Yy])
@@ -12970,7 +12970,7 @@ clamav() {
 						;;
 					3)
 					  send_stats "自定义目录扫描"
-					  read -e -p "请输入要扫描的目录，用空格分隔（例如：/etc /var /usr /home /root）: " directories
+					  read -e -p "${ANON_PS}请输入要扫描的目录，用空格分隔（例如：/etc /var /usr /home /root）: " directories
 					  install_docker
 					  clamav_freshclam
 					  clamav_scan $directories
@@ -13623,7 +13623,7 @@ linux_trash() {
 		sleep 2
 		;;
 	  3)
-		read -e -p "输入要还原的文件名: " file_to_restore
+		read -e -p "${ANON_PS}输入要还原的文件名: " file_to_restore
 		if [ -e "$TRASH_DIR/$file_to_restore" ]; then
 		  mv "$TRASH_DIR/$file_to_restore" "$HOME/"
 		  echo "$file_to_restore 已还原到主目录。"
@@ -13632,7 +13632,7 @@ linux_trash() {
 		fi
 		;;
 	  4)
-		read -e -p "确认清空回收站？[y/n]: " confirm
+		read -e -p "${ANON_PS}确认清空回收站？[y/n]: " confirm
 		if [[ "$confirm" == "y" ]]; then
 		  trash-empty
 		  echo "回收站已清空。"
@@ -13660,7 +13660,7 @@ create_backup() {
 	echo "  - 备份单个目录: /var/www"
 	echo "  - 备份多个目录: /etc /home /var/log"
 	echo "  - 直接回车将使用默认目录 (/etc /usr /home)"
-	read -e -p "请输入要备份的目录（多个目录用空格分隔，直接回车则使用默认目录）：" input
+	read -e -p "${ANON_PS}请输入要备份的目录（多个目录用空格分隔，直接回车则使用默认目录）：" input
 
 	# 如果用户没有输入目录，则使用默认目录
 	if [ -z "$input" ]; then
@@ -13712,7 +13712,7 @@ create_backup() {
 restore_backup() {
 	send_stats "恢复备份"
 	# 选择要恢复的备份
-	read -e -p "请输入要恢复的备份文件名: " BACKUP_NAME
+	read -e -p "${ANON_PS}请输入要恢复的备份文件名: " BACKUP_NAME
 
 	# 检查备份文件是否存在
 	if [ ! -f "$BACKUP_DIR/$BACKUP_NAME" ]; then
@@ -13741,7 +13741,7 @@ list_backups() {
 delete_backup() {
 	send_stats "删除备份"
 
-	read -e -p "请输入要删除的备份文件名: " BACKUP_NAME
+	read -e -p "${ANON_PS}请输入要删除的备份文件名: " BACKUP_NAME
 
 	# 检查备份文件是否存在
 	if [ ! -f "$BACKUP_DIR/$BACKUP_NAME" ]; then
@@ -13782,7 +13782,7 @@ linux_backup() {
 			3) delete_backup ;;
 			*) break ;;
 		esac
-		read -e -p "按回车键继续..."
+		read -e -p "${ANON_PS}按回车键继续..."
 	done
 }
 
@@ -13816,7 +13816,7 @@ kj_ssh_read_host_port() {
 	local default_port="${3:-22}"
 
 	while true; do
-		read -e -p "$host_prompt" KJ_SSH_HOST
+		read -e -p "${ANON_PS}$host_prompt" KJ_SSH_HOST
 		if kj_ssh_validate_host "$KJ_SSH_HOST"; then
 			break
 		fi
@@ -13824,7 +13824,7 @@ kj_ssh_read_host_port() {
 	done
 
 	while true; do
-		read -e -p "$port_prompt" KJ_SSH_PORT
+		read -e -p "${ANON_PS}$port_prompt" KJ_SSH_PORT
 		KJ_SSH_PORT=${KJ_SSH_PORT:-$default_port}
 		if kj_ssh_validate_port "$KJ_SSH_PORT"; then
 			break
@@ -13843,7 +13843,7 @@ kj_ssh_read_host_user_port() {
 	kj_ssh_read_host_port "$host_prompt" "$port_prompt" "$default_port"
 
 	while true; do
-		read -e -p "$user_prompt" KJ_SSH_USER
+		read -e -p "${ANON_PS}$user_prompt" KJ_SSH_USER
 		KJ_SSH_USER=${KJ_SSH_USER:-$default_user}
 		if kj_ssh_validate_user "$KJ_SSH_USER"; then
 			break
@@ -13887,11 +13887,11 @@ kj_ssh_read_auth() {
 	echo "请选择身份验证方式:"
 	echo -e "${gl_kjlan}1.${gl_bai} 密码"
 	echo -e "${gl_kjlan}2.${gl_bai} 密钥"
-	read -e -p "请输入选择 (1/2): " auth_choice
+	read -e -p "${ANON_PS}请输入选择 (1/2): " auth_choice
 
 	case $auth_choice in
 		1)
-			read -s -p "请输入密码: " password_or_key
+			read -s -p "${ANON_PS}请输入密码: " password_or_key
 			echo
 			if [ -z "$password_or_key" ]; then
 				echo "错误: 密码不能为空。"
@@ -13932,7 +13932,7 @@ kj_ssh_read_auth() {
 kj_ssh_read_password() {
 	local prompt="${1:-请输入密码: }"
 	while true; do
-		read -e -s -p "$prompt" KJ_SSH_PASSWORD
+		read -e -s -p "${ANON_PS}$prompt" KJ_SSH_PASSWORD
 		echo
 		[ -n "$KJ_SSH_PASSWORD" ] && break
 		echo "错误: 密码不能为空。"
@@ -13943,7 +13943,7 @@ kj_ssh_read_port() {
 	local port_prompt="$1"
 	local default_port="${2:-22}"
 	while true; do
-		read -e -p "$port_prompt" KJ_SSH_PORT
+		read -e -p "${ANON_PS}$port_prompt" KJ_SSH_PORT
 		KJ_SSH_PORT=${KJ_SSH_PORT:-$default_port}
 		if kj_ssh_validate_port "$KJ_SSH_PORT"; then
 			return 0
@@ -13970,7 +13970,7 @@ add_connection() {
 	echo "  - 用户名: root"
 	echo "  - 端口: 22"
 	anon_line
-	read -e -p "请输入连接名称: " name
+	read -e -p "${ANON_PS}请输入连接名称: " name
 
 	kj_ssh_read_host_user_port "请输入IP地址: " "请输入用户名 (默认: root): " "请输入端口号 (默认: 22): " "root" "22"
 	if ! kj_ssh_read_auth "$KEY_DIR/$name.key"; then
@@ -13986,7 +13986,7 @@ add_connection() {
 # 删除连接
 delete_connection() {
 	send_stats "删除连接"
-	read -e -p "请输入要删除的连接编号: " num
+	read -e -p "${ANON_PS}请输入要删除的连接编号: " num
 
 	local connection=$(sed -n "${num}p" "$CONFIG_FILE")
 	if [[ -z "$connection" ]]; then
@@ -14008,7 +14008,7 @@ delete_connection() {
 # 使用连接
 use_connection() {
 	send_stats "使用连接"
-	read -e -p "请输入要使用的连接编号: " num
+	read -e -p "${ANON_PS}请输入要使用的连接编号: " num
 
 	local connection=$(sed -n "${num}p" "$CONFIG_FILE")
 	if [[ -z "$connection" ]]; then
@@ -14106,7 +14106,7 @@ list_partitions() {
 # 持久化挂载分区
 mount_partition() {
 	send_stats "挂载分区"
-	read -e -p "请输入要挂载的分区名称（例如 sda1）: " PARTITION
+	read -e -p "${ANON_PS}请输入要挂载的分区名称（例如 sda1）: " PARTITION
 
 	DEVICE="/dev/$PARTITION"
 	MOUNT_POINT="/mnt/$PARTITION"
@@ -14165,7 +14165,7 @@ mount_partition() {
 # 卸载分区
 unmount_partition() {
 	send_stats "卸载分区"
-	read -e -p "请输入要卸载的分区名称（例如 sda1）: " PARTITION
+	read -e -p "${ANON_PS}请输入要卸载的分区名称（例如 sda1）: " PARTITION
 
 	# 检查分区是否已经挂载
 	MOUNT_POINT=$(lsblk -o MOUNTPOINT | grep -w "$PARTITION")
@@ -14194,7 +14194,7 @@ list_mounted_partitions() {
 # 格式化分区
 format_partition() {
 	send_stats "格式化分区"
-	read -e -p "请输入要格式化的分区名称（例如 sda1）: " PARTITION
+	read -e -p "${ANON_PS}请输入要格式化的分区名称（例如 sda1）: " PARTITION
 
 	# 检查分区是否存在
 	if ! lsblk -o NAME | grep -w "$PARTITION" > /dev/null; then
@@ -14225,7 +14225,7 @@ format_partition() {
 	esac
 
 	# 确认格式化
-	read -e -p "确认格式化分区 /dev/$PARTITION 为 $FS_TYPE 吗？(y/n): " CONFIRM
+	read -e -p "${ANON_PS}确认格式化分区 /dev/$PARTITION 为 $FS_TYPE 吗？(y/n): " CONFIRM
 	if [ "$CONFIRM" != "y" ]; then
 		echo "操作已取消。"
 		return
@@ -14245,7 +14245,7 @@ format_partition() {
 # 检查分区状态
 check_partition() {
 	send_stats "检查分区状态"
-	read -e -p "请输入要检查的分区名称（例如 sda1）: " PARTITION
+	read -e -p "${ANON_PS}请输入要检查的分区名称（例如 sda1）: " PARTITION
 
 	# 检查分区是否存在
 	if ! lsblk -o NAME | grep -w "$PARTITION" > /dev/null; then
@@ -14282,7 +14282,7 @@ disk_manager() {
 			5) check_partition ;;
 			*) break ;;
 		esac
-		read -e -p "按回车键继续..."
+		read -e -p "${ANON_PS}按回车键继续..."
 	done
 }
 
@@ -14307,12 +14307,12 @@ add_task() {
 	echo "  - 远程目录: /backup/www"
 	echo "  - 端口号 (默认 22)"
 	anon_line
-	read -e -p "请输入任务名称: " name
-	read -e -p "请输入本地目录: " local_path
-	read -e -p "请输入远程目录: " remote_path
+	read -e -p "${ANON_PS}请输入任务名称: " name
+	read -e -p "${ANON_PS}请输入本地目录: " local_path
+	read -e -p "${ANON_PS}请输入远程目录: " remote_path
 
 	while true; do
-		read -e -p "请输入远程用户@IP: " remote
+		read -e -p "${ANON_PS}请输入远程用户@IP: " remote
 		if kj_ssh_parse_remote "$remote" "root"; then
 			remote="$KJ_SSH_REMOTE"
 			break
@@ -14331,7 +14331,7 @@ add_task() {
 	echo "请选择同步模式:"
 	echo -e "${gl_kjlan}1.${gl_bai} 标准模式 (-avz)"
 	echo -e "${gl_kjlan}2.${gl_bai} 删除目标文件 (-avz --delete)"
-	read -e -p "请选择 (1/2): " mode
+	read -e -p "${ANON_PS}请选择 (1/2): " mode
 	case $mode in
 		1) options="-avz" ;;
 		2) options="-avz --delete" ;;
@@ -14349,7 +14349,7 @@ add_task() {
 # 删除任务
 delete_task() {
 	send_stats "删除同步任务"
-	read -e -p "请输入要删除的任务编号: " num
+	read -e -p "${ANON_PS}请输入要删除的任务编号: " num
 
 	local task=$(sed -n "${num}p" "$CONFIG_FILE")
 	if [[ -z "$task" ]]; then
@@ -14388,7 +14388,7 @@ run_task() {
 
 	# 如果没有传入任务编号，提示用户输入
 	if [[ -z "$num" ]]; then
-		read -e -p "请输入要执行的任务编号: " num
+		read -e -p "${ANON_PS}请输入要执行的任务编号: " num
 	fi
 
 	local task=$(sed -n "${num}p" "$CONFIG_FILE")
@@ -14453,7 +14453,7 @@ run_task() {
 schedule_task() {
 	send_stats "添加同步定时任务"
 
-	read -e -p "请输入要定时同步的任务编号: " num
+	read -e -p "${ANON_PS}请输入要定时同步的任务编号: " num
 	if ! [[ "$num" =~ ^[0-9]+$ ]]; then
 		echo "错误: 请输入有效的任务编号！"
 		return
@@ -14463,7 +14463,7 @@ schedule_task() {
 	echo "1) 每小时执行一次"
 	echo "2) 每天执行一次"
 	echo "3) 每周执行一次"
-	read -e -p "请输入选项 (1/2/3): " interval
+	read -e -p "${ANON_PS}请输入选项 (1/2/3): " interval
 
 	local random_minute=$(shuf -i 0-59 -n 1)  # 生成 0-59 之间的随机分钟数
 	local cron_time=""
@@ -14499,7 +14499,7 @@ view_tasks() {
 # 删除定时任务
 delete_task_schedule() {
 	send_stats "删除同步定时任务"
-	read -e -p "请输入要删除的任务编号: " num
+	read -e -p "${ANON_PS}请输入要删除的任务编号: " num
 	if ! [[ "$num" =~ ^[0-9]+$ ]]; then
 		echo "错误: 请输入有效的任务编号！"
 		return
@@ -14541,7 +14541,7 @@ rsync_manager() {
 			0) break ;;
 			*) echo "无效的选择，请重试。" ;;
 		esac
-		read -e -p "按回车键继续..."
+		read -e -p "${ANON_PS}按回车键继续..."
 	done
 }
 
@@ -14947,13 +14947,13 @@ linux_tools() {
 
 		  41)
 			  clear
-			  read -e -p "请输入安装的工具名（wget curl sudo htop）: " installname
+			  read -e -p "${ANON_PS}请输入安装的工具名（wget curl sudo htop）: " installname
 			  install $installname
 			  send_stats "安装指定软件"
 			  ;;
 		  42)
 			  clear
-			  read -e -p "请输入卸载的工具名（htop ufw tmux cmatrix）: " removename
+			  read -e -p "${ANON_PS}请输入卸载的工具名（htop ufw tmux cmatrix）: " removename
 			  remove $removename
 			  send_stats "卸载指定软件"
 			  ;;
@@ -15047,7 +15047,7 @@ docker_ssh_migration() {
 
 		echo -e "${gl_kjlan}正在备份 Docker 容器...${gl_bai}"
 		docker ps --format '{{.Names}}'
-		read -e -p  "请输入要备份的容器名（多个空格分隔，回车备份全部运行中容器）: " containers
+		read -e -p  "${ANON_PS}请输入要备份的容器名（多个空格分隔，回车备份全部运行中容器）: " containers
 
 		install tar jq gzip
 		install_docker
@@ -15084,7 +15084,7 @@ docker_ssh_migration() {
 				local project_name=$(docker inspect "$c" | jq -r '.[0].Config.Labels["com.docker.compose.project"] // empty')
 
 				if [ -z "$project_dir" ]; then
-					read -e -p  "未检测到 compose 目录，请手动输入路径: " project_dir
+					read -e -p  "${ANON_PS}未检测到 compose 目录，请手动输入路径: " project_dir
 				fi
 
 				# 如果该 Compose 项目已经打包过，跳过
@@ -15157,7 +15157,7 @@ docker_ssh_migration() {
 	restore_docker() {
 
 		send_stats "Docker还原"
-		read -e -p  "请输入要还原的备份目录: " BACKUP_DIR
+		read -e -p  "${ANON_PS}请输入要还原的备份目录: " BACKUP_DIR
 		[[ ! -d "$BACKUP_DIR" ]] && { echo -e "${gl_hong}备份目录不存在${gl_bai}"; return; }
 
 		echo -e "${gl_kjlan}开始执行还原操作...${gl_bai}"
@@ -15172,7 +15172,7 @@ docker_ssh_migration() {
 				project_name=$(basename "$f" | sed 's/backup_type_//')
 				path_file="$BACKUP_DIR/compose_path_${project_name}.txt"
 				[[ -f "$path_file" ]] && original_path=$(cat "$path_file") || original_path=""
-				[[ -z "$original_path" ]] && read -e -p  "未找到原始路径，请输入还原目录路径: " original_path
+				[[ -z "$original_path" ]] && read -e -p  "${ANON_PS}未找到原始路径，请输入还原目录路径: " original_path
 
 				# 检查该 compose 项目的容器是否已经在运行
 				running_count=$(docker ps --filter "label=com.docker.compose.project=$project_name" --format '{{.Names}}' | wc -l)
@@ -15181,8 +15181,8 @@ docker_ssh_migration() {
 					continue
 				fi
 
-				read -e -p  "确认还原 Compose 项目 [$project_name] 到路径 [$original_path] ? (y/n): " confirm
-				[[ "$confirm" != "y" ]] && read -e -p  "请输入新的还原路径: " original_path
+				read -e -p  "${ANON_PS}确认还原 Compose 项目 [$project_name] 到路径 [$original_path] ? (y/n): " confirm
+				[[ "$confirm" != "y" ]] && read -e -p  "${ANON_PS}请输入新的还原路径: " original_path
 
 				mkdir -p "$original_path"
 				tar -xzf "$BACKUP_DIR/compose_project_${project_name}.tar.gz" -C "$original_path"
@@ -15276,7 +15276,7 @@ docker_ssh_migration() {
 	migrate_docker() {
 		send_stats "Docker迁移"
 		install jq
-		read -e -p  "请输入要迁移的备份目录: " BACKUP_DIR
+		read -e -p  "${ANON_PS}请输入要迁移的备份目录: " BACKUP_DIR
 		[[ ! -d "$BACKUP_DIR" ]] && { echo -e "${gl_hong}备份目录不存在${gl_bai}"; return; }
 
 		kj_ssh_read_host_user_port "目标服务器IP: " "目标服务器SSH用户名 [默认root]: " "目标服务器SSH端口 [默认22]: " "root" "22"
@@ -15299,7 +15299,7 @@ docker_ssh_migration() {
 	# ----------------------------
 	delete_backup() {
 		send_stats "Docker备份文件删除"
-		read -e -p  "请输入要删除的备份目录: " BACKUP_DIR
+		read -e -p  "${ANON_PS}请输入要删除的备份目录: " BACKUP_DIR
 		[[ ! -d "$BACKUP_DIR" ]] && { echo -e "${gl_hong}备份目录不存在${gl_bai}"; return; }
 		rm -rf "$BACKUP_DIR"
 		echo -e "${gl_lv}已删除备份: ${BACKUP_DIR}${gl_bai}"
@@ -15326,7 +15326,7 @@ docker_ssh_migration() {
 			anon_line
 			echo -e "0. 返回上一级选单"
 			anon_line
-			read -e -p  "请选择: " choice
+			read -e -p  "${ANON_PS}请选择: " choice
 			case $choice in
 				1) backup_docker ;;
 				2) migrate_docker ;;
@@ -15462,13 +15462,13 @@ linux_docker() {
 				  case $sub_choice in
 					  1)
 						  send_stats "创建网络"
-						  read -e -p "设置新网络名: " dockernetwork
+						  read -e -p "${ANON_PS}设置新网络名: " dockernetwork
 						  docker network create $dockernetwork
 						  ;;
 					  2)
 						  send_stats "加入网络"
-						  read -e -p "加入网络名: " dockernetwork
-						  read -e -p "那些容器加入该网络（多个容器名请用空格分隔）: " dockernames
+						  read -e -p "${ANON_PS}加入网络名: " dockernetwork
+						  read -e -p "${ANON_PS}那些容器加入该网络（多个容器名请用空格分隔）: " dockernames
 
 						  for dockername in $dockernames; do
 							  docker network connect $dockernetwork $dockername
@@ -15476,8 +15476,8 @@ linux_docker() {
 						  ;;
 					  3)
 						  send_stats "加入网络"
-						  read -e -p "退出网络名: " dockernetwork
-						  read -e -p "那些容器退出该网络（多个容器名请用空格分隔）: " dockernames
+						  read -e -p "${ANON_PS}退出网络名: " dockernetwork
+						  read -e -p "${ANON_PS}那些容器退出该网络（多个容器名请用空格分隔）: " dockernames
 
 						  for dockername in $dockernames; do
 							  docker network disconnect $dockernetwork $dockername
@@ -15487,7 +15487,7 @@ linux_docker() {
 
 					  4)
 						  send_stats "删除网络"
-						  read -e -p "请输入要删除的网络名: " dockernetwork
+						  read -e -p "${ANON_PS}请输入要删除的网络名: " dockernetwork
 						  docker network rm $dockernetwork
 						  ;;
 
@@ -15518,12 +15518,12 @@ linux_docker() {
 				  case $sub_choice in
 					  1)
 						  send_stats "新建卷"
-						  read -e -p "设置新卷名: " dockerjuan
+						  read -e -p "${ANON_PS}设置新卷名: " dockerjuan
 						  docker volume create $dockerjuan
 
 						  ;;
 					  2)
-						  read -e -p "输入删除卷名（多个卷名请用空格分隔）: " dockerjuans
+						  read -e -p "${ANON_PS}输入删除卷名（多个卷名请用空格分隔）: " dockerjuans
 
 						  for dockerjuan in $dockerjuans; do
 							  docker volume rm $dockerjuan
@@ -17919,7 +17919,7 @@ linux_test() {
 		  15)
 			  clear
 			  send_stats "nxtrace指定IP回程测试脚本"
-			  echo "可参考的IP列表"
+			  anon_title "可参考的IP列表"
 			  anon_line
 			  echo "北京电信: 219.141.136.12"
 			  echo "北京联通: 202.106.50.1"
@@ -17937,7 +17937,7 @@ linux_test() {
 			  echo "湖南联通: 42.48.16.100"
 			  echo "湖南移动: 39.134.254.6"
 			  anon_line
-			  read -e -p "输入一个指定IP: " testip
+			  read -e -p "${ANON_PS}输入一个指定IP: " testip
 			  curl nxtrace.org/nt |bash
 			  nexttrace $testip
 			  ;;
@@ -18018,7 +18018,7 @@ oracle_open_firewall() {
 	# anon-tool: 解除甲骨文云系统防火墙
 	root_use
 	echo -e "${gl_huang}将清空系统防火墙规则并放行全部端口（iptables / firewalld / ufw），重启后依然有效${gl_bai}"
-	read -e -p "确定继续吗？(Y/N): " choice
+	read -e -p "${ANON_PS}确定继续吗？(Y/N): " choice
 	case "$choice" in
 		[Yy]) ;;
 		*) echo "已取消"; return ;;
@@ -18064,7 +18064,7 @@ linux_Oracle() {
 		  1)
 			  clear
 			  echo "活跃脚本: CPU占用10-20% 内存占用20% "
-			  read -e -p "确定安装吗？(Y/N): " choice
+			  read -e -p "${ANON_PS}确定安装吗？(Y/N): " choice
 			  case "$choice" in
 				[Yy])
 
@@ -18077,16 +18077,16 @@ linux_Oracle() {
 				  local DEFAULT_SPEEDTEST_INTERVAL=120
 
 				  # 提示用户输入CPU核心数和占用百分比，如果回车则使用默认值
-				  read -e -p "请输入CPU核心数 [默认: $DEFAULT_CPU_CORE]: " cpu_core
+				  read -e -p "${ANON_PS}请输入CPU核心数 [默认: $DEFAULT_CPU_CORE]: " cpu_core
 				  local cpu_core=${cpu_core:-$DEFAULT_CPU_CORE}
 
-				  read -e -p "请输入CPU占用百分比范围（例如10-20） [默认: $DEFAULT_CPU_UTIL]: " cpu_util
+				  read -e -p "${ANON_PS}请输入CPU占用百分比范围（例如10-20） [默认: $DEFAULT_CPU_UTIL]: " cpu_util
 				  local cpu_util=${cpu_util:-$DEFAULT_CPU_UTIL}
 
-				  read -e -p "请输入内存占用百分比 [默认: $DEFAULT_MEM_UTIL]: " mem_util
+				  read -e -p "${ANON_PS}请输入内存占用百分比 [默认: $DEFAULT_MEM_UTIL]: " mem_util
 				  local mem_util=${mem_util:-$DEFAULT_MEM_UTIL}
 
-				  read -e -p "请输入Speedtest间隔时间（秒） [默认: $DEFAULT_SPEEDTEST_INTERVAL]: " speedtest_interval
+				  read -e -p "${ANON_PS}请输入Speedtest间隔时间（秒） [默认: $DEFAULT_SPEEDTEST_INTERVAL]: " speedtest_interval
 				  local speedtest_interval=${speedtest_interval:-$DEFAULT_SPEEDTEST_INTERVAL}
 
 				  # 运行Docker容器
@@ -18120,12 +18120,12 @@ linux_Oracle() {
 		  echo "重装系统"
 		  anon_line
 		  echo -e "${gl_hong}注意: ${gl_bai}重装有风险失联，不放心者慎用。重装预计花费15分钟，请提前备份数据。"
-		  read -e -p "确定继续吗？(Y/N): " choice
+		  read -e -p "${ANON_PS}确定继续吗？(Y/N): " choice
 
 		  case "$choice" in
 			[Yy])
 			  while true; do
-				read -e -p "请选择要重装的系统:  1. Debian12 | 2. Ubuntu20.04 : " sys_choice
+				read -e -p "${ANON_PS}请选择要重装的系统:  1. Debian12 | 2. Ubuntu20.04 : " sys_choice
 
 				case "$sys_choice" in
 				  1)
@@ -18142,7 +18142,7 @@ linux_Oracle() {
 				esac
 			  done
 
-			  read -e -p "请输入你重装后的密码: " vpspasswd
+			  read -e -p "${ANON_PS}请输入你重装后的密码: " vpspasswd
 			  install wget
 			  bash <(wget --no-check-certificate -qO- "${gh_proxy}raw.githubusercontent.com/MoeClub/Note/master/InstallNET.sh") $xitong -v 64 -p $vpspasswd -port 22
 			  send_stats "甲骨文云重装系统脚本"
@@ -19253,7 +19253,7 @@ ldnmp_backup_menu() {
 	[[ "$name" =~ ^web_[0-9]{14}\.tar\.gz$ ]] || return 1
 	archive="/home/$name"
 	echo "备份已创建: $archive"
-	read -r -p "传送这份备份到远程服务器以迁移站点？(y/N): " choice || return 0
+	read -r -p "${ANON_PS}传送这份备份到远程服务器以迁移站点？(y/N): " choice || return 0
 	[[ "$choice" == [Yy] ]] || return 0
 	kj_ssh_read_host_port "请输入远端服务器地址: " "目标服务器 SSH 端口 [默认22]: " 22
 	remote=$KJ_SSH_HOST
@@ -19272,18 +19272,18 @@ ldnmp_restore_menu() {
 		-regex '.*/web_[0-9]{14}\.tar\.gz' -printf '%f\n' | sort -r)
 	[ "${#backups[@]}" -gt 0 ] || { echo "没有找到可还原的站点备份。" >&2; return 1; }
 	printf '%s\n' "${backups[@]}"
-	read -r -p "输入备份文件名，回车选最新，输入 0 取消: " name || return 130
+	read -r -p "${ANON_PS}输入备份文件名，回车选最新，输入 0 取消: " name || return 130
 	[ "$name" != 0 ] || return 130
 	name=${name:-${backups[0]}}
 	name=${name#/home/}
 	printf '%s\n' "${backups[@]}" | grep -Fxq -- "$name" || { echo "找不到所选站点备份。" >&2; return 1; }
 	if ! grep -Eq '"runningServices"[[:space:]]*:[[:space:]]*"[^"]+"' "/home/$name.kpanel.json" 2>/dev/null; then
 		echo "这份备份没有记录原环境运行的服务。"
-		read -r -p "仅启动 Nginx？(y/N，默认按备份的 Compose 启动): " choice || return 130
+		read -r -p "${ANON_PS}仅启动 Nginx？(y/N，默认按备份的 Compose 启动): " choice || return 130
 		if [[ "$choice" == [Yy] ]]; then profile=nginx; fi
 	fi
 	echo "将使用 $name 还原站点数据。已有环境会暂停并保留恢复副本。"
-	read -r -p "确认使用可信备份并继续？(y/N): " choice || return 130
+	read -r -p "${ANON_PS}确认使用可信备份并继续？(y/N): " choice || return 130
 	[[ "$choice" == [Yy] ]] || return 130
 	if [ ! -d /home/web ]; then
 		install_dependency && install_docker && install_certbot || return 1
@@ -19320,14 +19320,14 @@ ldnmp_environment_menu() {
 			4) web_security ;;
 			5) web_optimization ;;
 			6)
-				read -e -p "更新组件 (nginx/mysql/php/redis/all): " component
-				read -e -p "目标版本（默认 latest）: " version
+				read -e -p "${ANON_PS}更新组件 (nginx/mysql/php/redis/all): " component
+				read -e -p "${ANON_PS}目标版本（默认 latest）: " version
 				kpanel_ldnmp_run update ldnmp_update_action "$component" "${version:-latest}" false || action_rc=$?
 				;;
 			7) ldnmp_backup_menu || action_rc=$? ;;
 			8) ldnmp_restore_menu || action_rc=$? ;;
 			9)
-				read -e -p "输入 DELETE 确认卸载 LDNMP 环境: " confirmation
+				read -e -p "${ANON_PS}输入 DELETE 确认卸载 LDNMP 环境: " confirmation
 				[ "$confirmation" = DELETE ] && ldnmp_uninstall_action true
 				;;
 			0) return 0 ;;
@@ -19901,7 +19901,7 @@ linux_ldnmp() {
 	  echo -e "[${gl_huang}1/6${gl_bai}] 上传PHP源码"
 	  anon_line
 	  echo "目前只允许上传zip格式的源码包，请将源码包放到/home/web/html/${yuming}目录下"
-	  read -e -p "也可以输入下载链接，远程下载源码包，直接回车将跳过远程下载： " url_download
+	  read -e -p "${ANON_PS}也可以输入下载链接，远程下载源码包，直接回车将跳过远程下载： " url_download
 
 	  if [ -n "$url_download" ]; then
 		  wget "$url_download"
@@ -19916,7 +19916,7 @@ linux_ldnmp() {
 	  # find "$(realpath .)" -name "index.php" -print
 	  find "$(realpath .)" -name "index.php" -print | xargs -I {} dirname {}
 
-	  read -e -p "请输入index.php的路径，类似（/home/web/html/$yuming/wordpress/）： " index_lujing
+	  read -e -p "${ANON_PS}请输入index.php的路径，类似（/home/web/html/$yuming/wordpress/）： " index_lujing
 
 	  sed -i "s#root /var/www/html/$yuming/#root $index_lujing#g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
 	  sed -i "s#/home/web/#/var/www/#g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
@@ -19924,7 +19924,7 @@ linux_ldnmp() {
 	  clear
 	  echo -e "[${gl_huang}3/6${gl_bai}] 请选择PHP版本"
 	  anon_line
-	  read -e -p "1. php最新版 | 2. php7.4 : " pho_v
+	  read -e -p "${ANON_PS}1. php最新版 | 2. php7.4 : " pho_v
 	  case "$pho_v" in
 		1)
 		  sed -i "s#php:9000#php:9000#g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
@@ -19964,14 +19964,14 @@ linux_ldnmp() {
 	  clear
 	  echo -e "[${gl_huang}6/6${gl_bai}] 数据库管理"
 	  anon_line
-	  read -e -p "1. 我搭建新站        2. 我搭建老站有数据库备份： " use_db
+	  read -e -p "${ANON_PS}1. 我搭建新站        2. 我搭建老站有数据库备份： " use_db
 	  case $use_db in
 		  1)
 			  echo
 			  ;;
 		  2)
 			  echo "数据库备份必须是.gz结尾的压缩包。请放到/home/目录下，支持宝塔/1panel备份数据导入。"
-			  read -e -p "也可以输入下载链接，远程下载备份数据，直接回车将跳过远程下载： " url_download_db
+			  read -e -p "${ANON_PS}也可以输入下载链接，远程下载备份数据，直接回车将跳过远程下载： " url_download_db
 
 			  cd /home/
 			  if [ -n "$url_download_db" ]; then
@@ -20022,7 +20022,7 @@ linux_ldnmp() {
 	  add_yuming || return 1
 	  reverseproxy="${KJ_WEB_REDIRECT_TARGET:-}"
 	  if [ -z "$reverseproxy" ]; then
-		read -e -p "请输入跳转域名: " reverseproxy || return 1
+		read -e -p "${ANON_PS}请输入跳转域名: " reverseproxy || return 1
 	  fi
 	  nginx_install_status || return 1
 
@@ -20073,7 +20073,7 @@ linux_ldnmp() {
 	  echo "开始部署 $webname"
 	  add_yuming
 	  echo -e "域名格式: ${gl_huang}google.com${gl_bai}"
-	  read -e -p "请输入你的反代域名: " fandai_yuming
+	  read -e -p "${ANON_PS}请输入你的反代域名: " fandai_yuming
 	  nginx_install_status
 
 	  install_ssltls
@@ -20207,7 +20207,7 @@ linux_ldnmp() {
 	  echo -e "[${gl_huang}1/2${gl_bai}] 上传静态源码"
 	  anon_line
 	  echo "目前只允许上传zip格式的源码包，请将源码包放到/home/web/html/${yuming}目录下"
-	  read -e -p "也可以输入下载链接，远程下载源码包，直接回车将跳过远程下载： " url_download
+	  read -e -p "${ANON_PS}也可以输入下载链接，远程下载源码包，直接回车将跳过远程下载： " url_download
 
 	  if [ -n "$url_download" ]; then
 		  wget "$url_download"
@@ -20222,7 +20222,7 @@ linux_ldnmp() {
 	  # find "$(realpath .)" -name "index.html" -print
 	  find "$(realpath .)" -name "index.html" -print | xargs -I {} dirname {}
 
-	  read -e -p "请输入index.html的路径，类似（/home/web/html/$yuming/index/）： " index_lujing
+	  read -e -p "${ANON_PS}请输入index.html的路径，类似（/home/web/html/$yuming/index/）： " index_lujing
 
 	  sed -i "s#root /var/www/html/$yuming/#root $index_lujing#g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
 	  sed -i "s#/home/web/#/var/www/#g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}"
@@ -20256,8 +20256,8 @@ linux_ldnmp() {
 	33)
 	  clear
 	  send_stats "定时远程备份"
-	  read -e -p "输入远程服务器IP: " useip
-	  read -e -p "输入远程服务器密码: " usepasswd
+	  read -e -p "${ANON_PS}输入远程服务器IP: " useip
+	  read -e -p "${ANON_PS}输入远程服务器密码: " usepasswd
 
 	  cd ~
 	  wget -O ${useip}_beifen.sh ${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/beifen.sh > /dev/null 2>&1
@@ -20273,12 +20273,12 @@ linux_ldnmp() {
 	  case $dingshi in
 		  1)
 			  check_crontab_installed
-			  read -e -p "选择每周备份的星期几 (0-6，0代表星期日): " weekday
+			  read -e -p "${ANON_PS}选择每周备份的星期几 (0-6，0代表星期日): " weekday
 			  (crontab -l ; echo "0 0 * * $weekday ./${useip}_beifen.sh") | crontab - > /dev/null 2>&1
 			  ;;
 		  2)
 			  check_crontab_installed
-			  read -e -p "选择每天备份的时间（小时，0-23）: " hour
+			  read -e -p "${ANON_PS}选择每天备份的时间（小时，0-23）: " hour
 			  (crontab -l ; echo "0 $hour * * * ./${useip}_beifen.sh") | crontab - > /dev/null 2>&1
 			  ;;
 		  *)
@@ -20355,7 +20355,7 @@ linux_ldnmp() {
 
 			  2)
 			  local ldnmp_pods="mysql"
-			  read -e -p "请输入${ldnmp_pods}版本号 （如: 8.0 8.3 8.4 9.0）（回车获取最新版）: " version
+			  read -e -p "${ANON_PS}请输入${ldnmp_pods}版本号 （如: 8.0 8.3 8.4 9.0）（回车获取最新版）: " version
 			  local version=${version:-latest}
 
 			  cd /home/web/
@@ -20372,7 +20372,7 @@ linux_ldnmp() {
 				  ;;
 			  3)
 			  local ldnmp_pods="php"
-			  read -e -p "请输入${ldnmp_pods}版本号 （如: 7.4 8.0 8.1 8.2 8.3）（回车获取最新版）: " version
+			  read -e -p "${ANON_PS}请输入${ldnmp_pods}版本号 （如: 7.4 8.0 8.1 8.2 8.3）（回车获取最新版）: " version
 			  local version=${version:-8.3}
 			  cd /home/web/
 			  cp /home/web/docker-compose.yml /home/web/docker-compose1.yml
@@ -20561,15 +20561,15 @@ moltbot_menu() {
 		local running_status=$(get_running_status)
 		local update_message=$(check_openclaw_update)
 
-		printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== OpenClaw 应用管理 ==========" "${gl_bai:-}"
-		printf ' %b终端执行 %b%s%b 快速进入菜单%b\n' "$gl_hui" "$gl_kjlan" 'k claw' "$gl_hui" "$gl_bai"
+		anon_title "OpenClaw 应用管理"
+		printf ' %b终端执行 %b%s%b 快速进入菜单%b\n' "$gl_hui" "$gl_kjlan" 'anon claw' "$gl_hui" "$gl_bai"
 		printf ' 安装状态：%b    运行状态：%b\n' "$install_status" "$running_status"
 		[ -z "$update_message" ] || printf ' %b\n' "$update_message"
-		printf '%b%s%b\n' "${gl_kjlan:-}" '-------------------------------------------------' "${gl_bai:-}"
+		anon_line
 		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" "${gl_lv:-}" "安装" "${gl_bai:-}"
 		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" "${gl_lv:-}" "启动" "${gl_bai:-}"
 		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 3 "${gl_bai:-}" "${gl_huang:-}" "停止" "${gl_bai:-}"
-		printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+		anon_line
 		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 4 "${gl_bai:-}" '' "状态日志查看" "${gl_bai:-}"
 		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 5 "${gl_bai:-}" '' "换模型" "${gl_bai:-}"
 		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 6 "${gl_bai:-}" '' "API管理" "${gl_bai:-}"
@@ -20584,13 +20584,13 @@ moltbot_menu() {
 		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 15 "${gl_bai:-}" '' "记忆/Memory" "${gl_bai:-}"
 		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 16 "${gl_bai:-}" '' "权限管理" "${gl_bai:-}"
 		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 17 "${gl_bai:-}" '' "多智能体管理" "${gl_bai:-}"
-		printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+		anon_line
 		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 18 "${gl_bai:-}" '' "备份与还原" "${gl_bai:-}"
 		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 19 "${gl_bai:-}" "${gl_huang:-}" "更新" "${gl_bai:-}"
 		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 20 "${gl_bai:-}" "${gl_hong:-}" "卸载" "${gl_bai:-}"
-		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级选单" "${gl_bai:-}"
-		printf '%b%s%b\n' "${gl_kjlan:-}" '-------------------------------------------------' "${gl_bai:-}"
-		printf '%b请输入选项并回车: %b' "$gl_kjlan" "$gl_bai"
+		printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级选单" "${gl_bai:-}"
+		anon_line
+		printf '\033[1;38;5;81m»\033[0m 请输入选项并回车: '
 	}
 
 
@@ -21331,20 +21331,20 @@ EOF
 
 	add-openclaw-provider-interactive() {
 		send_stats "OpenClaw API添加"
-		echo "=== 交互式添加 OpenClaw Provider (全量模型) ==="
+		anon_title "交互式添加 OpenClaw Provider (全量模型)"
 
 		# 1. Provider 名称
-		read -erp "请输入 Provider 名称 (如: deepseek): " provider_name
+		read -erp "${ANON_PS}请输入 Provider 名称 (如: deepseek): " provider_name
 		while [[ -z "$provider_name" ]]; do
 			echo "❌ Provider 名称不能为空"
-			read -erp "请输入 Provider 名称: " provider_name
+			read -erp "${ANON_PS}请输入 Provider 名称: " provider_name
 		done
 
 		# 2. Base URL
-		read -erp "请输入 Base URL (如: https://api.xxx.com/v1): " base_url
+		read -erp "${ANON_PS}请输入 Base URL (如: https://api.xxx.com/v1): " base_url
 		while [[ -z "$base_url" ]]; do
 			echo "❌ Base URL 不能为空"
-			read -erp "请输入 Base URL: " base_url
+			read -erp "${ANON_PS}请输入 Base URL: " base_url
 		done
 		base_url="${base_url%/}"
 
@@ -21386,11 +21386,11 @@ PY_MODELS
 				return 1
 			fi
 		else
-			read -rsp "请输入 API Key (输入不显示): " api_key
+			read -rsp "${ANON_PS}请输入 API Key (输入不显示): " api_key
 			echo
 			while [[ -z "$api_key" ]]; do
 				echo "❌ API Key 不能为空"
-				read -rsp "请输入 API Key: " api_key
+				read -rsp "${ANON_PS}请输入 API Key: " api_key
 				echo
 			done
 		fi
@@ -21411,7 +21411,7 @@ PY_MODELS
 			if [[ -n "$available_models" ]]; then
 				model_count=$(echo "$available_models" | wc -l)
 				echo "✅ 发现 $model_count 个可用模型："
-				printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+				anon_line
 				# 全部显示，带序号
 				i=1
 				model_list=()
@@ -21420,13 +21420,13 @@ PY_MODELS
 					model_list+=("$model")
 					((i++))
 				done <<< "$available_models"
-				printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+				anon_line
 			fi
 		fi
 
 		# 5. 选择默认模型
 		echo
-		read -erp "请输入默认 Model ID (或序号，留空则使用第一个): " input_model
+		read -erp "${ANON_PS}请输入默认 Model ID (或序号，留空则使用第一个): " input_model
 
 		if [[ -z "$input_model" && -n "$available_models" ]]; then
 			default_model=$(echo "$available_models" | head -1)
@@ -21440,7 +21440,7 @@ PY_MODELS
 
 		# 6. 确认信息
 		echo
-		echo "====== 确认信息 ======"
+		anon_title "确认信息"
 		echo "Provider    : $provider_name"
 		echo "Base URL    : $base_url"
 		if [ "$key_is_ref" = true ]; then
@@ -21450,9 +21450,9 @@ PY_MODELS
 		fi
 		echo "默认模型    : $default_model"
 		echo "模型总数    : $model_count"
-		echo "======================"
+		anon_line
 
-		read -erp "是否同时添加其他所有可用模型？(y/N): " confirm
+		read -erp "${ANON_PS}是否同时添加其他所有可用模型？(y/N): " confirm
 
 		install jq
 		if [[ "$confirm" =~ ^[Yy]$ ]]; then
@@ -21617,7 +21617,7 @@ sync-openclaw-provider-interactive() {
 		return 1
 	fi
 
-	read -erp "请输入要同步的 API 名称(provider)，直接回车同步全部: " provider_name
+	read -erp "${ANON_PS}请输入要同步的 API 名称(provider)，直接回车同步全部: " provider_name
 	if [ -z "$provider_name" ]; then
 		if sync_openclaw_api_models; then
 			start_gateway
@@ -21879,7 +21879,7 @@ fix-openclaw-provider-protocol-interactive() {
 		return 1
 	fi
 
-	read -erp "请输入要切换协议的 API 名称(provider): " provider_name
+	read -erp "${ANON_PS}请输入要切换协议的 API 名称(provider): " provider_name
 	if [ -z "$provider_name" ]; then
 		echo "❌ provider 名称不能为空"
 		break_end
@@ -21965,7 +21965,7 @@ PY
 			return 1
 		fi
 
-		read -erp "请输入要删除的 API 名称(provider): " provider_name
+		read -erp "${ANON_PS}请输入要删除的 API 名称(provider): " provider_name
 		if [ -z "$provider_name" ]; then
 			send_stats "OpenClaw API删除取消"
 			echo "❌ provider 名称不能为空"
@@ -22161,23 +22161,23 @@ PY
 		echo ""
 		echo -e "${gl_huang}提示：复制链接到浏览器打开即可访问${gl_bai}"
 		echo ""
-		read -erp "按回车键返回..." dummy
+		read -erp "${ANON_PS}按回车键返回..." dummy
 	}
 
 	openclaw_api_manage_menu() {
 		send_stats "OpenClaw API入口"
 		while true; do
 			clear
-			printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== OpenClaw API 管理 ==========" "${gl_bai:-}"
+			anon_title "OpenClaw API 管理"
 			openclaw_api_manage_list
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			anon_line
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" '' "添加API" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" '' "同步API供应商模型列表" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 3 "${gl_bai:-}" '' "切换 API 类型（completions / responses）" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 4 "${gl_bai:-}" "${gl_hong:-}" "删除API" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 5 "${gl_bai:-}" '' "API 厂商推荐" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "退出" "${gl_bai:-}"
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "退出" "${gl_bai:-}"
+			anon_line
 			read -erp "$(printf '%b%s%b' "${gl_kjlan:-}" "请输入你的选择: " "${gl_bai:-}")" api_choice
 
 			case "$api_choice" in
@@ -22523,8 +22523,8 @@ PYTHON_EOF
 				echo "--- 模型管理 ---"
 				echo "当前可用模型:"
 				jq -r '.agents.defaults.models | if type == "object" then keys[] else .[] end' "$oc_config" 2>/dev/null | sed '/^\s*$/d'
-				printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
-				read -e -p "请输入要设置的模型名称 (例如 openrouter/openai/gpt-4o)（输入 0 退出）： " selected_model
+				anon_line
+				read -e -p "${ANON_PS}请输入要设置的模型名称 (例如 openrouter/openai/gpt-4o)（输入 0 退出）： " selected_model
 
 				if [ "$selected_model" = "0" ]; then
 					echo "操作已取消，正在退出..."
@@ -22842,12 +22842,12 @@ PYTHON_EOF
 		send_stats "插件管理"
 		while true; do
 			clear
-			printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== 插件管理 (安装/删除) ==========" "${gl_bai:-}"
+			anon_title "插件管理 (安装/删除)"
 			echo "当前插件列表:"
 			openclaw plugins list
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			anon_line
 			echo "推荐的常用插件 ID (直接复制括号内的 ID 即可):"
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			anon_line
 			echo "📱 通讯渠道:"
 			echo "  - [feishu]       	# 飞书/Lark 集成"
 			echo "  - [telegram]     	# Telegram 机器人"
@@ -22865,17 +22865,17 @@ PYTHON_EOF
 			echo "  - [lobster]      	# 审批流 (带人工确认)"
 			echo "  - [voice-call]   	# 语音通话能力"
 			echo "  - [nostr]        	# 加密隐私聊天"
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			anon_line
 
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" "${gl_lv:-}" "安装/启用插件" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" "${gl_hong:-}" "删除/禁用插件" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回" "${gl_bai:-}"
+			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回" "${gl_bai:-}"
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请选择操作：" "${gl_bai:-}")" plugin_action
 
 			[ "$plugin_action" = "0" ] && break
 			[ -z "$plugin_action" ] && continue
 
-			read -e -p "请输入插件 ID（空格分隔，输入 0 退出）： " raw_input
+			read -e -p "${ANON_PS}请输入插件 ID（空格分隔，输入 0 退出）： " raw_input
 			[ "$raw_input" = "0" ] && break
 			[ -z "$raw_input" ] && continue
 
@@ -22952,7 +22952,7 @@ PYTHON_EOF
 			done
 
 			echo ""
-			echo "====== 操作汇总 ======"
+			anon_title "操作汇总"
 			echo "✅ 成功:$success_list"
 			[ -n "$failed_list" ] && echo "❌ 失败:$failed_list"
 			[ -n "$skipped_list" ] && echo "⏭️ 跳过:$skipped_list"
@@ -22970,10 +22970,10 @@ PYTHON_EOF
 		send_stats "技能管理"
 		while true; do
 			clear
-			printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== 技能管理 (安装/删除) ==========" "${gl_bai:-}"
+			anon_title "技能管理 (安装/删除)"
 			echo "当前已安装技能:"
 			openclaw skills list
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			anon_line
 
 			# 输出推荐的实用技能列表
 			echo "推荐的实用技能（可直接复制名称输入）："
@@ -22991,17 +22991,17 @@ PYTHON_EOF
 			echo "video-frames       # 视频抽帧与短片剪辑 (ffmpeg 驱动)"
 			echo "openai-whisper     # 本地音频转文字 (离线隐私保护)"
 			echo "coding-agent       # 自动运行 Claude Code/Codex 等编程助手"
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			anon_line
 
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" "${gl_lv:-}" "安装技能" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" "${gl_hong:-}" "删除技能" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回" "${gl_bai:-}"
+			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回" "${gl_bai:-}"
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请选择操作：" "${gl_bai:-}")" skill_action
 
 			[ "$skill_action" = "0" ] && break
 			[ -z "$skill_action" ] && continue
 
-			read -e -p "请输入技能名称（空格分隔，输入 0 退出）： " skill_input
+			read -e -p "${ANON_PS}请输入技能名称（空格分隔，输入 0 退出）： " skill_input
 			[ "$skill_input" = "0" ] && break
 			[ -z "$skill_input" ] && continue
 
@@ -23012,7 +23012,7 @@ PYTHON_EOF
 			local token
 
 			if [ "$skill_action" = "2" ]; then
-				read -e -p "二次确认：删除仅影响用户目录 ~/.openclaw/workspace/skills，确认继续？(y/N): " confirm_del
+				read -e -p "${ANON_PS}二次确认：删除仅影响用户目录 ~/.openclaw/workspace/skills，确认继续？(y/N): " confirm_del
 				if [[ ! "$confirm_del" =~ ^[Yy]$ ]]; then
 					echo "已取消删除。"
 					break_end
@@ -23036,7 +23036,7 @@ PYTHON_EOF
 					fi
 
 					if [ "$skill_found" = true ]; then
-						read -e -p "技能 [$skill_name] 已安装，是否重新安装？(y/N): " reinstall
+						read -e -p "${ANON_PS}技能 [$skill_name] 已安装，是否重新安装？(y/N): " reinstall
 						if [[ ! "$reinstall" =~ ^[Yy]$ ]]; then
 							skipped_list="$skipped_list $skill_name"
 							continue
@@ -23068,7 +23068,7 @@ PYTHON_EOF
 			done
 
 			echo ""
-			echo "====== 操作汇总 ======"
+			anon_title "操作汇总"
 			echo "✅ 成功:$success_list"
 			[ -n "$failed_list" ] && echo "❌ 失败:$failed_list"
 			[ -n "$skipped_list" ] && echo "⏭️ 跳过:$skipped_list"
@@ -23309,22 +23309,22 @@ openclaw_json_get_bool() {
 		send_stats "机器人对接"
 		while true; do
 			clear
-			printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== 机器人连接对接 ==========" "${gl_bai:-}"
+			anon_title "机器人连接对接"
 			openclaw_show_bot_local_status_block
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			anon_line
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" '' "Telegram 机器人对接" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" '' "飞书 (Lark) 机器人对接" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 3 "${gl_bai:-}" '' "WhatsApp 机器人对接" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 4 "${gl_bai:-}" '' "QQ 机器人对接" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 5 "${gl_bai:-}" '' "微信机器人对接" "${gl_bai:-}"
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级选单" "${gl_bai:-}"
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			anon_line
+			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级选单" "${gl_bai:-}"
+			anon_line
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请输入你的选择: " "${gl_bai:-}")" bot_choice
 
 			case $bot_choice in
 				1)
-					read -e -p "请输入TG机器人收到的连接码 (例如 NYA99R2F)（输入 0 退出）： " code
+					read -e -p "${ANON_PS}请输入TG机器人收到的连接码 (例如 NYA99R2F)（输入 0 退出）： " code
 					if [ "$code" = "0" ]; then continue; fi
 					if [ -z "$code" ]; then echo "错误：连接码不能为空。"; sleep 1; continue; fi
 					openclaw pairing approve telegram "$code"
@@ -23337,7 +23337,7 @@ openclaw_json_get_bool() {
 					break_end
 					;;
 				3)
-					read -e -p "请输入WhatsApp收到的连接码 (例如 NYA99R2F)（输入 0 退出）： " code
+					read -e -p "${ANON_PS}请输入WhatsApp收到的连接码 (例如 NYA99R2F)（输入 0 退出）： " code
 					if [ "$code" = "0" ]; then continue; fi
 					if [ -z "$code" ]; then echo "错误：连接码不能为空。"; sleep 1; continue; fi
 					openclaw pairing approve whatsapp "$code"
@@ -23586,7 +23586,7 @@ if os.path.isdir(agents_root):
 		echo "备份模式："
 		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" '' "安全模式（默认，推荐）：workspace + openclaw.json + extensions/skills/prompts/tools（如存在）" "${gl_bai:-}"
 		printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" '' "完整模式（含更多状态，敏感风险更高）" "${gl_bai:-}"
-		read -e -p "请选择备份模式（默认 1）: " export_mode
+		read -e -p "${ANON_PS}请选择备份模式（默认 1）: " export_mode
 		[ -z "$export_mode" ] && export_mode="1"
 
 		local mode_label="safe"
@@ -23643,7 +23643,7 @@ if os.path.isdir(agents_root):
 
 		echo "⚠️ 高风险操作：项目还原会覆盖 OpenClaw 配置与工作区内容。"
 		echo "⚠️ 还原前将执行 manifest/sha256 校验、白名单恢复、gateway 停启与健康检查。"
-		read -e -p "请输入确认词【我已知晓高风险并继续还原】后继续: " confirm_text
+		read -e -p "${ANON_PS}请输入确认词【我已知晓高风险并继续还原】后继续: " confirm_text
 		if [ "$confirm_text" != "我已知晓高风险并继续还原" ]; then
 			echo "❌ 确认词不匹配，已取消还原"
 			break_end
@@ -23805,7 +23805,7 @@ if os.path.isdir(agents_root):
 			return 0
 		fi
 
-		read -e -p "请输入要删除的文件名或完整路径（0 取消）: " user_input
+		read -e -p "${ANON_PS}请输入要删除的文件名或完整路径（0 取消）: " user_input
 		if [ "$user_input" = "0" ]; then
 			echo "已取消删除。"
 			break_end
@@ -23849,13 +23849,13 @@ if os.path.isdir(agents_root):
 		target_type=$(openclaw_backup_detect_type "$target_file")
 
 		echo "即将删除: [$target_type] $target_path"
-		read -e -p "第一次确认：输入 yes 确认继续: " confirm_step1
+		read -e -p "${ANON_PS}第一次确认：输入 yes 确认继续: " confirm_step1
 		if [ "$confirm_step1" != "yes" ]; then
 			echo "已取消删除。"
 			break_end
 			return 0
 		fi
-		read -e -p "二次确认：输入 DELETE 执行删除: " confirm_step2
+		read -e -p "${ANON_PS}二次确认：输入 DELETE 执行删除: " confirm_step2
 		if [ "$confirm_step2" != "DELETE" ]; then
 			echo "已取消删除。"
 			break_end
@@ -24379,7 +24379,7 @@ PY
 	}
 
 	openclaw_memory_render_auto_summary() {
-		printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+		anon_line
 		echo "✅ 环境就绪"
 		echo "方案: ${OPENCLAW_MEMORY_AUTO_SCHEME:-unknown}"
 		if [ "$OPENCLAW_MEMORY_CONFIG_ONLY" = "true" ]; then
@@ -24409,7 +24409,7 @@ PY
 		fi
 		echo "最终状态:"
 		openclaw_memory_render_status
-		printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+		anon_line
 	}
 
 	openclaw_memory_auto_confirm() {
@@ -24432,7 +24432,7 @@ PY
 		fi
 		echo "确认后将自动安装/下载、写入配置、构建索引并重启网关"
 		echo "高级选项: 输入 config 仅写配置（不安装不下载、不索引、不重启）"
-		read -e -p "输入 yes 确认继续（默认 N）: " confirm_step
+		read -e -p "${ANON_PS}输入 yes 确认继续（默认 N）: " confirm_step
 		case "$confirm_step" in
 			yes|YES)
 				OPENCLAW_MEMORY_PREHEAT="true"
@@ -24619,12 +24619,12 @@ EOF
 	openclaw_memory_auto_setup_menu() {
 		while true; do
 			clear
-			printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== 记忆方案自动部署 ==========" "${gl_bai:-}"
+			anon_title "记忆方案自动部署"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" '' "QMD" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" '' "Local" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 3 "${gl_bai:-}" '' "Auto（自动选择）" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级" "${gl_bai:-}"
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级" "${gl_bai:-}"
+			anon_line
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请输入你的选择: " "${gl_bai:-}")" auto_choice
 			case "$auto_choice" in
 				1)
@@ -24680,7 +24680,7 @@ EOF
 
 	openclaw_memory_offer_restart() {
 		echo "配置已写入，需要重启 OpenClaw 网关后生效。"
-		read -e -p "是否立即重启 OpenClaw 网关？(Y/n): " restart_choice
+		read -e -p "${ANON_PS}是否立即重启 OpenClaw 网关？(Y/n): " restart_choice
 		if [[ "$restart_choice" =~ ^[Nn]$ ]]; then
 			echo "已跳过重启，可稍后执行: openclaw gateway restart"
 			return 0
@@ -24700,7 +24700,7 @@ EOF
 			echo "   可切换 Local，或安装 bun + qmd 后再试。"
 		fi
 		include_dm=$(openclaw config get memory.qmd.includeDefaultMemory 2>/dev/null)
-		printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== 索引修复诊断 ==========" "${gl_bai:-}"
+		anon_title "索引修复诊断"
 		echo "当前 includeDefaultMemory: ${include_dm:-未设置}"
 		echo ""
 		if [ "$include_dm" = "false" ]; then
@@ -24708,7 +24708,7 @@ EOF
 			echo "   这会导致默认记忆文件（MEMORY.md + memory/*.md）不被索引"
 			echo "   所以 Indexed 会一直显示 0/N"
 			echo ""
-			read -e -p "是否恢复为 true 并重建索引？(Y/n): " fix_choice
+			read -e -p "${ANON_PS}是否恢复为 true 并重建索引？(Y/n): " fix_choice
 			if [[ ! "$fix_choice" =~ ^[Nn]$ ]]; then
 				openclaw_memory_config_set "memory.qmd.includeDefaultMemory" true
 				if [ $? -ne 0 ]; then
@@ -24725,7 +24725,7 @@ EOF
 			echo "includeDefaultMemory 配置正常。"
 			echo "将执行：清理旧索引 → 全量重建所有智能体索引"
 			echo ""
-			read -e -p "确认执行？(Y/n): " confirm_fix
+			read -e -p "${ANON_PS}确认执行？(Y/n): " confirm_fix
 			if [[ ! "$confirm_fix" =~ ^[Nn]$ ]]; then
 				openclaw_memory_rebuild_index_all
 			else
@@ -24738,7 +24738,7 @@ EOF
 	openclaw_memory_scheme_menu() {
 		while true; do
 			clear
-			printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== OpenClaw 记忆方案 ==========" "${gl_bai:-}"
+			anon_title "OpenClaw 记忆方案"
 			local backend current_label
 			backend=$(openclaw_memory_get_backend)
 			case "$backend" in
@@ -24751,12 +24751,12 @@ EOF
 			echo "QMD  : 轻量索引，依赖 qmd 命令（适合网络受限）"
 			echo "Local: 本地向量检索，依赖 embedding 模型文件"
 			echo "Auto : 自动推荐（基于可用性 + 网络探测）"
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			anon_line
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" '' "切换 QMD（自动部署/已装则跳过）" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" '' "切换 Local（自动部署/已装则跳过）" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 3 "${gl_bai:-}" '' "Auto（自动推荐并自动部署）" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级" "${gl_bai:-}"
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级" "${gl_bai:-}"
+			anon_line
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请输入你的选择: " "${gl_bai:-}")" scheme_choice
 			case "$scheme_choice" in
 				1)
@@ -24815,7 +24815,7 @@ EOF
 			return 0
 		fi
 		echo "编号 | 归属 | 大小 | 修改时间"
-		printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+		anon_line
 		local i file rel size mtime
 		for i in "${!OPENCLAW_MEMORY_FILES[@]}"; do
 			file="${OPENCLAW_MEMORY_FILES[$i]}"
@@ -24838,8 +24838,8 @@ EOF
 		local start_line count
 		echo "文件: $file"
 		echo "总行数: $total_lines"
-		read -e -p "请输入起始行（回车默认末尾 $default_lines 行）: " start_line
-		read -e -p "请输入显示行数（回车默认 $default_lines）: " count
+		read -e -p "${ANON_PS}请输入起始行（回车默认末尾 $default_lines 行）: " start_line
+		read -e -p "${ANON_PS}请输入显示行数（回车默认 $default_lines）: " count
 		[ -z "$count" ] && count=$default_lines
 		if [ -z "$start_line" ]; then
 			if [ "$total_lines" -le "$count" ]; then
@@ -24867,17 +24867,17 @@ EOF
 			echo "(空文件)"
 			return 0
 		fi
-		printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+		anon_line
 		sed -n "${start_line},${end_line}p" "$file"
-		printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+		anon_line
 	}
 
 	openclaw_memory_files_menu() {
 		while true; do
 			clear
-			printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== OpenClaw 记忆文件 ==========" "${gl_bai:-}"
+			anon_title "OpenClaw 记忆文件"
 			openclaw_memory_file_render_list
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			anon_line
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请输入文件编号查看（0 返回）: " "${gl_bai:-}")" file_choice
 			if [ "$file_choice" = "0" ]; then
 				return 0
@@ -24889,7 +24889,7 @@ EOF
 			fi
 			openclaw_memory_file_collect
 			if [ ${#OPENCLAW_MEMORY_FILES[@]} -eq 0 ]; then
-				read -p "未找到记忆文件，按回车返回..."
+				read -p "${ANON_PS}未找到记忆文件，按回车返回..."
 				return 0
 			fi
 			local idx=$((file_choice-1))
@@ -24899,13 +24899,13 @@ EOF
 				continue
 			fi
 			openclaw_memory_view_file "${OPENCLAW_MEMORY_FILES[$idx]}"
-			read -p "按回车返回列表..."
+			read -p "${ANON_PS}按回车返回列表..."
 			done
 	}
 
 
 	openclaw_memory_search_test() {
-		read -e -p "输入搜索关键词: " query
+		read -e -p "${ANON_PS}输入搜索关键词: " query
 		if [ -z "$query" ]; then
 			echo "关键词不能为空。"
 			return 1
@@ -24923,7 +24923,7 @@ EOF
 		send_stats "OpenClaw记忆管理"
 		while true; do
 			clear
-			printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== OpenClaw 记忆管理 ==========" "${gl_bai:-}"
+			anon_title "OpenClaw 记忆管理"
 			openclaw_memory_render_status
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" "${gl_huang:-}" "更新记忆索引" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" '' "查看记忆文件" "${gl_bai:-}"
@@ -24931,24 +24931,24 @@ EOF
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 4 "${gl_bai:-}" '' "记忆方案（QMD/Local/Auto）" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 5 "${gl_bai:-}" '' "搜索测试（验证索引是否工作）" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 6 "${gl_bai:-}" '' "深度状态探测（检查嵌入模型）" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级" "${gl_bai:-}"
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级" "${gl_bai:-}"
+			anon_line
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请输入你的选择: " "${gl_bai:-}")" memory_choice
 			case "$memory_choice" in
 				1)
 					echo "即将更新记忆索引。"
-					read -e -p "第一次确认：输入 yes 继续: " confirm_step1
+					read -e -p "${ANON_PS}第一次确认：输入 yes 继续: " confirm_step1
 					if [ "$confirm_step1" != "yes" ]; then
 						echo "已取消。"
 						break_end
 						continue
 					fi
 				openclaw_memory_prepare_workspace_all
-				read -e -p "二次确认：输入 force 使用全量（留空为增量）: " confirm_step2
+				read -e -p "${ANON_PS}二次确认：输入 force 使用全量（留空为增量）: " confirm_step2
 				if [ "$confirm_step2" = "force" ]; then
 					echo "⚠️ 全量重建更彻底，但耗时更长。"
 					echo "推荐：输入 rebuild 进行安全重建（先备份索引库）。"
-					read -e -p "第三次确认：输入 rebuild 执行安全重建；直接回车继续普通 force: " confirm_step3
+					read -e -p "${ANON_PS}第三次确认：输入 rebuild 执行安全重建；直接回车继续普通 force: " confirm_step3
 					if [ "$confirm_step3" = "rebuild" ]; then
 						openclaw_memory_rebuild_index_all
 					else
@@ -25219,7 +25219,7 @@ print(json.dumps(data, indent=2))
 	openclaw_permission_render_status() {
 		echo "应用层配置: ~/.openclaw/openclaw.json"
 		echo "宿主机审批: ~/.openclaw/exec-approvals.json"
-		printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+		anon_line
 		local current_profile current_sec current_ask current_elevated
 		current_profile=$(openclaw config get tools.profile 2>/dev/null | head -n 1 | sed 's/^"//;s/"$//')
 		current_sec=$(openclaw config get tools.exec.security 2>/dev/null | head -n 1 | sed 's/^"//;s/"$//')
@@ -25242,7 +25242,7 @@ print(json.dumps(data, indent=2))
 			current_mode="\033[1;36m官方沙盒兜底\033[0m"
 		fi
 		echo -e "  当前综合安全等级: ${current_mode}"
-		printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+		anon_line
 		echo -e "${gl_huang}[应用层 Tool Policy 状态]${gl_bai}"
 		echo "  Profile (预设): ${current_profile:-(unset)}"
 		echo "  Exec 限制: ${current_sec:-(unset)}"
@@ -25376,10 +25376,10 @@ except Exception:
 	}
 
 	openclaw_permission_run_audit() {
-		printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== 运行 OpenClaw 官方安全审计与体检... ==========" "${gl_bai:-}"
+		anon_title "运行 OpenClaw 官方安全审计与体检..."
 		openclaw security audit
-		printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
-		read -e -p "是否尝试自动修复发现的安全隐患？(y/n): " fix_choice
+		anon_line
+		read -e -p "${ANON_PS}是否尝试自动修复发现的安全隐患？(y/n): " fix_choice
 		if [[ "$fix_choice" == "y" || "$fix_choice" == "Y" || "$fix_choice" == "yes" ]]; then
 			openclaw security audit --fix
 			echo -e "${gl_lv}✅ 自动修复完成。${gl_bai}"
@@ -25392,7 +25392,7 @@ except Exception:
 	openclaw_permission_manage_allowlist() {
 		while true; do
 			clear
-			printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== Exec 命令白名单管理 ==========" "${gl_bai:-}"
+			anon_title "Exec 命令白名单管理"
 			echo "当前白名单："
 			local allowlist_json
 			allowlist_json=$(openclaw approvals get --json 2>/dev/null)
@@ -25419,23 +25419,23 @@ except Exception as e:
 			else
 				echo "  (无法获取)"
 			fi
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			anon_line
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" '' "添加白名单规则" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" "${gl_hong:-}" "移除白名单规则" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回" "${gl_bai:-}"
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回" "${gl_bai:-}"
+			anon_line
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请选择: " "${gl_bai:-}")" al_choice
 			case "$al_choice" in
 				1)
-					read -e -p "输入要放行的命令路径 (支持 glob，如 /usr/bin/git): " pattern
+					read -e -p "${ANON_PS}输入要放行的命令路径 (支持 glob，如 /usr/bin/git): " pattern
 					[ -z "$pattern" ] && { echo "不能为空"; break_end; continue; }
-					read -e -p "指定智能体ID (留空=所有智能体 *): " agent_id
+					read -e -p "${ANON_PS}指定智能体ID (留空=所有智能体 *): " agent_id
 					agent_id="${agent_id:-*}"
 					openclaw approvals allowlist add --agent "$agent_id" "$pattern"
 					break_end
 					;;
 				2)
-					read -e -p "输入要移除的命令路径: " pattern
+					read -e -p "${ANON_PS}输入要移除的命令路径: " pattern
 					[ -z "$pattern" ] && { echo "不能为空"; break_end; continue; }
 					openclaw approvals allowlist remove "$pattern"
 					break_end
@@ -25450,9 +25450,9 @@ except Exception as e:
 		send_stats "OpenClaw权限管理"
 		while true; do
 			clear
-			printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== OpenClaw 权限管理 (双层架构深度适配) ==========" "${gl_bai:-}"
+			anon_title "OpenClaw 权限管理 (双层架构深度适配)"
 			openclaw_permission_render_status
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			anon_line
 			echo -e "${gl_kjlan}1.${gl_bai} 切换为标准安全模式（日常推荐，弹卡片审批）"
 			echo -e "${gl_kjlan}2.${gl_bai} 切换为开发增强模式（允许智能体申请提权）"
 			echo -e "${gl_kjlan}3.${gl_bai} 切换为完全开放模式（${gl_hong}高风险！彻底解除所有宿主机拦截${gl_bai}）"
@@ -25460,30 +25460,30 @@ except Exception as e:
 			echo -e "${gl_kjlan}5.${gl_bai} 运行底层安全审计与自动修复"
 			echo -e "${gl_kjlan}6.${gl_bai} 管理 Exec 命令白名单"
 			echo -e "${gl_hong}0.${gl_bai} 返回上一级"
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			anon_line
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请输入你的选择: " "${gl_bai:-}")" perm_choice
 			case "$perm_choice" in
 				1)
 					echo "准备应用：标准安全模式"
-					read -e -p "输入 yes 确认: " confirm
+					read -e -p "${ANON_PS}输入 yes 确认: " confirm
 					if [ "$confirm" = "yes" ]; then openclaw_permission_apply_standard; else echo "已取消"; fi
 					break_end
 					;;
 				2)
 					echo "准备应用：开发增强模式"
-					read -e -p "输入 yes 确认: " confirm
+					read -e -p "${ANON_PS}输入 yes 确认: " confirm
 					if [ "$confirm" = "yes" ]; then openclaw_permission_apply_developer; else echo "已取消"; fi
 					break_end
 					;;
 				3)
 					echo -e "${gl_hong}⚠️ 完全开放模式会彻底瓦解 exec 审批并自动放行高危代码。${gl_bai}"
-					read -e -p "输入 FULL 确认继续: " confirm
+					read -e -p "${ANON_PS}输入 FULL 确认继续: " confirm
 					if [ "$confirm" = "FULL" ]; then openclaw_permission_apply_full; else echo "已取消"; fi
 					break_end
 					;;
 				4)
 					echo "将清除所有定制覆盖，恢复 OpenClaw 刚安装时的严格沙盒状态。"
-					read -e -p "输入 yes 确认: " confirm
+					read -e -p "${ANON_PS}输入 yes 确认: " confirm
 					if [ "$confirm" = "yes" ]; then openclaw_permission_restore_official_defaults; else echo "已取消"; fi
 					break_end
 					;;
@@ -25725,20 +25725,20 @@ for idx,item in enumerate(agents,1):
 		send_stats "OpenClaw多智能体-新增Agent"
 		openclaw_multiagent_require_openclaw || return 1
 		local agent_id workspace confirm
-		read -e -p "请输入新的 Agent ID: " agent_id
+		read -e -p "${ANON_PS}请输入新的 Agent ID: " agent_id
 		[ -z "$agent_id" ] && echo "已取消：Agent ID 不能为空。" && return 1
-		read -e -p "请输入 workspace 路径（默认 ~/.openclaw/workspace-${agent_id}）: " workspace
+		read -e -p "${ANON_PS}请输入 workspace 路径（默认 ~/.openclaw/workspace-${agent_id}）: " workspace
 		[ -z "$workspace" ] && workspace="~/.openclaw/workspace-${agent_id}"
 		echo "将创建智能体: $agent_id"
 		echo "工作目录: $workspace"
-		read -e -p "输入 yes 确认继续: " confirm
+		read -e -p "${ANON_PS}输入 yes 确认继续: " confirm
 		[ "$confirm" = "yes" ] || { echo "已取消"; return 1; }
 		if openclaw agents add "$agent_id" --workspace "$workspace"; then
 			echo "✅ 智能体创建成功: $agent_id"
 			local name theme
-			read -e -p "请输入智能体身份名称 (如: 代码专家): " name
+			read -e -p "${ANON_PS}请输入智能体身份名称 (如: 代码专家): " name
 			[ -z "$name" ] && name="$agent_id"
-			read -e -p "请输入智能体性格主题 (如: 严谨、高效): " theme
+			read -e -p "${ANON_PS}请输入智能体性格主题 (如: 严谨、高效): " theme
 			[ -z "$theme" ] && theme="助手"
 			echo "正在配置智能体身份..."
 			openclaw agents set-identity --agent "$agent_id" --name "$name" --theme "$theme"
@@ -25752,10 +25752,10 @@ for idx,item in enumerate(agents,1):
 		send_stats "OpenClaw多智能体-删除Agent"
 		openclaw_multiagent_require_openclaw || return 1
 		local agent_id confirm
-		read -e -p "请输入要删除的 Agent ID: " agent_id
+		read -e -p "${ANON_PS}请输入要删除的 Agent ID: " agent_id
 		[ -z "$agent_id" ] && echo "已取消：Agent ID 不能为空。" && return 1
 		echo "⚠️ 删除智能体可能影响其工作目录、路由绑定与会话路由。"
-		read -e -p "输入 DELETE 确认删除 ${agent_id}: " confirm
+		read -e -p "${ANON_PS}输入 DELETE 确认删除 ${agent_id}: " confirm
 		[ "$confirm" = "DELETE" ] || { echo "已取消"; return 1; }
 		if openclaw agents delete "$agent_id"; then
 			echo "✅ 智能体删除成功: $agent_id"
@@ -25783,11 +25783,11 @@ for idx,item in enumerate(bindings,1):
 		send_stats "OpenClaw多智能体-新增路由绑定"
 		openclaw_multiagent_require_openclaw || return 1
 		local agent_id bind_value confirm
-		read -e -p "请输入智能体 ID: " agent_id
-		read -e -p "请输入路由绑定值（如 telegram:ops / discord:guild-a）: " bind_value
+		read -e -p "${ANON_PS}请输入智能体 ID: " agent_id
+		read -e -p "${ANON_PS}请输入路由绑定值（如 telegram:ops / discord:guild-a）: " bind_value
 		{ [ -z "$agent_id" ] || [ -z "$bind_value" ]; } && echo "已取消：参数不能为空。" && return 1
 		echo "将绑定智能体 [$agent_id] -> [$bind_value]"
-		read -e -p "输入 yes 确认继续: " confirm
+		read -e -p "${ANON_PS}输入 yes 确认继续: " confirm
 		[ "$confirm" = "yes" ] || { echo "已取消"; return 1; }
 		if openclaw agents bind --agent "$agent_id" --bind "$bind_value"; then
 			echo "✅ 路由绑定添加成功"
@@ -25801,11 +25801,11 @@ for idx,item in enumerate(bindings,1):
 		send_stats "OpenClaw多智能体-移除路由绑定"
 		openclaw_multiagent_require_openclaw || return 1
 		local agent_id bind_value confirm
-		read -e -p "请输入智能体 ID: " agent_id
-		read -e -p "请输入要移除的路由绑定值: " bind_value
+		read -e -p "${ANON_PS}请输入智能体 ID: " agent_id
+		read -e -p "${ANON_PS}请输入要移除的路由绑定值: " bind_value
 		{ [ -z "$agent_id" ] || [ -z "$bind_value" ]; } && echo "已取消：参数不能为空。" && return 1
 		echo "将移除智能体 [$agent_id] 的路由绑定 [$bind_value]"
-		read -e -p "输入 yes 确认继续: " confirm
+		read -e -p "${ANON_PS}输入 yes 确认继续: " confirm
 		[ "$confirm" = "yes" ] || { echo "已取消"; return 1; }
 		if openclaw agents unbind --agent "$agent_id" --bind "$bind_value"; then
 			echo "✅ 路由绑定移除成功"
@@ -25885,16 +25885,16 @@ print("✅ 多智能体健康检查完成")
 	openclaw_multiagent_set_identity() {
 		openclaw_multiagent_require_openclaw || return 1
 		openclaw_multiagent_list_agents
-		read -e -p "输入要修改身份的智能体ID: " agent_id
+		read -e -p "${ANON_PS}输入要修改身份的智能体ID: " agent_id
 		[ -z "$agent_id" ] && { echo "ID 不能为空"; return 1; }
 		echo "修改选项（留空跳过）："
-		read -e -p "  新名称: " new_name
-		read -e -p "  新 Emoji: " new_emoji
+		read -e -p "${ANON_PS}  新名称: " new_name
+		read -e -p "${ANON_PS}  新 Emoji: " new_emoji
 		local cmd="openclaw agents set-identity --agent $agent_id"
 		[ -n "$new_name" ] && cmd="$cmd --name $new_name"
 		[ -n "$new_emoji" ] && cmd="$cmd --emoji $new_emoji"
 		echo "也可以从 IDENTITY.md 自动读取身份信息。"
-		read -e -p "是否从 IDENTITY.md 读取？(y/n): " from_id
+		read -e -p "${ANON_PS}是否从 IDENTITY.md 读取？(y/n): " from_id
 		if [ "$from_id" = "y" ]; then
 			cmd="openclaw agents set-identity --agent $agent_id --from-identity"
 		fi
@@ -25904,7 +25904,7 @@ print("✅ 多智能体健康检查完成")
 	openclaw_multiagent_cleanup_sessions() {
 		openclaw_multiagent_require_openclaw || return 1
 		echo "即将清理过期/冗余会话数据..."
-		read -e -p "输入 yes 确认: " confirm
+		read -e -p "${ANON_PS}输入 yes 确认: " confirm
 		[ "$confirm" != "yes" ] && { echo "已取消"; return 0; }
 		openclaw sessions cleanup
 	}
@@ -25913,9 +25913,9 @@ print("✅ 多智能体健康检查完成")
 		send_stats "OpenClaw多智能体管理"
 		while true; do
 			clear
-			printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== OpenClaw 多智能体管理 ==========" "${gl_bai:-}"
+			anon_title "OpenClaw 多智能体管理"
 			openclaw_multiagent_render_status
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			anon_line
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" '' "新增智能体" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" "${gl_hong:-}" "删除智能体" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 3 "${gl_bai:-}" '' "查看路由绑定" "${gl_bai:-}"
@@ -25925,8 +25925,8 @@ print("✅ 多智能体健康检查完成")
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 7 "${gl_bai:-}" '' "运行多智能体健康检查" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 8 "${gl_bai:-}" '' "修改智能体身份（名称/Emoji）" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 9 "${gl_bai:-}" "${gl_hong:-}" "清理过期会话" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级" "${gl_bai:-}"
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级" "${gl_bai:-}"
+			anon_line
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请输入你的选择: " "${gl_bai:-}")" multi_choice
 			case "$multi_choice" in
 				1) openclaw_multiagent_add_agent; break_end ;;
@@ -25950,16 +25950,16 @@ openclaw_backup_restore_menu() {
 		send_stats "OpenClaw备份与还原"
 		while true; do
 			clear
-			printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== OpenClaw 备份与还原 ==========" "${gl_bai:-}"
+			anon_title "OpenClaw 备份与还原"
 			openclaw_backup_render_file_list
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			anon_line
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" '' "备份记忆全量" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" "${gl_huang:-}" "还原记忆全量" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 3 "${gl_bai:-}" '' "备份 OpenClaw 项目（默认安全模式）" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 4 "${gl_bai:-}" "${gl_huang:-}" "还原 OpenClaw 项目（高级/高风险）" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 5 "${gl_bai:-}" "${gl_hong:-}" "删除备份文件" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级" "${gl_bai:-}"
-			printf '%b%s%b\n' "${gl_hui:-}" '-------------------------------------------------' "${gl_bai:-}"
+			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "返回上一级" "${gl_bai:-}"
+			anon_line
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请输入你的选择: " "${gl_bai:-}")" backup_choice
 
 			case "$backup_choice" in
@@ -26042,7 +26042,7 @@ openclaw_backup_restore_menu() {
 	openclaw_show_webui_addr() {
 		local local_ip token domains
 
-		echo "=================================="
+		anon_line
 		echo "OpenClaw WebUI 访问地址"
 		local_ip="127.0.0.1"
 
@@ -26063,7 +26063,7 @@ openclaw_backup_restore_menu() {
 			done
 		fi
 
-		echo "=================================="
+		anon_line
 	}
 
 
@@ -26100,7 +26100,7 @@ openclaw_backup_restore_menu() {
 
 		openclaw devices list
 
-		read -e -p "请输入 Request_Key: " Request_Key
+		read -e -p "${ANON_PS}请输入 Request_Key: " Request_Key
 
 		[ -z "$Request_Key" ] && {
 			echo "Request_Key 不能为空"
@@ -26123,12 +26123,12 @@ openclaw_backup_restore_menu() {
 		send_stats "WebUI访问与设置"
 		while true; do
 			clear
-			printf '\n%b%s%b\n' "${gl_kjlan:-}${gl_kjlan:+\033[1m}" "========== OpenClaw WebUI 访问与设置 ==========" "${gl_bai:-}"
+			anon_title "OpenClaw WebUI 访问与设置"
 			openclaw_show_webui_addr
 			echo
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 1 "${gl_bai:-}" '' "添加域名访问" "${gl_bai:-}"
 			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 2 "${gl_bai:-}" "${gl_hong:-}" "删除域名访问" "${gl_bai:-}"
-			printf ' %b%2s.%b %b%s%b\n' "${gl_kjlan:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "退出" "${gl_bai:-}"
+			printf ' %b%2s.%b %b%s%b\n' "${gl_hong:-}" 0 "${gl_bai:-}" "${gl_hui:-}" "退出" "${gl_bai:-}"
 			echo
 			read -e -p "$(printf '%b%s%b' "${gl_kjlan:-}" "请选择: " "${gl_bai:-}")" choice
 
@@ -26136,11 +26136,11 @@ openclaw_backup_restore_menu() {
 				1)
 					openclaw_domain_webui
 					echo
-					read -p "按回车返回菜单..."
+					read -p "${ANON_PS}按回车返回菜单..."
 					;;
 				2)
 					openclaw_remove_domain
-					read -p "按回车返回菜单..."
+					read -p "${ANON_PS}按回车返回菜单..."
 					;;
 				0)
 					break
@@ -26589,8 +26589,8 @@ while true; do
 
 		docker_rum() {
 
-			read -e -p "设置登录用户名: " admin
-			read -e -p "设置登录用户密码: " admin_password
+			read -e -p "${ANON_PS}设置登录用户名: " admin
+			read -e -p "${ANON_PS}设置登录用户密码: " admin_password
 			docker run -d \
 			  --name=webtop-ubuntu \
 			  --security-opt seccomp=unconfined \
@@ -26744,7 +26744,7 @@ while true; do
 				1)
 					setup_docker_dir
 					check_disk_space 2 /home/docker
-					read -e -p "请设置邮箱域名 例如 mail.yuming.com : " yuming
+					read -e -p "${ANON_PS}请设置邮箱域名 例如 mail.yuming.com : " yuming
 					mkdir -p /home/docker
 					echo "$yuming" > /home/docker/mail.txt
 					anon_line
@@ -27287,8 +27287,8 @@ while true; do
 
 		docker_rum() {
 
-			read -e -p "设置登录用户名: " admin
-			read -e -p "设置登录用户密码: " admin_password
+			read -e -p "${ANON_PS}设置登录用户名: " admin
+			read -e -p "${ANON_PS}设置登录用户密码: " admin_password
 			docker run -d \
 			  --name=webtop \
 			  --security-opt seccomp=unconfined \
@@ -28534,7 +28534,7 @@ while true; do
 
 		docker_rum() {
 
-			read -e -p "设置LibreTV的登录密码: " app_passwd
+			read -e -p "${ANON_PS}设置LibreTV的登录密码: " app_passwd
 
 			docker run -d \
 			  --name libretv \
@@ -28568,9 +28568,9 @@ while true; do
 		local app_size="2"
 
 		docker_app_install() {
-			read -e -p "设置登录用户名: " admin
-			read -e -p "设置登录用户密码: " admin_password
-			read -e -p "输入授权码: " shouquanma
+			read -e -p "${ANON_PS}设置登录用户名: " admin
+			read -e -p "${ANON_PS}设置登录用户密码: " admin_password
+			read -e -p "${ANON_PS}输入授权码: " shouquanma
 
 
 			mkdir -p /home/docker/moontv
@@ -28673,8 +28673,8 @@ while true; do
 
 		docker_rum() {
 
-			read -e -p "设置登录用户名: " app_use
-			read -e -p "设置登录密码: " app_passwd
+			read -e -p "${ANON_PS}设置登录用户名: " app_use
+			read -e -p "${ANON_PS}设置登录密码: " app_passwd
 
 			docker run -d \
 			  --name xunlei \
@@ -28903,7 +28903,7 @@ while true; do
 
 		docker_rum() {
 
-			read -e -p "设置${docker_name}的登录密钥（sk-开头字母和数字组合）如: sk-159kejilionyyds163: " app_passwd
+			read -e -p "${ANON_PS}设置${docker_name}的登录密钥（sk-开头字母和数字组合）如: sk-159kejilionyyds163: " app_passwd
 
 			mkdir -p /home/docker/gpt-load && \
 			docker run -d --name gpt-load \
@@ -29297,19 +29297,19 @@ while true; do
 			# anon-tool: 默认带账号密码，不再匿名可写
 			local auth_conf=/home/docker/dufs_auth.conf app_use="" app_passwd="" reuse=""
 			if [ -s "$auth_conf" ]; then
-				read -e -p "沿用已保存的 dufs 账号？(Y/n): " reuse
+				read -e -p "${ANON_PS}沿用已保存的 dufs 账号？(Y/n): " reuse
 				case "$reuse" in [Nn]*) ;; *) IFS=: read -r app_use app_passwd < "$auth_conf" ;; esac
 			fi
 			while [ -z "$app_use" ] || [ -z "$app_passwd" ]; do
-				read -e -p "设置登录用户名: " app_use
-				read -r -s -p "设置登录密码: " app_passwd; echo
+				read -e -p "${ANON_PS}设置登录用户名: " app_use
+				read -r -s -p "${ANON_PS}设置登录密码: " app_passwd; echo
 				if ! [[ "$app_use" =~ ^[A-Za-z0-9._-]+$ ]] || [ -z "$app_passwd" ] || [[ "$app_passwd" =~ [:@[:space:]] ]]; then
 					echo "用户名只能含字母数字._-，密码不能为空且不能含 : @ 空格"
 					app_use=""; app_passwd=""
 				fi
 			done
 			local guest_rule=""
-			read -e -p "允许游客只读浏览？(y/N): " reuse
+			read -e -p "${ANON_PS}允许游客只读浏览？(y/N): " reuse
 			case "$reuse" in [Yy]*) guest_rule="-a @/" ;; esac
 			( umask 077; printf '%s:%s\n' "$app_use" "$app_passwd" > "$auth_conf" )
 
@@ -29340,8 +29340,8 @@ while true; do
 
 		docker_rum() {
 
-			read -e -p "设置登录用户名: " app_use
-			read -e -p "设置登录密码: " app_passwd
+			read -e -p "${ANON_PS}设置登录用户名: " app_use
+			read -e -p "${ANON_PS}设置登录密码: " app_passwd
 
 			docker run -d \
 			  --name ${docker_name} \
@@ -29475,9 +29475,9 @@ while true; do
 
 		docker_rum() {
 
-		read -e -p  "请输入组网的客户端数量 (默认 5): " COUNT
+		read -e -p  "${ANON_PS}请输入组网的客户端数量 (默认 5): " COUNT
 		COUNT=${COUNT:-5}
-		read -e -p  "请输入 WireGuard 网段 (默认 10.13.13.0): " NETWORK
+		read -e -p  "${ANON_PS}请输入 WireGuard 网段 (默认 10.13.13.0): " NETWORK
 		NETWORK=${NETWORK:-10.13.13.0}
 
 		PEERS=$(seq -f "wg%02g" 1 "$COUNT" | paste -sd,)
@@ -29656,10 +29656,10 @@ while true; do
 
 		docker_app_install() {
 
-			read -e -p "设置 CPU 核数 (默认 2): " CPU_CORES
+			read -e -p "${ANON_PS}设置 CPU 核数 (默认 2): " CPU_CORES
 			local CPU_CORES=${CPU_CORES:-2}
 
-			read -e -p "设置内存大小 (默认 4G): " RAM_SIZE
+			read -e -p "${ANON_PS}设置内存大小 (默认 4G): " RAM_SIZE
 			local RAM_SIZE=${RAM_SIZE:-4}
 
 			mkdir -p /home/docker/dsm
@@ -29851,7 +29851,7 @@ while true; do
 
 		docker_rum() {
 
-			read -e -p "设置登录密码: " app_passwd
+			read -e -p "${ANON_PS}设置登录密码: " app_passwd
 
 			docker run -d \
 			  --name siyuan \
@@ -30117,7 +30117,7 @@ discourse,yunsou,ahhhhfs,nsgame,gying" \
 
 		docker_rum() {
 
-			read -e -p "设置登录密码: " admin_password
+			read -e -p "${ANON_PS}设置登录密码: " admin_password
 
 			docker run -d --name=${docker_name} --restart=always \
 				-p ${docker_port}:5800 \
@@ -30236,7 +30236,7 @@ discourse,yunsou,ahhhhfs,nsgame,gying" \
 	  	while true; do
 			clear
 			echo "备份文件已创建: /$backup_filename"
-			read -e -p "要传送备份数据到远程服务器吗？(Y/N): " choice
+			read -e -p "${ANON_PS}要传送备份数据到远程服务器吗？(Y/N): " choice
 			case "$choice" in
 			  [Yy])
 				kj_ssh_read_host_port "请输入远端服务器IP:  " "目标服务器SSH端口 [默认22]: " "22"
@@ -30269,7 +30269,7 @@ discourse,yunsou,ahhhhfs,nsgame,gying" \
 	  	anon_line
 	  	ls -lt /app*.gz | awk '{print $NF}'
 	  	echo ""
-	  	read -e -p  "回车键还原最新的备份，输入备份文件名还原指定的备份，输入0退出：" filename
+	  	read -e -p  "${ANON_PS}回车键还原最新的备份，输入备份文件名还原指定的备份，输入0退出：" filename
 
 	  	if [ "$filename" == "0" ]; then
 			  break_end
@@ -30469,20 +30469,20 @@ linux_work() {
 			  ;;
 
 		  22)
-			  read -e -p "请输入你创建或进入的工作区名称，如1001 kj001 work1: " SESSION_NAME
+			  read -e -p "${ANON_PS}请输入你创建或进入的工作区名称，如1001 kj001 work1: " SESSION_NAME
 			  tmux_run
 			  send_stats "自定义工作区"
 			  ;;
 
 
 		  23)
-			  read -e -p "请输入你要后台执行的命令，如:curl -fsSL https://get.docker.com | sh: " tmuxd
+			  read -e -p "${ANON_PS}请输入你要后台执行的命令，如:curl -fsSL https://get.docker.com | sh: " tmuxd
 			  tmux_run_d
 			  send_stats "注入命令到后台工作区"
 			  ;;
 
 		  24)
-			  read -e -p "请输入要删除的工作区名称: " gongzuoqu_name
+			  read -e -p "${ANON_PS}请输入要删除的工作区名称: " gongzuoqu_name
 			  tmux kill-window -t $gongzuoqu_name
 			  send_stats "删除工作区"
 			  ;;
@@ -30636,7 +30636,7 @@ net_menu() {
 
 	send_stats "网卡管理工具"
 	show_nics() {
-		echo "================ 当前网卡信息 ================"
+		anon_title "当前网卡信息"
 		printf "%-18s %-12s %-20s %-26s\n" "网卡名" "状态" "IP地址" "MAC地址"
 		anon_line
 		for nic in $(ls /sys/class/net); do
@@ -30645,54 +30645,54 @@ net_menu() {
 			mac=$(cat /sys/class/net/$nic/address 2>/dev/null)
 			printf "%-15s %-10s %-18s %-20s\n" "$nic" "$state" "${ipaddr:-无}" "$mac"
 		done
-		echo "================================================"
+		anon_line
 	}
 
 	while true; do
 		clear
 		show_nics
 		echo
-		echo "=========== 网卡管理菜单 ==========="
+		anon_title "网卡管理菜单"
 		echo -e "${gl_kjlan}1.${gl_bai} 启用网卡"
 		echo -e "${gl_kjlan}2.${gl_bai} 禁用网卡"
 		echo -e "${gl_kjlan}3.${gl_bai} 查看网卡详细信息"
 		echo -e "${gl_kjlan}4.${gl_bai} 刷新网卡信息"
 		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
-		echo "===================================="
-		read -erp "请选择操作: " choice
+		anon_line
+		read -erp "${ANON_PS}请选择操作: " choice
 
 		case $choice in
 			1)
 				send_stats "启用网卡"
-				read -erp "请输入要启用的网卡名: " nic
+				read -erp "${ANON_PS}请输入要启用的网卡名: " nic
 				if ip link show "$nic" &>/dev/null; then
 					ip link set "$nic" up && echo "✔ 网卡 $nic 已启用"
 				else
 					echo "✘ 网卡不存在"
 				fi
-				read -erp "按回车继续..."
+				read -erp "${ANON_PS}按回车继续..."
 				;;
 			2)
 				send_stats "禁用网卡"
-				read -erp "请输入要禁用的网卡名: " nic
+				read -erp "${ANON_PS}请输入要禁用的网卡名: " nic
 				if ip link show "$nic" &>/dev/null; then
 					ip link set "$nic" down && echo "✔ 网卡 $nic 已禁用"
 				else
 					echo "✘ 网卡不存在"
 				fi
-				read -erp "按回车继续..."
+				read -erp "${ANON_PS}按回车继续..."
 				;;
 			3)
 				send_stats "查看网卡详情"
-				read -erp "请输入要查看的网卡名: " nic
+				read -erp "${ANON_PS}请输入要查看的网卡名: " nic
 				if ip link show "$nic" &>/dev/null; then
-					echo "========== $nic 详细信息 =========="
+					anon_title "$nic 详细信息"
 					ip addr show "$nic"
 					ethtool "$nic" 2>/dev/null | head -n 10
 				else
 					echo "✘ 网卡不存在"
 				fi
-				read -erp "按回车继续..."
+				read -erp "${ANON_PS}按回车继续..."
 				;;
 			4)
 				send_stats "刷新网卡信息"
@@ -35035,7 +35035,7 @@ log_menu() {
 	send_stats "系统日志管理工具"
 
 	show_log_overview() {
-		echo "============= 系统日志概览 ============="
+		anon_title "系统日志概览"
 		echo "主机名: $(hostname)"
 		echo "系统时间: $(date)"
 		echo
@@ -35044,47 +35044,47 @@ log_menu() {
 		echo
 		echo "[ journal 日志占用 ]"
 		journalctl --disk-usage 2>/dev/null
-		echo "========================================"
+		anon_line
 	}
 
 	while true; do
 		clear
 		show_log_overview
 		echo
-		echo "=========== 系统日志管理菜单 ==========="
+		anon_title "系统日志管理菜单"
 		echo -e "${gl_kjlan}1.${gl_bai} 查看最近系统日志（journal）"
 		echo -e "${gl_kjlan}2.${gl_bai} 查看指定服务日志"
 		echo -e "${gl_kjlan}3.${gl_bai} 查看登录/安全日志"
 		echo -e "${gl_kjlan}4.${gl_bai} 实时跟踪日志"
 		echo -e "${gl_kjlan}5.${gl_bai} 清理旧 journal 日志"
 		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
-		echo "======================================="
-		read -erp "请选择操作: " choice
+		anon_line
+		read -erp "${ANON_PS}请选择操作: " choice
 
 		case $choice in
 			1)
 				send_stats "查看最近日志"
-				read -erp "查看最近多少行日志？[默认 100]: " lines
+				read -erp "${ANON_PS}查看最近多少行日志？[默认 100]: " lines
 				lines=${lines:-100}
 				journalctl -n "$lines" --no-pager
-				read -erp "按回车继续..."
+				read -erp "${ANON_PS}按回车继续..."
 				;;
 			2)
 				send_stats "查看指定服务日志"
-				read -erp "请输入服务名（如 sshd、nginx）: " svc
+				read -erp "${ANON_PS}请输入服务名（如 sshd、nginx）: " svc
 				if systemctl list-unit-files | grep -q "^$svc"; then
 					journalctl -u "$svc" -n 100 --no-pager
 				else
 					echo "✘ 服务不存在或无日志"
 				fi
-				read -erp "按回车继续..."
+				read -erp "${ANON_PS}按回车继续..."
 				;;
 			3)
 				send_stats "查看登录/安全日志"
-				echo "====== 最近登录日志 ======"
+				anon_title "最近登录日志"
 				last -n 10
 				echo
-				echo "====== 认证日志 ======"
+				anon_title "认证日志"
 				if [ -f /var/log/secure ]; then
 					tail -n 20 /var/log/secure
 				elif [ -f /var/log/auth.log ]; then
@@ -35092,17 +35092,17 @@ log_menu() {
 				else
 					echo "未找到安全日志文件"
 				fi
-				read -erp "按回车继续..."
+				read -erp "${ANON_PS}按回车继续..."
 				;;
 			4)
 				send_stats "实时跟踪日志"
 				echo "1) 系统日志"
 				echo "2) 指定服务日志"
-				read -erp "选择跟踪类型: " t
+				read -erp "${ANON_PS}选择跟踪类型: " t
 				if [ "$t" = "1" ]; then
 					journalctl -f
 				elif [ "$t" = "2" ]; then
-					read -erp "输入服务名: " svc
+					read -erp "${ANON_PS}输入服务名: " svc
 					journalctl -u "$svc" -f
 				else
 					echo "无效选择"
@@ -35114,7 +35114,7 @@ log_menu() {
 				echo "1) 保留最近 7 天"
 				echo "2) 保留最近 3 天"
 				echo "3) 限制日志最大 500M"
-				read -erp "请选择清理方式: " c
+				read -erp "${ANON_PS}请选择清理方式: " c
 				case $c in
 					1) journalctl --vacuum-time=7d ;;
 					2) journalctl --vacuum-time=3d ;;
@@ -35143,7 +35143,7 @@ env_menu() {
 	show_env_vars() {
 		clear
 		send_stats "当前已生效环境变量"
-		echo "========== 当前已生效环境变量（节选） =========="
+		anon_title "当前已生效环境变量（节选）"
 		printf "%-20s %s\n" "变量名" "值"
 		anon_line
 		for v in USER HOME SHELL LANG PWD; do
@@ -35155,7 +35155,7 @@ env_menu() {
 		echo "$PATH" | tr ':' '\n' | nl -ba
 
 		echo
-		echo "========== 配置文件中定义的变量（解析） =========="
+		anon_title "配置文件中定义的变量（解析）"
 
 		parse_file_vars() {
 			local file="$1"
@@ -35178,8 +35178,8 @@ env_menu() {
 		parse_file_vars "$HOME/.profile"
 
 		echo
-		echo "==============================================="
-		read -erp "按回车继续..."
+		anon_line
+		read -erp "${ANON_PS}按回车继续..."
 	}
 
 
@@ -35188,13 +35188,13 @@ env_menu() {
 		send_stats "查看变量文件 $file"
 		clear
 		if [ -f "$file" ]; then
-			echo "========== 查看文件：$file =========="
+			anon_title "查看文件：$file"
 			cat -n "$file"
-			echo "===================================="
+			anon_line
 		else
 			echo "文件不存在：$file"
 		fi
-		read -erp "按回车继续..."
+		read -erp "${ANON_PS}按回车继续..."
 	}
 
 	edit_file() {
@@ -35210,12 +35210,12 @@ env_menu() {
 		source "$BASHRC"
 		source "$PROFILE"
 		echo "✔ 环境变量已重新加载"
-		read -erp "按回车继续..."
+		read -erp "${ANON_PS}按回车继续..."
 	}
 
 	while true; do
 		clear
-		echo "=========== 系统环境变量管理 =========="
+		anon_title "系统环境变量管理"
 		echo "当前用户：$USER"
 		anon_line
 		echo -e "${gl_kjlan}1.${gl_bai} 查看当前常用环境变量"
@@ -35227,7 +35227,7 @@ env_menu() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
 		anon_line
-		read -erp "请选择操作: " choice
+		read -erp "${ANON_PS}请选择操作: " choice
 
 		case "$choice" in
 			1)
@@ -35276,7 +35276,7 @@ create_user_with_sshkey() {
 	echo "导入公钥范例："
 	echo "  - URL：      ${gh_https_url}github.com/torvalds.keys"
 	echo "  - 直接粘贴： ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI..."
-	read -e -p "请导入 ${new_username} 的公钥: " sshkey_vl
+	read -e -p "${ANON_PS}请导入 ${new_username} 的公钥: " sshkey_vl
 
 	case "$sshkey_vl" in
 		http://*|https://*)
@@ -35374,7 +35374,7 @@ linux_Settings() {
 		  1)
 			  while true; do
 				  clear
-				  read -e -p "请输入你的快捷按键（输入0退出）: " kuaijiejian
+				  read -e -p "${ANON_PS}请输入你的快捷按键（输入0退出）: " kuaijiejian
 				  if [ "$kuaijiejian" == "0" ]; then
 					   break_end
 					   linux_Settings
@@ -35405,7 +35405,7 @@ linux_Settings() {
 		  4)
 			root_use
 			send_stats "py版本管理"
-			echo "python版本管理"
+			anon_title "python版本管理"
 			echo "视频介绍: https://www.bilibili.com/video/BV1Pm42157cK?t=0.1"
 			anon_line
 			echo "该功能可无缝安装python官方支持的任何版本！"
@@ -35415,7 +35415,7 @@ linux_Settings() {
 			echo "推荐版本:  3.12    3.11    3.10    3.9    3.8    2.7"
 			echo "查询更多版本: https://www.python.org/downloads/"
 			anon_line
-			read -e -p "输入你要安装的python版本号（输入0退出）: " py_new_v
+			read -e -p "${ANON_PS}输入你要安装的python版本号（输入0退出）: " py_new_v
 
 
 			if [[ "$py_new_v" == "0" ]]; then
@@ -35512,7 +35512,7 @@ EOF
 				echo "端口号范围1到65535之间的数字。（输入0退出）"
 
 				# 提示用户输入新的 SSH 端口号
-				read -e -p "请输入新的 SSH 端口号: " new_port
+				read -e -p "${ANON_PS}请输入新的 SSH 端口号: " new_port
 
 				# 判断端口号是否在有效范围内
 				if [[ $new_port =~ ^[0-9]+$ ]]; then  # 检查输入是否为数字
@@ -35549,7 +35549,7 @@ EOF
 		  9)
 			root_use
 			send_stats "新用户禁用root"
-			read -e -p "请输入新用户名（输入0退出）: " new_username
+			read -e -p "${ANON_PS}请输入新用户名（输入0退出）: " new_username
 			if [ "$new_username" == "0" ]; then
 				break_end
 				linux_Settings
@@ -35570,7 +35570,7 @@ EOF
 			send_stats "设置v4/v6优先级"
 			while true; do
 				clear
-				echo "设置v4/v6优先级"
+				anon_title "设置v4/v6优先级"
 				anon_line
 				if grep -Eq '^\s*precedence\s+::ffff:0:0/96\s+100\s*$' /etc/gai.conf 2>/dev/null; then
 					echo -e "当前网络优先级设置: ${gl_huang}IPv4${gl_bai} 优先"
@@ -35584,7 +35584,7 @@ EOF
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} 返回上一级选单"
 				anon_line
-				read -e -p "选择优先的网络: " choice
+				read -e -p "${ANON_PS}选择优先的网络: " choice
 
 				case $choice in
 					1)
@@ -35652,7 +35652,7 @@ EOF
 					;;
 
 				  4)
-					read -e -p "请输入虚拟内存大小（单位M）: " new_swap
+					read -e -p "${ANON_PS}请输入虚拟内存大小（单位M）: " new_swap
 					add_swap "$new_swap"
 					send_stats "已设置自定义虚拟内存"
 					;;
@@ -35699,19 +35699,19 @@ EOF
 				  case $sub_choice in
 					  1)
 					   # 提示用户输入新用户名
-					   read -e -p "请输入新用户名: " new_username
+					   read -e -p "${ANON_PS}请输入新用户名: " new_username
 					   create_user_with_sshkey $new_username false
 
 						  ;;
 
 					  2)
 					   # 提示用户输入新用户名
-					   read -e -p "请输入新用户名: " new_username
+					   read -e -p "${ANON_PS}请输入新用户名: " new_username
 					   create_user_with_sshkey $new_username true
 
 						  ;;
 					  3)
-					   read -e -p "请输入用户名: " username
+					   read -e -p "${ANON_PS}请输入用户名: " username
 					   install sudo
 					   cat >"/etc/sudoers.d/$username" <<EOF
 $username ALL=(ALL) NOPASSWD:ALL
@@ -35720,14 +35720,14 @@ EOF
 
 						  ;;
 					  4)
-					   read -e -p "请输入用户名: " username
+					   read -e -p "${ANON_PS}请输入用户名: " username
 				  	   if [[ -f "/etc/sudoers.d/$username" ]]; then
 						   grep -lR "^$username" /etc/sudoers.d/ 2>/dev/null | xargs rm -f
 					   fi
 					   sed -i "/^$username\s*ALL=(ALL)/d" /etc/sudoers
 						  ;;
 					  5)
-					   read -e -p "请输入要删除的用户名: " username
+					   read -e -p "${ANON_PS}请输入要删除的用户名: " username
 					   userdel -r "$username"
 						  ;;
 
@@ -35881,7 +35881,7 @@ EOF
 			  local current_hostname=$(uname -n)
 			  echo -e "当前主机名: ${gl_huang}$current_hostname${gl_bai}"
 			  anon_line
-			  read -e -p "请输入新的主机名（输入0退出）: " new_hostname
+			  read -e -p "${ANON_PS}请输入新的主机名（输入0退出）: " new_hostname
 			  if [ -n "$new_hostname" ] && [ "$new_hostname" != "0" ]; then
 				  if [ -f /etc/alpine-release ]; then
 					  # Alpine
@@ -35974,7 +35974,7 @@ EOF
 
 				  case $sub_choice in
 					  1)
-						  read -e -p "请输入新任务的执行命令: " newquest
+						  read -e -p "${ANON_PS}请输入新任务的执行命令: " newquest
 						  anon_line
 						  echo -e "${gl_kjlan}1.${gl_bai} 每月任务                 ${gl_kjlan}2.${gl_bai} 每周任务"
 						  echo -e "${gl_kjlan}3.${gl_bai} 每天任务                 ${gl_kjlan}4.${gl_bai} 每小时任务"
@@ -35983,19 +35983,19 @@ EOF
 
 						  case $dingshi in
 							  1)
-								  read -e -p "选择每月的几号执行任务？ (1-30): " day
+								  read -e -p "${ANON_PS}选择每月的几号执行任务？ (1-30): " day
 								  (crontab -l ; echo "0 0 $day * * $newquest") | crontab - > /dev/null 2>&1
 								  ;;
 							  2)
-								  read -e -p "选择周几执行任务？ (0-6，0代表星期日): " weekday
+								  read -e -p "${ANON_PS}选择周几执行任务？ (0-6，0代表星期日): " weekday
 								  (crontab -l ; echo "0 0 * * $weekday $newquest") | crontab - > /dev/null 2>&1
 								  ;;
 							  3)
-								  read -e -p "选择每天几点执行任务？（小时，0-23）: " hour
+								  read -e -p "${ANON_PS}选择每天几点执行任务？（小时，0-23）: " hour
 								  (crontab -l ; echo "0 $hour * * * $newquest") | crontab - > /dev/null 2>&1
 								  ;;
 							  4)
-								  read -e -p "输入每小时的第几分钟执行任务？（分钟，0-60）: " minute
+								  read -e -p "${ANON_PS}输入每小时的第几分钟执行任务？（分钟，0-60）: " minute
 								  (crontab -l ; echo "$minute * * * * $newquest") | crontab - > /dev/null 2>&1
 								  ;;
 							  *)
@@ -36005,7 +36005,7 @@ EOF
 						  send_stats "添加定时任务"
 						  ;;
 					  2)
-						  read -e -p "请输入需要删除任务的关键字: " kquest
+						  read -e -p "${ANON_PS}请输入需要删除任务的关键字: " kquest
 						  crontab -l | grep -v "$kquest" | crontab -
 						  send_stats "删除定时任务"
 						  ;;
@@ -36040,13 +36040,13 @@ EOF
 
 				  case $host_dns in
 					  1)
-						  read -e -p "请输入新的解析记录 格式: 110.25.5.33 kejilion.pro : " addhost
+						  read -e -p "${ANON_PS}请输入新的解析记录 格式: 110.25.5.33 kejilion.pro : " addhost
 						  echo "$addhost" >> /etc/hosts
 						  send_stats "本地host解析新增"
 
 						  ;;
 					  2)
-						  read -e -p "请输入需要删除的解析内容关键字: " delhost
+						  read -e -p "${ANON_PS}请输入需要删除的解析内容关键字: " delhost
 						  sed -i "/$delhost/d" /etc/hosts
 						  send_stats "本地host解析删除"
 						  ;;
@@ -36100,11 +36100,11 @@ EOF
 				  1)
 					# 输入新的虚拟内存大小
 					echo "如果实际服务器就100G流量，可设置阈值为95G，提前关机，以免出现流量误差或溢出。"
-					read -e -p "请输入进站流量阈值（单位为G，默认100G）: " rx_threshold_gb
+					read -e -p "${ANON_PS}请输入进站流量阈值（单位为G，默认100G）: " rx_threshold_gb
 					rx_threshold_gb=${rx_threshold_gb:-100}
-					read -e -p "请输入出站流量阈值（单位为G，默认100G）: " tx_threshold_gb
+					read -e -p "${ANON_PS}请输入出站流量阈值（单位为G，默认100G）: " tx_threshold_gb
 					tx_threshold_gb=${tx_threshold_gb:-100}
-					read -e -p "请输入流量重置日期（默认每月1日重置）: " cz_day
+					read -e -p "${ANON_PS}请输入流量重置日期（默认每月1日重置）: " cz_day
 					cz_day=${cz_day:-1}
 
 					check_crontab_installed
@@ -36148,7 +36148,7 @@ EOF
 			  echo "您需要配置tg机器人API和接收预警的用户ID，即可实现本机CPU，内存，硬盘，流量，SSH登录的实时监控预警"
 			  echo "到达阈值后会向用户发预警消息"
 			  echo -e "${gl_hui}-关于流量，重启服务器将重新计算-${gl_bai}"
-			  read -e -p "确定继续吗？(Y/N): " choice
+			  read -e -p "${ANON_PS}确定继续吗？(Y/N): " choice
 
 			  case "$choice" in
 				[Yy])
@@ -36283,7 +36283,7 @@ EOF
 		  61)
 			clear
 			send_stats "留言板"
-			echo "访问科技lion官方留言板，您对脚本有任何想法欢迎留言交流！"
+			anon_title "访问科技lion官方留言板，您对脚本有任何想法欢迎留言交流！"
 			echo "https://board.kejilion.pro"
 			echo "公共密码: kejilion.sh"
 			  ;;
@@ -36308,7 +36308,7 @@ EOF
 			  echo -e "11. 安装基础工具${gl_huang}docker wget sudo tar unzip socat btop nano vim${gl_bai}"
 			  echo -e "12. Linux系统内核参数优化${gl_huang}自动根据网络环境调优${gl_bai}"
 			  anon_line
-			  read -e -p "确定一键保养吗？(Y/N): " choice
+			  read -e -p "${ANON_PS}确定一键保养吗？(Y/N): " choice
 
 			  case "$choice" in
 				[Yy])
@@ -36405,7 +36405,7 @@ EOF
 			  anon_line
 			  echo "将彻底卸载 anon-tool 脚本，已装的应用和数据保留"
 			  echo "要连同应用一起删：bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/uninstall.sh)"
-			  read -e -p "确定继续吗？(Y/N): " choice
+			  read -e -p "${ANON_PS}确定继续吗？(Y/N): " choice
 
 			  case "$choice" in
 				[Yy])
@@ -36475,29 +36475,29 @@ linux_file() {
 
 		case "$Limiting" in
 			1)  # 进入目录
-				read -e -p "请输入目录名: " dirname
+				read -e -p "${ANON_PS}请输入目录名: " dirname
 				cd "$dirname" 2>/dev/null || echo "无法进入目录"
 				send_stats "进入目录"
 				;;
 			2)  # 创建目录
-				read -e -p "请输入要创建的目录名: " dirname
+				read -e -p "${ANON_PS}请输入要创建的目录名: " dirname
 				mkdir -p "$dirname" && echo "目录已创建" || echo "创建失败"
 				send_stats "创建目录"
 				;;
 			3)  # 修改目录权限
-				read -e -p "请输入目录名: " dirname
-				read -e -p "请输入权限 (如 755): " perm
+				read -e -p "${ANON_PS}请输入目录名: " dirname
+				read -e -p "${ANON_PS}请输入权限 (如 755): " perm
 				chmod "$perm" "$dirname" && echo "权限已修改" || echo "修改失败"
 				send_stats "修改目录权限"
 				;;
 			4)  # 重命名目录
-				read -e -p "请输入当前目录名: " current_name
-				read -e -p "请输入新目录名: " new_name
+				read -e -p "${ANON_PS}请输入当前目录名: " current_name
+				read -e -p "${ANON_PS}请输入新目录名: " new_name
 				mv "$current_name" "$new_name" && echo "目录已重命名" || echo "重命名失败"
 				send_stats "重命名目录"
 				;;
 			5)  # 删除目录
-				read -e -p "请输入要删除的目录名: " dirname
+				read -e -p "${ANON_PS}请输入要删除的目录名: " dirname
 				rm -rf "$dirname" && echo "目录已删除" || echo "删除失败"
 				send_stats "删除目录"
 				;;
@@ -36506,55 +36506,55 @@ linux_file() {
 				send_stats "返回上一级选单目录"
 				;;
 			11) # 创建文件
-				read -e -p "请输入要创建的文件名: " filename
+				read -e -p "${ANON_PS}请输入要创建的文件名: " filename
 				touch "$filename" && echo "文件已创建" || echo "创建失败"
 				send_stats "创建文件"
 				;;
 			12) # 编辑文件
-				read -e -p "请输入要编辑的文件名: " filename
+				read -e -p "${ANON_PS}请输入要编辑的文件名: " filename
 				install nano
 				nano "$filename"
 				send_stats "编辑文件"
 				;;
 			13) # 修改文件权限
-				read -e -p "请输入文件名: " filename
-				read -e -p "请输入权限 (如 755): " perm
+				read -e -p "${ANON_PS}请输入文件名: " filename
+				read -e -p "${ANON_PS}请输入权限 (如 755): " perm
 				chmod "$perm" "$filename" && echo "权限已修改" || echo "修改失败"
 				send_stats "修改文件权限"
 				;;
 			14) # 重命名文件
-				read -e -p "请输入当前文件名: " current_name
-				read -e -p "请输入新文件名: " new_name
+				read -e -p "${ANON_PS}请输入当前文件名: " current_name
+				read -e -p "${ANON_PS}请输入新文件名: " new_name
 				mv "$current_name" "$new_name" && echo "文件已重命名" || echo "重命名失败"
 				send_stats "重命名文件"
 				;;
 			15) # 删除文件
-				read -e -p "请输入要删除的文件名: " filename
+				read -e -p "${ANON_PS}请输入要删除的文件名: " filename
 				rm -f "$filename" && echo "文件已删除" || echo "删除失败"
 				send_stats "删除文件"
 				;;
 			21) # 压缩文件/目录
-				read -e -p "请输入要压缩的文件/目录名: " name
+				read -e -p "${ANON_PS}请输入要压缩的文件/目录名: " name
 				install tar
 				tar -czvf "$name.tar.gz" "$name" && echo "已压缩为 $name.tar.gz" || echo "压缩失败"
 				send_stats "压缩文件/目录"
 				;;
 			22) # 解压文件/目录
-				read -e -p "请输入要解压的文件名 (.tar.gz): " filename
+				read -e -p "${ANON_PS}请输入要解压的文件名 (.tar.gz): " filename
 				install tar
 				tar -xzvf "$filename" && echo "已解压 $filename" || echo "解压失败"
 				send_stats "解压文件/目录"
 				;;
 
 			23) # 移动文件或目录
-				read -e -p "请输入要移动的文件或目录路径: " src_path
+				read -e -p "${ANON_PS}请输入要移动的文件或目录路径: " src_path
 				if [ ! -e "$src_path" ]; then
 					echo "错误: 文件或目录不存在。"
 					send_stats "移动文件或目录失败: 文件或目录不存在"
 					continue
 				fi
 
-				read -e -p "请输入目标路径 (包括新文件名或目录名): " dest_path
+				read -e -p "${ANON_PS}请输入目标路径 (包括新文件名或目录名): " dest_path
 				if [ -z "$dest_path" ]; then
 					echo "错误: 请输入目标路径。"
 					send_stats "移动文件或目录失败: 目标路径未指定"
@@ -36567,14 +36567,14 @@ linux_file() {
 
 
 		   24) # 复制文件目录
-				read -e -p "请输入要复制的文件或目录路径: " src_path
+				read -e -p "${ANON_PS}请输入要复制的文件或目录路径: " src_path
 				if [ ! -e "$src_path" ]; then
 					echo "错误: 文件或目录不存在。"
 					send_stats "复制文件或目录失败: 文件或目录不存在"
 					continue
 				fi
 
-				read -e -p "请输入目标路径 (包括新文件名或目录名): " dest_path
+				read -e -p "${ANON_PS}请输入目标路径 (包括新文件名或目录名): " dest_path
 				if [ -z "$dest_path" ]; then
 					echo "错误: 请输入目标路径。"
 					send_stats "复制文件或目录失败: 目标路径未指定"
@@ -36588,7 +36588,7 @@ linux_file() {
 
 
 			 25) # 传送文件至远端服务器
-				read -e -p "请输入要传送的文件路径: " file_to_transfer
+				read -e -p "${ANON_PS}请输入要传送的文件路径: " file_to_transfer
 				if [ ! -f "$file_to_transfer" ]; then
 					echo "错误: 文件不存在。"
 					send_stats "传送文件失败: 文件不存在"
@@ -36711,20 +36711,20 @@ while true; do
 	  case $sub_choice in
 		  1)
 			  send_stats "添加集群服务器"
-			  read -e -p "服务器名称: " server_name
-			  read -e -p "服务器IP: " server_ip
-			  read -e -p "服务器端口（22）: " server_port
+			  read -e -p "${ANON_PS}服务器名称: " server_name
+			  read -e -p "${ANON_PS}服务器IP: " server_ip
+			  read -e -p "${ANON_PS}服务器端口（22）: " server_port
 			  local server_port=${server_port:-22}
-			  read -e -p "服务器用户名（root）: " server_username
+			  read -e -p "${ANON_PS}服务器用户名（root）: " server_username
 			  local server_username=${server_username:-root}
-			  read -e -p "服务器用户密码: " server_password
+			  read -e -p "${ANON_PS}服务器用户密码: " server_password
 
 			  sed -i "/servers = \[/a\    {\"name\": \"$server_name\", \"hostname\": \"$server_ip\", \"port\": $server_port, \"username\": \"$server_username\", \"password\": \"$server_password\", \"remote_path\": \"/home/\"}," ~/cluster/servers.py
 
 			  ;;
 		  2)
 			  send_stats "删除集群服务器"
-			  read -e -p "请输入需要删除的关键字: " rmserver
+			  read -e -p "${ANON_PS}请输入需要删除的关键字: " rmserver
 			  sed -i "/$rmserver/d" ~/cluster/servers.py
 			  ;;
 		  3)
@@ -36776,7 +36776,7 @@ while true; do
 
 		  51)
 			  send_stats "自定义执行命令"
-			  read -e -p "请输入批量执行的命令: " mingling
+			  read -e -p "${ANON_PS}请输入批量执行的命令: " mingling
 			  run_commands_on_servers "${mingling}"
 			  ;;
 
@@ -37042,7 +37042,7 @@ node_script_action() {
 	  case $node_choice in
 		1) clear ; send_stats "${name}安装" ; install $dep ; eval "$install_cmd" ;;
 		2) clear
-		   read -e -p "确定卸载 ${name} 吗？(y/N): " node_confirm
+		   read -e -p "${ANON_PS}确定卸载 ${name} 吗？(y/N): " node_confirm
 		   case "$node_confirm" in
 			 [Yy]) send_stats "${name}卸载" ; install $dep ; eval "$uninstall_cmd" ;;
 			 *) echo "已取消" ;;
@@ -37117,7 +37117,7 @@ proxy_node_tools() {
 				'bash <(wget -qO- ${gh_proxy}raw.githubusercontent.com/fscarmen/argox/main/argox.sh)' \
 				'bash <(wget -qO- ${gh_proxy}raw.githubusercontent.com/fscarmen/argox/main/argox.sh) -u' wget ;;
 		  10) node_script_action "ArgoSBX (yonggekkk)" \
-				'echo "ArgoSBX 通过协议变量安装，例如: vlpt=\"\" hypt=\"\" anpt=\"\" （值留空为随机端口）"; read -e -p "输入协议变量 (回车默认 vlpt=\"\" hypt=\"\" anpt=\"\"): " agsbx_vars; [ -z "$agsbx_vars" ] && agsbx_vars="vlpt= hypt= anpt="; eval "export $agsbx_vars"; bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/yonggekkk/argosbx/main/argosbx.sh)' \
+				'echo "ArgoSBX 通过协议变量安装，例如: vlpt=\"\" hypt=\"\" anpt=\"\" （值留空为随机端口）"; read -e -p "${ANON_PS}输入协议变量 (回车默认 vlpt=\"\" hypt=\"\" anpt=\"\"): " agsbx_vars; [ -z "$agsbx_vars" ] && agsbx_vars="vlpt= hypt= anpt="; eval "export $agsbx_vars"; bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/yonggekkk/argosbx/main/argosbx.sh)' \
 				'bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/yonggekkk/argosbx/main/argosbx.sh) del' ;;
 		  11) node_script_action "sing-box 四合一 (老王 eooce)" \
 				'bash <(curl -Ls ${gh_proxy}raw.githubusercontent.com/eooce/sing-box/main/sing-box.sh)' \

@@ -9,20 +9,22 @@ if [ -t 1 ] && [ "${TERM:-dumb}" != dumb ] && [ -z "${NO_COLOR:-}" ]; then
 	CYAN='\033[96m' GRAY='\033[90m' BOLD='\033[1m' NC='\033[0m'
 fi
 
+dsh_menu_anon_w() { local w; w=$(tput cols 2>/dev/null); [[ "$w" =~ ^[0-9]+$ ]] || w=80; ((w>72)) && w=72; ((w<32)) && w=32; echo "$w"; }
 dsh_menu_title() {
-	printf '\n%b%s%b\n' "$CYAN$BOLD" "========== $1 ==========" "$NC"
+    local w tw pad; w=$(dsh_menu_anon_w); tw=$(printf '%s' "$1" | wc -L 2>/dev/null); [[ "$tw" =~ ^[0-9]+$ ]] || tw=${#1}
+    pad=$((w - tw - 3)); ((pad < 1)) && pad=1
+    if [ -n "$NC" ]; then printf '\033[48;5;24m\033[1;38;5;231m ▍%s%*s\033[0m\n' "$1" "$pad" ''; else printf '\n== %s ==\n' "$1"; fi
 }
-
 dsh_menu_separator() {
-	printf '%b%s%b\n' "${1:-$CYAN}" '-------------------------------------------------' "$NC"
+    local s; printf -v s '%*s' "$(dsh_menu_anon_w)" ''; s=${s// /─}
+    if [ -n "$NC" ]; then printf '\033[38;5;239m%s\033[0m\n' "$s"; else printf '%s\n' "$s"; fi
 }
-
 dsh_menu_item() {
-	printf ' %b%s.%b %b%s%b\n' "$CYAN" "$1" "$NC" "${3:-}" "$2" "$NC"
+    local c='\033[1;38;5;81m'; [ "$1" = 0 ] && c='\033[1;38;5;203m'; [ -z "$NC" ] && c=''
+    printf '%b%-4s%b %b%s%b\n' "$c" "$1." "$NC" "${3:-}" "$2" "$NC"
 }
-
 dsh_menu_prompt() {
-	printf '%b%s%b' "${2:-$CYAN}" "$1" "$NC"
+    if [ -n "$NC" ]; then printf '\033[1;38;5;81m»\033[0m %b%s%b' "${2:-}" "$1" "$NC"; else printf '» %s' "$1"; fi
 }
 
 DSH_HOME="${DSH_HOME:-$HOME/.dsh}"

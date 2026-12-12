@@ -357,12 +357,26 @@ ai_cli_setup_colors() {
 	fi
 }
 
+ai_cli_menu_anon_w() { local w; w=$(tput cols 2>/dev/null); [[ "$w" =~ ^[0-9]+$ ]] || w=80; ((w>72)) && w=72; ((w<32)) && w=32; echo "$w"; }
+ai_cli_menu_title() {
+    local w tw pad; w=$(ai_cli_menu_anon_w); tw=$(printf '%s' "$1" | wc -L 2>/dev/null); [[ "$tw" =~ ^[0-9]+$ ]] || tw=${#1}
+    pad=$((w - tw - 3)); ((pad < 1)) && pad=1
+    if [ -n "$AI_CLI_RESET" ]; then printf '\033[48;5;24m\033[1;38;5;231m ▍%s%*s\033[0m\n' "$1" "$pad" ''; else printf '\n== %s ==\n' "$1"; fi
+}
+ai_cli_menu_separator() {
+    local s; printf -v s '%*s' "$(ai_cli_menu_anon_w)" ''; s=${s// /─}
+    if [ -n "$AI_CLI_RESET" ]; then printf '\033[38;5;239m%s\033[0m\n' "$s"; else printf '%s\n' "$s"; fi
+}
 ai_cli_menu_item() {
-	printf ' %b%s.%b %b%s%b\n' "$AI_CLI_CYAN" "$1" "$AI_CLI_RESET" "${3:-}" "$2" "$AI_CLI_RESET"
+    local c='\033[1;38;5;81m'; [ "$1" = 0 ] && c='\033[1;38;5;203m'; [ -z "$AI_CLI_RESET" ] && c=''
+    printf '%b%-4s%b %b%s%b\n' "$c" "$1." "$AI_CLI_RESET" "${3:-}" "$2" "$AI_CLI_RESET"
+}
+ai_cli_menu_prompt() {
+    if [ -n "$AI_CLI_RESET" ]; then printf '\033[1;38;5;81m»\033[0m %b%s%b' "${2:-}" "$1" "$AI_CLI_RESET"; else printf '» %s' "$1"; fi
 }
 
 ai_cli_show_menu() {
-	printf '\n%b%s%b\n' "$AI_CLI_CYAN$AI_CLI_BOLD" "========== $AI_CLI_NAME 应用管理 ==========" "$AI_CLI_RESET"
+	ai_cli_menu_title "$AI_CLI_NAME 应用管理"
 	if ai_cli_installed; then
 		printf ' 状态：%b已安装%b  %b%s%b\n' "$AI_CLI_GREEN" "$AI_CLI_RESET" "$AI_CLI_GRAY" "$(command -v "$AI_CLI_COMMAND")" "$AI_CLI_RESET"
 	else
@@ -370,7 +384,7 @@ ai_cli_show_menu() {
 	fi
 	printf ' 当前用户：%b%s%b | HOME: %b%s%b\n' "$AI_CLI_CYAN" "$(id -un)" "$AI_CLI_RESET" "$AI_CLI_GRAY" "$HOME" "$AI_CLI_RESET"
 	printf ' %b%s%b\n' "$AI_CLI_GRAY" '终端工具：在此终端中运行，无需端口或常驻服务。' "$AI_CLI_RESET"
-	printf '%b%s%b\n' "$AI_CLI_CYAN" '-------------------------------------------------' "$AI_CLI_RESET"
+	ai_cli_menu_separator
 	ai_cli_menu_item 1 '安装 / 识别已有安装' "$AI_CLI_GREEN"
 	ai_cli_menu_item 2 '进入项目并启动' "$AI_CLI_GREEN"
 	if [ "$AI_CLI_COMMAND" = agy ]; then
@@ -386,7 +400,7 @@ ai_cli_show_menu() {
 		ai_cli_menu_item 4 '查看版本与登录状态'
 		ai_cli_menu_item 5 '恢复项目会话'
 	fi
-	printf '%b%s%b\n' "$AI_CLI_GRAY" '-------------------------------------------------' "$AI_CLI_RESET"
+	ai_cli_menu_separator
 	ai_cli_menu_item 6 '更新' "$AI_CLI_YELLOW"
 	ai_cli_menu_item 7 '查看原生命令帮助'
 	ai_cli_menu_item 8 '卸载（保留配置和会话）' "$AI_CLI_RED"
@@ -396,7 +410,7 @@ ai_cli_show_menu() {
 		ai_cli_menu_item 9 '退出账号' "$AI_CLI_YELLOW"
 	fi
 	ai_cli_menu_item 0 '返回' "$AI_CLI_GRAY"
-	printf '%b%s%b\n' "$AI_CLI_CYAN" '-------------------------------------------------' "$AI_CLI_RESET"
+	ai_cli_menu_separator
 }
 
 ai_cli_main() {
@@ -412,7 +426,7 @@ ai_cli_main() {
 			clear 2>/dev/null || printf '\033[H\033[2J'
 		fi
 		ai_cli_show_menu
-		read -r -p "$(printf '%b请选择:%b ' "$AI_CLI_CYAN" "$AI_CLI_RESET")" choice || return "$result"
+		read -r -p "$(ai_cli_menu_prompt '请选择: ')" choice || return "$result"
 		case "$choice" in
 			1) kpanel_app_with_lock system ai_cli_install_impl ;;
 			2) ai_cli_project ;;

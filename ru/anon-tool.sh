@@ -220,7 +220,7 @@ UserLicenseAgreement() {
 	echo "Впервые используя сценарий, пожалуйста, прочитайте и согласитесь с пользовательским лицензионным соглашением."
 	echo "Пользовательский лицензионный соглашение: https://github.com/sincalaway/anon-tool/blob/main/LICENSE"
 	anon_line
-	read -r -p "Вы согласны с вышеуказанными условиями? (Y/N):" user_input
+	read -r -p "${ANON_PS}Вы согласны с вышеуказанными условиями? (Y/N):" user_input
 
 
 	if [ "$user_input" = "y" ] || [ "$user_input" = "Y" ]; then
@@ -582,7 +582,7 @@ docker_ps() {
 while true; do
 	clear
 	send_stats "Управление контейнерами Docker"
-	echo "Список контейнеров Docker"
+	anon_title "Список контейнеров Docker"
 	docker ps -a --format "table {{.ID}}\t{{.Names}}\t{{.Status}}\t{{.Ports}}"
 	echo ""
 	echo "Работа контейнера"
@@ -599,31 +599,31 @@ while true; do
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 	anon_line
-	read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 	case $sub_choice in
 		1)
 			send_stats "Создать новый контейнер"
-			read -e -p "Пожалуйста, введите команду Creation:" dockername
+			read -e -p "${ANON_PS}Пожалуйста, введите команду Creation:" dockername
 			$dockername
 			;;
 		2)
 			send_stats "Запустите указанный контейнер"
-			read -e -p "Пожалуйста, введите имя контейнера (несколько имен контейнеров, разделенных пространствами):" dockername
+			read -e -p "${ANON_PS}Пожалуйста, введите имя контейнера (несколько имен контейнеров, разделенных пространствами):" dockername
 			docker start $dockername
 			;;
 		3)
 			send_stats "Остановить указанный контейнер"
-			read -e -p "Пожалуйста, введите имя контейнера (несколько имен контейнеров, разделенных пространствами):" dockername
+			read -e -p "${ANON_PS}Пожалуйста, введите имя контейнера (несколько имен контейнеров, разделенных пространствами):" dockername
 			docker stop $dockername
 			;;
 		4)
 			send_stats "Удалить указанный контейнер"
-			read -e -p "Пожалуйста, введите имя контейнера (несколько имен контейнеров, разделенных пространствами):" dockername
+			read -e -p "${ANON_PS}Пожалуйста, введите имя контейнера (несколько имен контейнеров, разделенных пространствами):" dockername
 			docker rm -f $dockername
 			;;
 		5)
 			send_stats "Перезагрузить указанный контейнер"
-			read -e -p "Пожалуйста, введите имя контейнера (несколько имен контейнеров, разделенных пространствами):" dockername
+			read -e -p "${ANON_PS}Пожалуйста, введите имя контейнера (несколько имен контейнеров, разделенных пространствами):" dockername
 			docker restart $dockername
 			;;
 		6)
@@ -654,13 +654,13 @@ while true; do
 			;;
 		11)
 			send_stats "Введите контейнер"
-			read -e -p "Пожалуйста, введите имя контейнера:" dockername
+			read -e -p "${ANON_PS}Пожалуйста, введите имя контейнера:" dockername
 			docker exec -it $dockername /bin/sh
 			break_end
 			;;
 		12)
 			send_stats "Просмотреть журнал контейнеров"
-			read -e -p "Пожалуйста, введите имя контейнера:" dockername
+			read -e -p "${ANON_PS}Пожалуйста, введите имя контейнера:" dockername
 			docker logs $dockername
 			break_end
 			;;
@@ -699,7 +699,7 @@ docker_image() {
 while true; do
 	clear
 	send_stats "Docker Management"
-	echo "Список изображений Docker"
+	anon_title "Список изображений Docker"
 	docker image ls
 	echo ""
 	echo "Зеркальная операция"
@@ -709,11 +709,11 @@ while true; do
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 	anon_line
-	read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 	case $sub_choice in
 		1)
 			send_stats "Потяните зеркало"
-			read -e -p "Пожалуйста, введите имя зеркала (пожалуйста, разделяйте несколько имен зеркала с пробелами):" imagenames
+			read -e -p "${ANON_PS}Пожалуйста, введите имя зеркала (пожалуйста, разделяйте несколько имен зеркала с пробелами):" imagenames
 			for name in $imagenames; do
 				echo -e "${gl_huang}Получение изображения:$name${gl_bai}"
 				docker pull $name
@@ -721,7 +721,7 @@ while true; do
 			;;
 		2)
 			send_stats "Обновите изображение"
-			read -e -p "Пожалуйста, введите имя зеркала (пожалуйста, разделяйте несколько имен зеркала с пробелами):" imagenames
+			read -e -p "${ANON_PS}Пожалуйста, введите имя зеркала (пожалуйста, разделяйте несколько имен зеркала с пробелами):" imagenames
 			for name in $imagenames; do
 				echo -e "${gl_huang}Обновленное изображение:$name${gl_bai}"
 				docker pull $name
@@ -729,7 +729,7 @@ while true; do
 			;;
 		3)
 			send_stats "Удалить зеркало"
-			read -e -p "Пожалуйста, введите имя зеркала (пожалуйста, разделяйте несколько имен зеркала с пробелами):" imagenames
+			read -e -p "${ANON_PS}Пожалуйста, введите имя зеркала (пожалуйста, разделяйте несколько имен зеркала с пробелами):" imagenames
 			for name in $imagenames; do
 				docker rmi -f $name
 			done
@@ -1167,7 +1167,7 @@ iptables_panel() {
   save_iptables_rules
   while true; do
 		  clear
-		  echo "Продвинутый управление брандмауэром"
+		  anon_title "Продвинутый управление брандмауэром"
 		  send_stats "Продвинутый управление брандмауэром"
 		  anon_line
 		  iptables -L INPUT
@@ -1189,15 +1189,15 @@ iptables_panel() {
 		  anon_line
 		  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 		  anon_line
-		  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+		  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 		  case $sub_choice in
 			  1)
-				  read -e -p "Пожалуйста, введите номер открытого порта:" o_port
+				  read -e -p "${ANON_PS}Пожалуйста, введите номер открытого порта:" o_port
 				  open_port $o_port
 				  send_stats "Откройте указанный порт"
 				  ;;
 			  2)
-				  read -e -p "Пожалуйста, введите закрытый номер порта:" c_port
+				  read -e -p "${ANON_PS}Пожалуйста, введите закрытый номер порта:" c_port
 				  close_port $c_port
 				  send_stats "Закрыть указанный порт"
 				  ;;
@@ -1236,17 +1236,17 @@ iptables_panel() {
 
 			  5)
 				  # IP Whitelist
-				  read -e -p "Пожалуйста, введите сегмент IP или IP, чтобы выпустить:" o_ip
+				  read -e -p "${ANON_PS}Пожалуйста, введите сегмент IP или IP, чтобы выпустить:" o_ip
 				  allow_ip $o_ip
 				  ;;
 			  6)
 				  # IP Blacklist
-				  read -e -p "Пожалуйста, введите заблокированный IP или IP -сегмент:" c_ip
+				  read -e -p "${ANON_PS}Пожалуйста, введите заблокированный IP или IP -сегмент:" c_ip
 				  block_ip $c_ip
 				  ;;
 			  7)
 				  # Очистить указанный IP
-				  read -e -p "Пожалуйста, введите очищенный IP:" d_ip
+				  read -e -p "${ANON_PS}Пожалуйста, введите очищенный IP:" d_ip
 				  iptables -D INPUT -s $d_ip -j ACCEPT 2>/dev/null
 				  iptables -D INPUT -s $d_ip -j DROP 2>/dev/null
 				  iptables-save > /etc/iptables/rules.v4
@@ -1274,18 +1274,18 @@ iptables_panel() {
 				  ;;
 
 			  15)
-				  read -e -p "Пожалуйста, введите заблокированный код страны (например, CN, US, JP):" country_code
+				  read -e -p "${ANON_PS}Пожалуйста, введите заблокированный код страны (например, CN, US, JP):" country_code
 				  manage_country_rules block $country_code
 				  send_stats "Разрешен страны$country_codeIP"
 				  ;;
 			  16)
-				  read -e -p "Пожалуйста, введите разрешенный код страны (например, CN, US, JP):" country_code
+				  read -e -p "${ANON_PS}Пожалуйста, введите разрешенный код страны (например, CN, US, JP):" country_code
 				  manage_country_rules allow $country_code
 				  send_stats "Заблокировать страну$country_codeIP"
 				  ;;
 
 			  17)
-				  read -e -p "Пожалуйста, введите код очищенной страны (например, CN, US, JP):" country_code
+				  read -e -p "${ANON_PS}Пожалуйста, введите код очищенной страны (например, CN, US, JP):" country_code
 				  manage_country_rules unblock $country_code
 				  send_stats "Очистить страну$country_codeIP"
 				  ;;
@@ -1657,7 +1657,7 @@ fi
 add_yuming() {
 	  ip_address
 	  echo -e "Сначала разрешить доменное имя в локальном IP:${gl_huang}$ipv4_address  $ipv6_address${gl_bai}"
-	  read -e -p "Пожалуйста, введите свой IP или разрешенное доменное имя:" yuming
+	  read -e -p "${ANON_PS}Пожалуйста, введите свой IP или разрешенное доменное имя:" yuming
 }
 
 
@@ -1765,12 +1765,12 @@ cf_purge_cache() {
 	ZONE_IDS=($ZONE_IDS)
   else
 	# Позвольте пользователю чистить кэш
-	read -e -p "Нужно чистить кеш Cloudflare? (Y/N):" answer
+	read -e -p "${ANON_PS}Нужно чистить кеш Cloudflare? (Y/N):" answer
 	if [[ "$answer" == "y" ]]; then
 	  echo "Информация CF сохраняется в$CONFIG_FILE, вы можете изменить информацию CF позже"
-	  read -e -p "Пожалуйста, введите свой API_TOKEN:" API_TOKEN
-	  read -e -p "Пожалуйста, введите свое имя пользователя CF:" EMAIL
-	  read -e -p "Пожалуйста, введите Zone_ID (несколько разделенных пробелами):" -a ZONE_IDS
+	  read -e -p "${ANON_PS}Пожалуйста, введите свой API_TOKEN:" API_TOKEN
+	  read -e -p "${ANON_PS}Пожалуйста, введите свое имя пользователя CF:" EMAIL
+	  read -e -p "${ANON_PS}Пожалуйста, введите Zone_ID (несколько разделенных пробелами):" -a ZONE_IDS
 
 	  mkdir -p /home/web/config/
 	  echo "$API_TOKEN $EMAIL ${ZONE_IDS[*]}" > "$CONFIG_FILE"
@@ -1811,7 +1811,7 @@ web_del() {
 	send_stats "Удалить данные сайта"
 	yuming_list="${1:-}"
 	if [ -z "$yuming_list" ]; then
-		read -e -p "Чтобы удалить данные сайта, введите свое доменное имя (несколько доменных имен разделены пространствами):" yuming_list
+		read -e -p "${ANON_PS}Чтобы удалить данные сайта, введите свое доменное имя (несколько доменных имен разделены пространствами):" yuming_list
 		if [[ -z "$yuming_list" ]]; then
 			return
 		fi
@@ -2248,7 +2248,7 @@ while true; do
 	clear
 	check_docker_app
 	check_docker_image_update $docker_name
-	echo -e "$docker_name $check_docker $update_status"
+	anon_title "$docker_name $check_docker $update_status"
 	echo "$docker_describe"
 	echo "$docker_url"
 	if docker inspect "$docker_name" &>/dev/null; then
@@ -2265,11 +2265,11 @@ while true; do
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 	anon_line
-	read -e -p "Пожалуйста, введите свой выбор:" choice
+	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 	 case $choice in
 		1)
 			check_disk_space $app_size
-			read -e -p "Введите внешний сервисный порт приложения и введите по умолчанию${docker_port}Порт:" app_port
+			read -e -p "${ANON_PS}Введите внешний сервисный порт приложения и введите по умолчанию${docker_port}Порт:" app_port
 			local app_port=${app_port:-${docker_port}}
 			local docker_port=$app_port
 
@@ -2347,7 +2347,7 @@ docker_app_plus() {
 		clear
 		check_docker_app
 		check_docker_image_update $docker_name
-		echo -e "$app_name $check_docker $update_status"
+		anon_title "$app_name $check_docker $update_status"
 		echo "$app_text"
 		echo "$app_url"
 		if docker inspect "$docker_name" &>/dev/null; then
@@ -2364,11 +2364,11 @@ docker_app_plus() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 		anon_line
-		read -e -p "Введите свой выбор:" choice
+		read -e -p "${ANON_PS}Введите свой выбор:" choice
 		case $choice in
 			1)
 				check_disk_space $app_size
-				read -e -p "Введите внешний сервисный порт приложения и введите по умолчанию${docker_port}Порт:" app_port
+				read -e -p "${ANON_PS}Введите внешний сервисный порт приложения и введите по умолчанию${docker_port}Порт:" app_port
 				local app_port=${app_port:-${docker_port}}
 				local docker_port=$app_port
 				install jq
@@ -2786,11 +2786,11 @@ ldnmp_Proxy() {
 		add_yuming
 	fi
 	if [ -z "$reverseproxy" ]; then
-		read -e -p "Пожалуйста, введите свой анти-поколение IP:" reverseproxy
+		read -e -p "${ANON_PS}Пожалуйста, введите свой анти-поколение IP:" reverseproxy
 	fi
 
 	if [ -z "$port" ]; then
-		read -e -p "Пожалуйста, введите свой порт против поколения:" port
+		read -e -p "${ANON_PS}Пожалуйста, введите свой порт против поколения:" port
 	fi
 	nginx_install_status
 	install_ssltls
@@ -2820,7 +2820,7 @@ ldnmp_Proxy_backend() {
 
 	# Получите несколько IPS, введенные пользователем: порты (разделенные пространствами)
 	if [ -z "$reverseproxy_port" ]; then
-		read -e -p "Пожалуйста, введите свои порты с несколькими антигенерациями IP+, разделенные пространствами (например, 127.0.0.1:3000 127.0.0.1:3002):" reverseproxy_port
+		read -e -p "${ANON_PS}Пожалуйста, введите свои порты с несколькими антигенерациями IP+, разделенные пространствами (например, 127.0.0.1:3000 127.0.0.1:3002):" reverseproxy_port
 	fi
 
 	nginx_install_status
@@ -2863,7 +2863,7 @@ ldnmp_web_status() {
 
 		clear
 		send_stats "Управление сайтом LDNMP"
-		echo "LDNMP среда"
+		anon_title "LDNMP среда"
 		anon_line
 		ldnmp_v
 
@@ -2905,11 +2905,11 @@ ldnmp_web_status() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 		anon_line
-		read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+		read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 		case $sub_choice in
 			1)
 				send_stats "Подать заявку на сертификат доменного имени"
-				read -e -p "Пожалуйста, введите свое доменное имя:" yuming
+				read -e -p "${ANON_PS}Пожалуйста, введите свое доменное имя:" yuming
 				install_certbot
 				docker run -it --rm -v /etc/letsencrypt/:/etc/letsencrypt certbot/certbot delete --cert-name "$yuming" -n 2>/dev/null
 				install_ssltls
@@ -2920,8 +2920,8 @@ ldnmp_web_status() {
 			2)
 				send_stats "Измените доменное имя сайта"
 				echo -e "${gl_hong}Настоятельно рекомендуется:${gl_bai}Сначала резервните все данные сайта, а затем измените доменное имя сайта!"
-				read -e -p "Пожалуйста, введите старое доменное имя:" oddyuming
-				read -e -p "Пожалуйста, введите новое доменное имя:" yuming
+				read -e -p "${ANON_PS}Пожалуйста, введите старое доменное имя:" oddyuming
+				read -e -p "${ANON_PS}Пожалуйста, введите новое доменное имя:" yuming
 				install_certbot
 				install_ssltls
 				certs_status
@@ -2967,8 +2967,8 @@ ldnmp_web_status() {
 			4)
 				send_stats "Создать связанный сайт"
 				echo -e "Связывать новое доменное имя для существующего сайта для доступа"
-				read -e -p "Пожалуйста, введите существующее доменное имя:" oddyuming
-				read -e -p "Пожалуйста, введите новое доменное имя:" yuming
+				read -e -p "${ANON_PS}Пожалуйста, введите существующее доменное имя:" oddyuming
+				read -e -p "${ANON_PS}Пожалуйста, введите новое доменное имя:" yuming
 				install_certbot
 				install_ssltls
 				certs_status
@@ -3000,7 +3000,7 @@ ldnmp_web_status() {
 
 			8)
 				send_stats "Редактировать конфигурацию сайта"
-				read -e -p "Чтобы отредактировать конфигурацию сайта, введите доменное имя, которое вы хотите отредактировать:" yuming
+				read -e -p "${ANON_PS}Чтобы отредактировать конфигурацию сайта, введите доменное имя, которое вы хотите отредактировать:" yuming
 				install nano
 				nano /home/web/conf.d/$yuming.conf
 				docker exec nginx nginx -s reload
@@ -3045,7 +3045,7 @@ send_stats "${panelname}управлять"
 while true; do
 	clear
 	check_panel_app
-	echo -e "$panelname $check_panel"
+	anon_title "$panelname $check_panel"
 	echo "${panelname}В настоящее время это популярная и мощная панель управления операцией и обслуживанием."
 	echo "Официальное веб -сайт Введение:$panelurl "
 
@@ -3055,7 +3055,7 @@ while true; do
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 	anon_line
-	read -e -p "Пожалуйста, введите свой выбор:" choice
+	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 	 case $choice in
 		1)
 			check_disk_space 1
@@ -3180,8 +3180,8 @@ EOF
 
 configure_frpc() {
 	send_stats "Установите клиент FRP"
-	read -e -p "Пожалуйста, введите внешнюю сеть стыковки стыковки:" server_addr
-	read -e -p "Пожалуйста, введите токен внешней сети стыковки:" token
+	read -e -p "${ANON_PS}Пожалуйста, введите внешнюю сеть стыковки стыковки:" server_addr
+	read -e -p "${ANON_PS}Пожалуйста, введите токен внешней сети стыковки:" token
 	echo
 
 	if command -v opkg >/dev/null 2>&1; then
@@ -3213,13 +3213,13 @@ EOF
 add_forwarding_service() {
 	send_stats "Добавить FRP Intranet Service"
 	# Позвольте пользователю ввести имя службы и информацию о пересылке
-	read -e -p "Пожалуйста, введите имя службы:" service_name
-	read -e -p "Пожалуйста, введите тип пересылки (TCP/UDP) [Enter Default TCP]:" service_type
+	read -e -p "${ANON_PS}Пожалуйста, введите имя службы:" service_name
+	read -e -p "${ANON_PS}Пожалуйста, введите тип пересылки (TCP/UDP) [Enter Default TCP]:" service_type
 	local service_type=${service_type:-tcp}
-	read -e -p "Пожалуйста, введите интранет IP [Enter Default 127.0.0.1]:" local_ip
+	read -e -p "${ANON_PS}Пожалуйста, введите интранет IP [Enter Default 127.0.0.1]:" local_ip
 	local local_ip=${local_ip:-127.0.0.1}
-	read -e -p "Пожалуйста, введите интранет -порт:" local_port
-	read -e -p "Пожалуйста, введите внешний сетевой порт:" remote_port
+	read -e -p "${ANON_PS}Пожалуйста, введите интранет -порт:" local_port
+	read -e -p "${ANON_PS}Пожалуйста, введите внешний сетевой порт:" remote_port
 
 	# Записать пользовательский ввод в файл конфигурации
 	cat <<EOF >> /home/frp/frp_0.61.0_linux_amd64/frpc.toml
@@ -3246,7 +3246,7 @@ EOF
 delete_forwarding_service() {
 	send_stats "Удалить службу интрасети FRP"
 	# Предложите пользователю ввести имя службы, которое необходимо удалить
-	read -e -p "Пожалуйста, введите имя службы, которое необходимо удалить:" service_name
+	read -e -p "${ANON_PS}Пожалуйста, введите имя службы, которое необходимо удалить:" service_name
 	# Используйте SED, чтобы удалить службу и связанные с ним конфигурации
 	sed -i "/\[$service_name\]/,/^$/d" /home/frp/frp_0.61.0_linux_amd64/frpc.toml
 	echo "Служить$service_nameУспешно удален из FRPC.Toml"
@@ -3406,7 +3406,7 @@ frps_panel() {
 	while true; do
 		clear
 		check_frp_app
-		echo -e "FRP -сервер$check_frp"
+		anon_title "FRP -сервер$check_frp"
 		echo "Создайте среду службы проникновения интрасети FR"
 		echo "Официальное веб -сайт Введение: https://github.com/fatedier/frp/"
 		echo "Обучение видео: https://www.bilibili.com/video/bv1ymw6e2ewl?t=124.0"
@@ -3424,7 +3424,7 @@ frps_panel() {
 		anon_line
 		echo -e "${gl_kjlan}00.${gl_bai} Статус обслуживания обновления 0. Вернитесь в предыдущее меню"
 		anon_line
-		read -e -p "Введите свой выбор:" choice
+		read -e -p "${ANON_PS}Введите свой выбор:" choice
 		case $choice in
 			1)
 				generate_frps_config
@@ -3454,7 +3454,7 @@ frps_panel() {
 				echo "Обратный интранет проникновение"
 				send_stats "Доступ к внешним доменным именам"
 				add_yuming
-				read -e -p "Пожалуйста, введите свой порт службы проникновения интрасети:" frps_port
+				read -e -p "${ANON_PS}Пожалуйста, введите свой порт службы проникновения интрасети:" frps_port
 				ldnmp_Proxy ${yuming} ${ipv4_address} ${frps_port}
 				block_host_port "$frps_port" "$ipv4_address"
 				;;
@@ -3465,14 +3465,14 @@ frps_panel() {
 
 			7)
 				send_stats "Разрешить IP -доступ"
-				read -e -p "Пожалуйста, введите порт, который будет выпущен:" frps_port
+				read -e -p "${ANON_PS}Пожалуйста, введите порт, который будет выпущен:" frps_port
 				clear_host_port_rules "$frps_port" "$ipv4_address"
 				;;
 
 			8)
 				send_stats "Block IP Access"
 				echo "Если вы получили доступ к имени домена против поколения, вы можете использовать эту функцию для блокировки доступа к порту IP+, что является более безопасным."
-				read -e -p "Пожалуйста, введите порт, который вам нужно блокировать:" frps_port
+				read -e -p "${ANON_PS}Пожалуйста, введите порт, который вам нужно блокировать:" frps_port
 				block_host_port "$frps_port" "$ipv4_address"
 				;;
 
@@ -3496,7 +3496,7 @@ frpc_panel() {
 	while true; do
 		clear
 		check_frp_app
-		echo -e "FRP клиент$check_frp"
+		anon_title "FRP клиент$check_frp"
 		echo "Натыкает с сервером, после стыковки вы можете создать службу проникновения интрасети в доступ к Интернету"
 		echo "Официальное веб -сайт Введение: https://github.com/fatedier/frp/"
 		echo "Обучение видео: https://www.bilibili.com/video/bv1ymw6e2ewl?t=173.9"
@@ -3512,7 +3512,7 @@ frpc_panel() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 		anon_line
-		read -e -p "Введите свой выбор:" choice
+		read -e -p "${ANON_PS}Введите свой выбор:" choice
 		case $choice in
 			1)
 				configure_frpc
@@ -3583,7 +3583,7 @@ yt_menu_pro() {
 
 		clear
 		send_stats "yt-dlp инструмент загрузки"
-		echo -e "yt-dlp $YTDLP_STATUS"
+		anon_title "yt-dlp $YTDLP_STATUS"
 		echo -e "YT-DLP-мощный инструмент для загрузки видео, который поддерживает тысячи сайтов, включая YouTube, Bilibili, Twitter и т. Д."
 		echo -e "Официальный адрес веб-сайта: https://github.com/yt-dlp/yt-dlp"
 		anon_line
@@ -3597,7 +3597,7 @@ yt_menu_pro() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 		anon_line
-		read -e -p "Пожалуйста, введите номер опции:" choice
+		read -e -p "${ANON_PS}Пожалуйста, введите номер опции:" choice
 
 		case $choice in
 			1)
@@ -3622,14 +3622,14 @@ yt_menu_pro() {
 				read ;;
 			5)
 				send_stats "dange пакетное видео"
-				read -e -p "Пожалуйста, введите ссылку на видео:" url
+				read -e -p "${ANON_PS}Пожалуйста, введите ссылку на видео:" url
 				yt-dlp -P "$VIDEO_DIR" -f "bv*+ba/b" --merge-output-format mp4 \
 					--write-subs --sub-langs all \
 					--write-thumbnail --embed-thumbnail \
 					--write-info-json \
 					-o "$VIDEO_DIR/%(title)s/%(title)s.%(ext)s" \
 					--no-overwrites --no-post-overwrites "$url"
-				read -e -p "После завершения загрузки нажмите любую клавишу, чтобы продолжить ..." ;;
+				read -e -p "${ANON_PS}После завершения загрузки нажмите любую клавишу, чтобы продолжить ..." ;;
 			6)
 				send_stats "Скачать пакетное видео"
 				install nano
@@ -3645,31 +3645,31 @@ yt_menu_pro() {
 					-a "$URL_FILE" \
 					-o "$VIDEO_DIR/%(title)s/%(title)s.%(ext)s" \
 					--no-overwrites --no-post-overwrites
-				read -e -p "Загрузка партии завершена, нажмите любую клавишу, чтобы продолжить ..." ;;
+				read -e -p "${ANON_PS}Загрузка партии завершена, нажмите любую клавишу, чтобы продолжить ..." ;;
 			7)
 				send_stats "Пользовательский видео скачать"
-				read -e -p "Пожалуйста, введите полный параметр YT-DLP (без учета YT-DLP):" custom
+				read -e -p "${ANON_PS}Пожалуйста, введите полный параметр YT-DLP (без учета YT-DLP):" custom
 				yt-dlp -P "$VIDEO_DIR" $custom \
 					--write-subs --sub-langs all \
 					--write-thumbnail --embed-thumbnail \
 					--write-info-json \
 					-o "$VIDEO_DIR/%(title)s/%(title)s.%(ext)s" \
 					--no-overwrites --no-post-overwrites
-				read -e -p "После завершения выполнения нажмите любую клавишу, чтобы продолжить ..." ;;
+				read -e -p "${ANON_PS}После завершения выполнения нажмите любую клавишу, чтобы продолжить ..." ;;
 			8)
 				send_stats "Mp3 скачать"
-				read -e -p "Пожалуйста, введите ссылку на видео:" url
+				read -e -p "${ANON_PS}Пожалуйста, введите ссылку на видео:" url
 				yt-dlp -P "$VIDEO_DIR" -x --audio-format mp3 \
 					--write-subs --sub-langs all \
 					--write-thumbnail --embed-thumbnail \
 					--write-info-json \
 					-o "$VIDEO_DIR/%(title)s/%(title)s.%(ext)s" \
 					--no-overwrites --no-post-overwrites "$url"
-				read -e -p "Загрузка звука завершена, нажмите любую клавишу, чтобы продолжить ..." ;;
+				read -e -p "${ANON_PS}Загрузка звука завершена, нажмите любую клавишу, чтобы продолжить ..." ;;
 
 			9)
 				send_stats "Удалить видео"
-				read -e -p "Пожалуйста, введите имя видео Delete:" rmdir
+				read -e -p "${ANON_PS}Пожалуйста, введите имя видео Delete:" rmdir
 				rm -rf "$VIDEO_DIR/$rmdir"
 				;;
 			*)
@@ -3853,7 +3853,7 @@ root_use
 send_stats "Оптимизировать DNS"
 while true; do
 	clear
-	echo "Оптимизировать адрес DNS"
+	anon_title "Оптимизировать адрес DNS"
 	anon_line
 	echo "Текущий адрес DNS"
 	cat /etc/resolv.conf
@@ -3869,7 +3869,7 @@ while true; do
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 	anon_line
-	read -e -p "Пожалуйста, введите свой выбор:" Limiting
+	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" Limiting
 	case "$Limiting" in
 	  1)
 		local dns1_ipv4="1.1.1.1"
@@ -3985,7 +3985,7 @@ add_sshkey() {
 
 import_sshkey() {
 
-	read -e -p "Пожалуйста, введите содержание общедоступного ключа SSH (обычно начиная с «SSH-RSA» или «SSH-ED25519»):" public_key
+	read -e -p "${ANON_PS}Пожалуйста, введите содержание общедоступного ключа SSH (обычно начиная с «SSH-RSA» или «SSH-ED25519»):" public_key
 
 	if [[ -z "$public_key" ]]; then
 		echo -e "${gl_hong}Ошибка: контент открытого ключа не был введен.${gl_bai}"
@@ -4099,7 +4099,7 @@ dd_xitong() {
 			anon_line
 			echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 			anon_line
-			read -e -p "Пожалуйста, выберите систему для переустановки:" sys_choice
+			read -e -p "${ANON_PS}Пожалуйста, выберите систему для переустановки:" sys_choice
 			case "$sys_choice" in
 			  1)
 				send_stats "Переустановите Debian 12"
@@ -4363,7 +4363,7 @@ bbrv3() {
 			while true; do
 				  clear
 				  local kernel_version=$(uname -r)
-				  echo "Вы установили ядро ​​BBRV3 Ксанмода"
+				  anon_title "Вы установили ядро ​​BBRV3 Ксанмода"
 				  echo "Текущая версия ядра:$kernel_version"
 
 				  echo ""
@@ -4373,7 +4373,7 @@ bbrv3() {
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				  anon_line
-				  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 				  case $sub_choice in
 					  1)
@@ -4422,7 +4422,7 @@ bbrv3() {
 		  echo "Пожалуйста, создайте резервную копию данных и позволите BBR3 для обновления ядра Linux."
 		  echo "VPS имеет 512 м память, пожалуйста, добавьте 1G виртуальную память заранее, чтобы предотвратить недостающий контакт из -за недостаточной памяти!"
 		  anon_line
-		  read -e -p "Вы обязательно продолжите? (Y/N):" choice
+		  read -e -p "${ANON_PS}Вы обязательно продолжите? (Y/N):" choice
 
 		  case "$choice" in
 			[Yy])
@@ -4518,7 +4518,7 @@ elrepo() {
 			while true; do
 				  clear
 				  kernel_version=$(uname -r)
-				  echo "Вы установили ядро ​​Elrepo"
+				  anon_title "Вы установили ядро ​​Elrepo"
 				  echo "Текущая версия ядра:$kernel_version"
 
 				  echo ""
@@ -4528,7 +4528,7 @@ elrepo() {
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				  anon_line
-				  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 				  case $sub_choice in
 					  1)
@@ -4562,7 +4562,7 @@ elrepo() {
 		  echo "Поддержка только распределения серии Red Hat Centos/Redhat/Alma/Rocky/Oracle"
 		  echo "Обновление ядра Linux может улучшить производительность и безопасность системы. Рекомендуется попробовать это, если условия позволяют и обновлять производственную среду с осторожностью!"
 		  anon_line
-		  read -e -p "Вы обязательно продолжите? (Y/N):" choice
+		  read -e -p "${ANON_PS}Вы обязательно продолжите? (Y/N):" choice
 
 		  case "$choice" in
 			[Yy])
@@ -4642,7 +4642,7 @@ clamav() {
 		  send_stats "Управление вирусом"
 		  while true; do
 				clear
-				echo "Инструмент сканирования вируса CLAMAV"
+				anon_title "Инструмент сканирования вируса CLAMAV"
 				echo "Введение видео: https://www.bilibili.com/video/bv1tqvze4eqm?t=0.1"
 				anon_line
 				echo "Это антивирусный программный инструмент с открытым исходным кодом, который в основном используется для обнаружения и удаления различных типов вредоносных программ."
@@ -4652,7 +4652,7 @@ clamav() {
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				anon_line
-				read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+				read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 				case $sub_choice in
 					1)
 					  send_stats "Полное сканирование диска"
@@ -4673,7 +4673,7 @@ clamav() {
 						;;
 					3)
 					  send_stats "Сканирование пользовательского каталога"
-					  read -e -p "Пожалуйста, введите каталог для сканирования, разделенный пространствами (например: /etc /var /usr /home /root):" directories
+					  read -e -p "${ANON_PS}Пожалуйста, введите каталог для сканирования, разделенный пространствами (например: /etc /var /usr /home /root):" directories
 					  install_docker
 					  clamav_freshclam
 					  clamav_scan $directories
@@ -4861,7 +4861,7 @@ Kernel_optimize() {
 	while true; do
 	  clear
 	  send_stats "Управление настройкой ядра Linux"
-	  echo "Оптимизация параметров ядра в системе Linux"
+	  anon_title "Оптимизация параметров ядра в системе Linux"
 	  echo "Введение видео: https://www.bilibili.com/video/bv1kb421j7yg?t=0.1"
 	  anon_line
 	  echo "Представлены различные режимы настройки систем, и пользователи могут выбирать и переключаться в соответствии со своими сценариями использования."
@@ -4876,7 +4876,7 @@ Kernel_optimize() {
 	  anon_line
 	  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 	  anon_line
-	  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 	  case $sub_choice in
 		  1)
 			  cd ~
@@ -4974,13 +4974,13 @@ root_use
 send_stats "Переключение языка системы"
 while true; do
   clear
-  echo "Текущий язык системы:$LANG"
+  anon_title "Текущий язык системы:$LANG"
   anon_line
   echo -e "${gl_kjlan}1.${gl_bai} Английский 2. Упрощенный китайский 3. Традиционный китайский"
   anon_line
   echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
   anon_line
-  read -e -p "Введите свой выбор:" choice
+  read -e -p "${ANON_PS}Введите свой выбор:" choice
 
   case $choice in
 	  1)
@@ -5029,7 +5029,7 @@ shell_bianse() {
   send_stats "Инструмент украшения командной строки"
   while true; do
 	clear
-	echo "Инструмент украшения командной строки"
+	anon_title "Инструмент украшения командной строки"
 	anon_line
 	echo -e "1. \033[1;32mroot \033[1;34mlocalhost \033[1;31m~ \033[0m${gl_bai}#"
 	echo -e "2. \033[1;35mroot \033[1;36mlocalhost \033[1;33m~ \033[0m${gl_bai}#"
@@ -5041,7 +5041,7 @@ shell_bianse() {
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 	anon_line
-	read -e -p "Введите свой выбор:" choice
+	read -e -p "${ANON_PS}Введите свой выбор:" choice
 
 	case $choice in
 	  1)
@@ -5101,7 +5101,7 @@ linux_trash() {
 	fi
 
 	clear
-	echo -e "Текущая корзина для переработки${trash_status}"
+	anon_title "Текущая корзина для переработки${trash_status}"
 	echo -e "После включения файлы, удаленные с помощью RM, сначала введены в корзин, чтобы предотвратить ошибочную удаление важных файлов!"
 	anon_line
 	ls -l --color=auto "$TRASH_DIR" 2>/dev/null || echo "Мусорная корзина пуста"
@@ -5111,7 +5111,7 @@ linux_trash() {
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 	anon_line
-	read -e -p "Введите свой выбор:" choice
+	read -e -p "${ANON_PS}Введите свой выбор:" choice
 
 	case $choice in
 	  1)
@@ -5131,7 +5131,7 @@ linux_trash() {
 		sleep 2
 		;;
 	  3)
-		read -e -p "Введите имя файла, чтобы восстановить:" file_to_restore
+		read -e -p "${ANON_PS}Введите имя файла, чтобы восстановить:" file_to_restore
 		if [ -e "$TRASH_DIR/$file_to_restore" ]; then
 		  mv "$TRASH_DIR/$file_to_restore" "$HOME/"
 		  echo "$file_to_restoreВосстановлен в домашнем каталоге."
@@ -5140,7 +5140,7 @@ linux_trash() {
 		fi
 		;;
 	  4)
-		read -e -p "Подтвердите, чтобы очистить корзинную корзину? [y/n]:" confirm
+		read -e -p "${ANON_PS}Подтвердите, чтобы очистить корзинную корзину? [y/n]:" confirm
 		if [[ "$confirm" == "y" ]]; then
 		  trash-empty
 		  echo "Утильная корзина была очищена."
@@ -5165,7 +5165,7 @@ create_backup() {
 	echo "- Резервное копирование одного каталога: /var /www"
 	echo "- Резервное копирование нескольких каталогов: /etc /home /var /log"
 	echo "- Direct Enter будет использовать каталог по умолчанию ( /etc /usr /home)"
-	read -r -p "Пожалуйста, введите каталог для резервного копирования (несколько каталогов разделены пространствами, и если вы входите напрямую, используйте каталог по умолчанию):" input
+	read -r -p "${ANON_PS}Пожалуйста, введите каталог для резервного копирования (несколько каталогов разделены пространствами, и если вы входите напрямую, используйте каталог по умолчанию):" input
 
 	# Если пользователь не вводит каталог, используйте каталог по умолчанию
 	if [ -z "$input" ]; then
@@ -5217,7 +5217,7 @@ create_backup() {
 restore_backup() {
 	send_stats "Восстановить резервную копию"
 	# Выберите резервную копию, которую хотите восстановить
-	read -e -p "Пожалуйста, введите имя файла резервного копирования, чтобы восстановить:" BACKUP_NAME
+	read -e -p "${ANON_PS}Пожалуйста, введите имя файла резервного копирования, чтобы восстановить:" BACKUP_NAME
 
 	# Проверьте, существует ли файл резервного копирования
 	if [ ! -f "$BACKUP_DIR/$BACKUP_NAME" ]; then
@@ -5246,7 +5246,7 @@ list_backups() {
 delete_backup() {
 	send_stats "Удалить резервную копию"
 
-	read -e -p "Пожалуйста, введите имя файла резервного копирования, чтобы удалить:" BACKUP_NAME
+	read -e -p "${ANON_PS}Пожалуйста, введите имя файла резервного копирования, чтобы удалить:" BACKUP_NAME
 
 	# Проверьте, существует ли файл резервного копирования
 	if [ ! -f "$BACKUP_DIR/$BACKUP_NAME" ]; then
@@ -5272,7 +5272,7 @@ linux_backup() {
 	while true; do
 		clear
 		send_stats "Функция резервного копирования системы"
-		echo "Функция резервного копирования системы"
+		anon_title "Функция резервного копирования системы"
 		anon_line
 		list_backups
 		anon_line
@@ -5280,14 +5280,14 @@ linux_backup() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 		anon_line
-		read -e -p "Пожалуйста, введите свой выбор:" choice
+		read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 		case $choice in
 			1) create_backup ;;
 			2) restore_backup ;;
 			3) delete_backup ;;
 			*) break ;;
 		esac
-		read -e -p "Нажмите Enter, чтобы продолжить ..."
+		read -e -p "${ANON_PS}Нажмите Enter, чтобы продолжить ..."
 	done
 }
 
@@ -5317,21 +5317,21 @@ add_connection() {
 	echo "- Имя пользователя: корень"
 	echo "- Порт: 22"
 	anon_line
-	read -e -p "Пожалуйста, введите имя подключения:" name
-	read -e -p "Пожалуйста, введите свой IP -адрес:" ip
-	read -e -p "Пожалуйста, введите имя пользователя (по умолчанию: root):" user
+	read -e -p "${ANON_PS}Пожалуйста, введите имя подключения:" name
+	read -e -p "${ANON_PS}Пожалуйста, введите свой IP -адрес:" ip
+	read -e -p "${ANON_PS}Пожалуйста, введите имя пользователя (по умолчанию: root):" user
 	local user=${user:-root}  # 如果用户未输入，则使用默认值 root
-	read -e -p "Пожалуйста, введите номер порта (по умолчанию: 22):" port
+	read -e -p "${ANON_PS}Пожалуйста, введите номер порта (по умолчанию: 22):" port
 	local port=${port:-22}  # 如果用户未输入，则使用默认值 22
 
 	echo "Пожалуйста, выберите метод аутентификации:"
 	echo -e "${gl_kjlan}1.${gl_bai} Пароль"
 	echo -e "${gl_kjlan}2.${gl_bai} Ключ"
-	read -e -p "Пожалуйста, введите выбор (1/2):" auth_choice
+	read -e -p "${ANON_PS}Пожалуйста, введите выбор (1/2):" auth_choice
 
 	case $auth_choice in
 		1)
-			read -s -p "Пожалуйста, введите свой пароль:" password_or_key
+			read -s -p "${ANON_PS}Пожалуйста, введите свой пароль:" password_or_key
 			echo  # 换行
 			;;
 		2)
@@ -5371,7 +5371,7 @@ add_connection() {
 # Удалить соединение
 delete_connection() {
 	send_stats "Удалить соединение"
-	read -e -p "Пожалуйста, введите номер подключения, чтобы удалить:" num
+	read -e -p "${ANON_PS}Пожалуйста, введите номер подключения, чтобы удалить:" num
 
 	local connection=$(sed -n "${num}p" "$CONFIG_FILE")
 	if [[ -z "$connection" ]]; then
@@ -5393,7 +5393,7 @@ delete_connection() {
 # Используйте соединение
 use_connection() {
 	send_stats "Используйте соединение"
-	read -e -p "Пожалуйста, введите номер подключения для использования:" num
+	read -e -p "${ANON_PS}Пожалуйста, введите номер подключения для использования:" num
 
 	local connection=$(sed -n "${num}p" "$CONFIG_FILE")
 	if [[ -z "$connection" ]]; then
@@ -5451,7 +5451,7 @@ ssh_manager() {
 
 	while true; do
 		clear
-		echo "Инструмент удаленного подключения SSH"
+		anon_title "Инструмент удаленного подключения SSH"
 		echo "Может быть подключен к другим системам Linux через SSH"
 		anon_line
 		list_connections
@@ -5459,7 +5459,7 @@ ssh_manager() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 		anon_line
-		read -e -p "Пожалуйста, введите свой выбор:" choice
+		read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 		case $choice in
 			1) add_connection ;;
 			2) use_connection ;;
@@ -5490,7 +5490,7 @@ list_partitions() {
 # Установите перегородку
 mount_partition() {
 	send_stats "Установите перегородку"
-	read -e -p "Пожалуйста, введите имя разделения, которое будет установлено (например, SDA1):" PARTITION
+	read -e -p "${ANON_PS}Пожалуйста, введите имя разделения, которое будет установлено (например, SDA1):" PARTITION
 
 	# Проверьте, существует ли раздел
 	if ! lsblk -o NAME | grep -w "$PARTITION" > /dev/null; then
@@ -5522,7 +5522,7 @@ mount_partition() {
 # Удалить раздел
 unmount_partition() {
 	send_stats "Удалить раздел"
-	read -e -p "Пожалуйста, введите имя раздела (например, SDA1):" PARTITION
+	read -e -p "${ANON_PS}Пожалуйста, введите имя раздела (например, SDA1):" PARTITION
 
 	# Проверьте, уже установлен, раздел уже
 	MOUNT_POINT=$(lsblk -o MOUNTPOINT | grep -w "$PARTITION")
@@ -5551,7 +5551,7 @@ list_mounted_partitions() {
 # Перегородка формата
 format_partition() {
 	send_stats "Перегородка формата"
-	read -e -p "Пожалуйста, введите имя раздела в формате (например, SDA1):" PARTITION
+	read -e -p "${ANON_PS}Пожалуйста, введите имя раздела в формате (например, SDA1):" PARTITION
 
 	# Проверьте, существует ли раздел
 	if ! lsblk -o NAME | grep -w "$PARTITION" > /dev/null; then
@@ -5571,7 +5571,7 @@ format_partition() {
 	echo -e "${gl_kjlan}2.${gl_bai} xfs"
 	echo -e "${gl_kjlan}3.${gl_bai} ntfs"
 	echo -e "${gl_kjlan}4.${gl_bai} vfat"
-	read -e -p "Пожалуйста, введите свой выбор:" FS_CHOICE
+	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" FS_CHOICE
 
 	case $FS_CHOICE in
 		1) FS_TYPE="ext4" ;;
@@ -5582,7 +5582,7 @@ format_partition() {
 	esac
 
 	# Подтвердите форматирование
-	read -e -p "Подтвердите форматирование разделения /dev /$PARTITIONдля$FS_TYPEЭто? (Y/N):" CONFIRM
+	read -e -p "${ANON_PS}Подтвердите форматирование разделения /dev /$PARTITIONдля$FS_TYPEЭто? (Y/N):" CONFIRM
 	if [ "$CONFIRM" != "y" ]; then
 		echo "Операция была отменена."
 		return
@@ -5602,7 +5602,7 @@ format_partition() {
 # Проверьте статус разделения
 check_partition() {
 	send_stats "Проверьте статус разделения"
-	read -e -p "Пожалуйста, введите имя раздела, чтобы проверить (например, SDA1):" PARTITION
+	read -e -p "${ANON_PS}Пожалуйста, введите имя раздела, чтобы проверить (например, SDA1):" PARTITION
 
 	# Проверьте, существует ли раздел
 	if ! lsblk -o NAME | grep -w "$PARTITION" > /dev/null; then
@@ -5620,7 +5620,7 @@ disk_manager() {
 	send_stats "Функция управления жестким диском"
 	while true; do
 		clear
-		echo "Управление распределением жестких дисков"
+		anon_title "Управление распределением жестких дисков"
 		echo -e "${gl_huang}Эта функция протестирована в проведении внутреннего испытания, пожалуйста, не используйте ее в производственной среде.${gl_bai}"
 		anon_line
 		list_partitions
@@ -5630,7 +5630,7 @@ disk_manager() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 		anon_line
-		read -e -p "Пожалуйста, введите свой выбор:" choice
+		read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 		case $choice in
 			1) mount_partition ;;
 			2) unmount_partition ;;
@@ -5639,7 +5639,7 @@ disk_manager() {
 			5) check_partition ;;
 			*) break ;;
 		esac
-		read -e -p "Нажмите Enter, чтобы продолжить ..."
+		read -e -p "${ANON_PS}Нажмите Enter, чтобы продолжить ..."
 	done
 }
 
@@ -5664,21 +5664,21 @@ add_task() {
 	echo "- Удаленный каталог: /Backup /www"
 	echo "- номер порта (по умолчанию 22)"
 	anon_line
-	read -e -p "Пожалуйста, введите имя задачи:" name
-	read -e -p "Пожалуйста, введите местный каталог:" local_path
-	read -e -p "Пожалуйста, введите удаленный каталог:" remote_path
-	read -e -p "Пожалуйста, введите удаленный пользователь @ip:" remote
-	read -e -p "Пожалуйста, введите порт SSH (по умолчанию 22):" port
+	read -e -p "${ANON_PS}Пожалуйста, введите имя задачи:" name
+	read -e -p "${ANON_PS}Пожалуйста, введите местный каталог:" local_path
+	read -e -p "${ANON_PS}Пожалуйста, введите удаленный каталог:" remote_path
+	read -e -p "${ANON_PS}Пожалуйста, введите удаленный пользователь @ip:" remote
+	read -e -p "${ANON_PS}Пожалуйста, введите порт SSH (по умолчанию 22):" port
 	port=${port:-22}
 
 	echo "Пожалуйста, выберите метод аутентификации:"
 	echo -e "${gl_kjlan}1.${gl_bai} Пароль"
 	echo -e "${gl_kjlan}2.${gl_bai} Ключ"
-	read -e -p "Пожалуйста, выберите (1/2):" auth_choice
+	read -e -p "${ANON_PS}Пожалуйста, выберите (1/2):" auth_choice
 
 	case $auth_choice in
 		1)
-			read -s -p "Пожалуйста, введите свой пароль:" password_or_key
+			read -s -p "${ANON_PS}Пожалуйста, введите свой пароль:" password_or_key
 			echo  # 换行
 			auth_method="password"
 			;;
@@ -5717,7 +5717,7 @@ add_task() {
 	echo "Пожалуйста, выберите режим синхронизации:"
 	echo -e "${gl_kjlan}1.${gl_bai} Стандартный режим (-AVZ)"
 	echo -e "${gl_kjlan}2.${gl_bai} Удалить целевой файл (-avz-delete)"
-	read -e -p "Пожалуйста, выберите (1/2):" mode
+	read -e -p "${ANON_PS}Пожалуйста, выберите (1/2):" mode
 	case $mode in
 		1) options="-avz" ;;
 		2) options="-avz --delete" ;;
@@ -5734,7 +5734,7 @@ add_task() {
 # Удалить задачу
 delete_task() {
 	send_stats "Удалить задачи синхронизации"
-	read -e -p "Пожалуйста, введите номер задачи, чтобы удалить:" num
+	read -e -p "${ANON_PS}Пожалуйста, введите номер задачи, чтобы удалить:" num
 
 	local task=$(sed -n "${num}p" "$CONFIG_FILE")
 	if [[ -z "$task" ]]; then
@@ -5773,7 +5773,7 @@ run_task() {
 
 	# Если нет входящего номера задачи, предложите пользователю ввести
 	if [[ -z "$num" ]]; then
-		read -e -p "Пожалуйста, введите номер выполнения задачи:" num
+		read -e -p "${ANON_PS}Пожалуйста, введите номер выполнения задачи:" num
 	fi
 
 	local task=$(sed -n "${num}p" "$CONFIG_FILE")
@@ -5838,7 +5838,7 @@ run_task() {
 schedule_task() {
 	send_stats "Добавить задачи синхронизации"
 
-	read -e -p "Пожалуйста, введите номер задачи, чтобы регулярно синхронизировать:" num
+	read -e -p "${ANON_PS}Пожалуйста, введите номер задачи, чтобы регулярно синхронизировать:" num
 	if ! [[ "$num" =~ ^[0-9]+$ ]]; then
 		echo "Ошибка: введите действительный номер задачи!"
 		return
@@ -5848,7 +5848,7 @@ schedule_task() {
 	echo "1) выполнять один раз в час"
 	echo "2) Выступать один раз в день"
 	echo "3) Выполнять один раз в неделю"
-	read -e -p "Пожалуйста, введите параметры (1/2/3):" interval
+	read -e -p "${ANON_PS}Пожалуйста, введите параметры (1/2/3):" interval
 
 	local random_minute=$(shuf -i 0-59 -n 1)  # 生成 0-59 之间的随机分钟数
 	local cron_time=""
@@ -5884,7 +5884,7 @@ view_tasks() {
 # Удалить временные задачи
 delete_task_schedule() {
 	send_stats "Удалить задачи синхронизации"
-	read -e -p "Пожалуйста, введите номер задачи, чтобы удалить:" num
+	read -e -p "${ANON_PS}Пожалуйста, введите номер задачи, чтобы удалить:" num
 	if ! [[ "$num" =~ ^[0-9]+$ ]]; then
 		echo "Ошибка: введите действительный номер задачи!"
 		return
@@ -5902,7 +5902,7 @@ rsync_manager() {
 
 	while true; do
 		clear
-		echo "Инструмент дистанционной синхронизации RSYNC"
+		anon_title "Инструмент дистанционной синхронизации RSYNC"
 		echo "Синхронизация между удаленными каталогами поддерживает инкрементную синхронизацию, эффективную и стабильную."
 		anon_line
 		list_tasks
@@ -5915,7 +5915,7 @@ rsync_manager() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 		anon_line
-		read -e -p "Пожалуйста, введите свой выбор:" choice
+		read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 		case $choice in
 			1) add_task ;;
 			2) delete_task ;;
@@ -5926,7 +5926,7 @@ rsync_manager() {
 			0) break ;;
 			*) echo "Неверный выбор, попробуйте еще раз." ;;
 		esac
-		read -e -p "Нажмите Enter, чтобы продолжить ..."
+		read -e -p "${ANON_PS}Нажмите Enter, чтобы продолжить ..."
 	done
 }
 
@@ -6039,7 +6039,7 @@ linux_tools() {
   while true; do
 	  clear
 	  # send_stats "Основные инструменты"
-	  echo -e "Основные инструменты"
+	  anon_title "Основные инструменты"
 	  anon_line
 	  echo -e "${gl_kjlan}1.   ${gl_bai}Керл загрузок инструмент${gl_huang}★${gl_bai}          ${gl_kjlan}2.   ${gl_bai}Wget Download Tool${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}3.   ${gl_bai}Инструмент разрешения Sudo Super Management${gl_kjlan}4.   ${gl_bai}Инструмент соединения SOCAT Communication"
@@ -6063,7 +6063,7 @@ linux_tools() {
 	  anon_line
 	  echo -e "${gl_hong}0.   ${gl_bai}Вернуться в главное меню"
 	  anon_line
-	  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 	  case $sub_choice in
 		  1)
@@ -6266,13 +6266,13 @@ linux_tools() {
 
 		  41)
 			  clear
-			  read -e -p "Пожалуйста, введите установленное имя инструмента (Wget Curl Sudo HTOP):" installname
+			  read -e -p "${ANON_PS}Пожалуйста, введите установленное имя инструмента (Wget Curl Sudo HTOP):" installname
 			  install $installname
 			  send_stats "Установите указанное программное обеспечение"
 			  ;;
 		  42)
 			  clear
-			  read -e -p "Пожалуйста, введите удаленное имя инструмента (HTOP UFW TMUX CMATRIX):" removename
+			  read -e -p "${ANON_PS}Пожалуйста, введите удаленное имя инструмента (HTOP UFW TMUX CMATRIX):" removename
 			  remove $removename
 			  send_stats "Удалить указанное программное обеспечение"
 			  ;;
@@ -6311,7 +6311,7 @@ linux_bbr() {
 			  anon_line
 			  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 			  anon_line
-			  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+			  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 			  case $sub_choice in
 				  1)
@@ -6348,7 +6348,7 @@ linux_docker() {
 	while true; do
 	  clear
 	  # send_stats "Docker Management"
-	  echo -e "Docker Management"
+	  anon_title "Docker Management"
 	  docker_tato
 	  anon_line
 	  echo -e "${gl_kjlan}1.   ${gl_bai}Установить и обновить среду Docker${gl_huang}★${gl_bai}"
@@ -6372,7 +6372,7 @@ linux_docker() {
 	  anon_line
 	  echo -e "${gl_hong}0.   ${gl_bai}Вернуться в главное меню"
 	  anon_line
-	  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 	  case $sub_choice in
 		  1)
@@ -6419,7 +6419,7 @@ linux_docker() {
 			  while true; do
 				  clear
 				  send_stats "Docker Network Management"
-				  echo "Список сети Docker"
+				  anon_title "Список сети Docker"
 				  anon_line
 				  docker network ls
 				  echo ""
@@ -6452,18 +6452,18 @@ linux_docker() {
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				  anon_line
-				  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 				  case $sub_choice in
 					  1)
 						  send_stats "Создать сеть"
-						  read -e -p "Установите новое имя сети:" dockernetwork
+						  read -e -p "${ANON_PS}Установите новое имя сети:" dockernetwork
 						  docker network create $dockernetwork
 						  ;;
 					  2)
 						  send_stats "Присоединяйтесь к Интернету"
-						  read -e -p "Присоединяйтесь к названию сети:" dockernetwork
-						  read -e -p "Эти контейнеры добавляются в сеть (несколько имен контейнеров разделены пространствами):" dockernames
+						  read -e -p "${ANON_PS}Присоединяйтесь к названию сети:" dockernetwork
+						  read -e -p "${ANON_PS}Эти контейнеры добавляются в сеть (несколько имен контейнеров разделены пространствами):" dockernames
 
 						  for dockername in $dockernames; do
 							  docker network connect $dockernetwork $dockername
@@ -6471,8 +6471,8 @@ linux_docker() {
 						  ;;
 					  3)
 						  send_stats "Присоединяйтесь к Интернету"
-						  read -e -p "Имя сети выйти:" dockernetwork
-						  read -e -p "Эти контейнеры выходят из сети (несколько имен контейнеров разделены пространствами):" dockernames
+						  read -e -p "${ANON_PS}Имя сети выйти:" dockernetwork
+						  read -e -p "${ANON_PS}Эти контейнеры выходят из сети (несколько имен контейнеров разделены пространствами):" dockernames
 
 						  for dockername in $dockernames; do
 							  docker network disconnect $dockernetwork $dockername
@@ -6482,7 +6482,7 @@ linux_docker() {
 
 					  4)
 						  send_stats "Удалить сеть"
-						  read -e -p "Пожалуйста, введите имя сети, чтобы удалить:" dockernetwork
+						  read -e -p "${ANON_PS}Пожалуйста, введите имя сети, чтобы удалить:" dockernetwork
 						  docker network rm $dockernetwork
 						  ;;
 
@@ -6497,7 +6497,7 @@ linux_docker() {
 			  while true; do
 				  clear
 				  send_stats "Управление томом Docker"
-				  echo "Список томов Docker"
+				  anon_title "Список томов Docker"
 				  docker volume ls
 				  echo ""
 				  echo "Объем операций"
@@ -6508,17 +6508,17 @@ linux_docker() {
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				  anon_line
-				  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 				  case $sub_choice in
 					  1)
 						  send_stats "Создать новый том"
-						  read -e -p "Установите новое имя тома:" dockerjuan
+						  read -e -p "${ANON_PS}Установите новое имя тома:" dockerjuan
 						  docker volume create $dockerjuan
 
 						  ;;
 					  2)
-						  read -e -p "Введите имя удаления тома (пожалуйста, разделяйте несколько имен томов с пробелами):" dockerjuans
+						  read -e -p "${ANON_PS}Введите имя удаления тома (пожалуйста, разделяйте несколько имен томов с пробелами):" dockerjuans
 
 						  for dockerjuan in $dockerjuans; do
 							  docker volume rm $dockerjuan
@@ -6628,7 +6628,7 @@ linux_test() {
 	while true; do
 	  clear
 	  # send_stats "Коллекция тестовых скриптов"
-	  echo -e "Коллекция тестовых скриптов"
+	  anon_title "Коллекция тестовых скриптов"
 	  anon_line
 	  echo -e "${gl_kjlan}Обнаружение состояния IP и разблокировки"
 	  echo -e "${gl_kjlan}1.   ${gl_bai}Обнаружение статуса разблокировки CHATGPT"
@@ -6659,7 +6659,7 @@ linux_test() {
 	  anon_line
 	  echo -e "${gl_hong}0.   ${gl_bai}Вернуться в главное меню"
 	  anon_line
-	  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 	  case $sub_choice in
 		  1)
@@ -6710,7 +6710,7 @@ linux_test() {
 		  15)
 			  clear
 			  send_stats "nxtrace определяет тестовый скрипт IP -обратного анализа"
-			  echo "Список IPS, на который можно ссылаться"
+			  anon_title "Список IPS, на который можно ссылаться"
 			  anon_line
 			  echo "Пекин Телеком: 219.141.136.12"
 			  echo "Пекин Unicom: 202.106.50.1"
@@ -6728,7 +6728,7 @@ linux_test() {
 			  echo "ХУНАН УНИКОМ: 42.48.16.100"
 			  echo "Hunan Mobile: 39.134.254.6"
 			  anon_line
-			  read -e -p "Введите указанный IP:" testip
+			  read -e -p "${ANON_PS}Введите указанный IP:" testip
 			  curl nxtrace.org/nt |bash
 			  nexttrace $testip
 			  ;;
@@ -6797,7 +6797,7 @@ linux_Oracle() {
 	 while true; do
 	  clear
 	  send_stats "Коллекция сценариев Oracle Cloud"
-	  echo -e "Коллекция сценариев Oracle Cloud"
+	  anon_title "Коллекция сценариев Oracle Cloud"
 	  anon_line
 	  echo -e "${gl_kjlan}1.   ${gl_bai}Установите активный скрипт на холостом ходу"
 	  echo -e "${gl_kjlan}2.   ${gl_bai}Удалить активный скрипт на холостом ходу."
@@ -6809,13 +6809,13 @@ linux_Oracle() {
 	  anon_line
 	  echo -e "${gl_hong}0.   ${gl_bai}Вернуться в главное меню"
 	  anon_line
-	  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 	  case $sub_choice in
 		  1)
 			  clear
 			  echo "Активный скрипт: ЦП занимает 10-20% памяти, занимает 20%"
-			  read -e -p "Вы обязательно установите его? (Y/N):" choice
+			  read -e -p "${ANON_PS}Вы обязательно установите его? (Y/N):" choice
 			  case "$choice" in
 				[Yy])
 
@@ -6828,16 +6828,16 @@ linux_Oracle() {
 				  local DEFAULT_SPEEDTEST_INTERVAL=120
 
 				  # Помогайте пользователю ввести количество ядер ЦП и процент занятости, и, если введено, используйте значение по умолчанию.
-				  read -e -p "Пожалуйста, введите количество ядер ЦП [по умолчанию:$DEFAULT_CPU_CORE]: " cpu_core
+				  read -e -p "${ANON_PS}Пожалуйста, введите количество ядер ЦП [по умолчанию:$DEFAULT_CPU_CORE]: " cpu_core
 				  local cpu_core=${cpu_core:-$DEFAULT_CPU_CORE}
 
-				  read -e -p "Пожалуйста, введите диапазон процентных процентов использования процессора (например, 10-20) [по умолчанию:$DEFAULT_CPU_UTIL]: " cpu_util
+				  read -e -p "${ANON_PS}Пожалуйста, введите диапазон процентных процентов использования процессора (например, 10-20) [по умолчанию:$DEFAULT_CPU_UTIL]: " cpu_util
 				  local cpu_util=${cpu_util:-$DEFAULT_CPU_UTIL}
 
-				  read -e -p "Пожалуйста, введите процент использования памяти [по умолчанию:$DEFAULT_MEM_UTIL]: " mem_util
+				  read -e -p "${ANON_PS}Пожалуйста, введите процент использования памяти [по умолчанию:$DEFAULT_MEM_UTIL]: " mem_util
 				  local mem_util=${mem_util:-$DEFAULT_MEM_UTIL}
 
-				  read -e -p "Пожалуйста, введите время интервала SpeedTest (секунды) [по умолчанию:$DEFAULT_SPEEDTEST_INTERVAL]: " speedtest_interval
+				  read -e -p "${ANON_PS}Пожалуйста, введите время интервала SpeedTest (секунды) [по умолчанию:$DEFAULT_SPEEDTEST_INTERVAL]: " speedtest_interval
 				  local speedtest_interval=${speedtest_interval:-$DEFAULT_SPEEDTEST_INTERVAL}
 
 				  # Запустите контейнер Docker
@@ -6871,12 +6871,12 @@ linux_Oracle() {
 		  echo "Переустановить систему"
 		  anon_line
 		  echo -e "${gl_hong}Уведомление:${gl_bai}Установка рискованно потерять контакт, и те, кто обеспокоен, должны использовать его с осторожностью. Ожидается, что переустановка займет 15 минут, пожалуйста, резервную копию данных заранее."
-		  read -e -p "Вы обязательно продолжите? (Y/N):" choice
+		  read -e -p "${ANON_PS}Вы обязательно продолжите? (Y/N):" choice
 
 		  case "$choice" in
 			[Yy])
 			  while true; do
-				read -e -p "Пожалуйста, выберите систему для переустановки: 1. Debian12 | 2. Ubuntu20.04:" sys_choice
+				read -e -p "${ANON_PS}Пожалуйста, выберите систему для переустановки: 1. Debian12 | 2. Ubuntu20.04:" sys_choice
 
 				case "$sys_choice" in
 				  1)
@@ -6893,7 +6893,7 @@ linux_Oracle() {
 				esac
 			  done
 
-			  read -e -p "Пожалуйста, введите свой переустаженный пароль:" vpspasswd
+			  read -e -p "${ANON_PS}Пожалуйста, введите свой переустаженный пароль:" vpspasswd
 			  install wget
 			  bash <(wget --no-check-certificate -qO- "${gh_proxy}raw.githubusercontent.com/MoeClub/Note/master/InstallNET.sh") $xitong -v 64 -p $vpspasswd -port 22
 			  send_stats "System System System Oracle Cloud"
@@ -7047,7 +7047,7 @@ linux_ldnmp() {
 
 	clear
 	# send_stats "
-	echo -e "${gl_huang}LDNMP Сайт Построение"
+	anon_title "${gl_huang}LDNMP Сайт Построение"
 	ldnmp_tato
 	anon_line
 	echo -e "${gl_huang}1.   ${gl_bai}Установите среду LDNMP${gl_huang}★${gl_bai}                   ${gl_huang}2.   ${gl_bai}Установите WordPress${gl_huang}★${gl_bai}"
@@ -7070,7 +7070,7 @@ linux_ldnmp() {
 	anon_line
 	echo -e "${gl_huang}0.   ${gl_bai}Вернуться в главное меню"
 	anon_line
-	read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 
 	case $sub_choice in
@@ -7395,7 +7395,7 @@ linux_ldnmp() {
 	  echo -e "[${gl_huang}1/6${gl_bai}] Загрузить исходный код PHP"
 	  anon_line
 	  echo "В настоящее время разрешены только пакеты исходного кода в формате Zip. Пожалуйста, поместите пакеты исходного кода в/home/web/html/${yuming}В каталоге"
-	  read -e -p "Вы также можете ввести ссылку загрузки, чтобы удаленно загрузить пакет исходного кода. Напрямую нажмите Enter, чтобы пропустить удаленную загрузку:" url_download
+	  read -e -p "${ANON_PS}Вы также можете ввести ссылку загрузки, чтобы удаленно загрузить пакет исходного кода. Напрямую нажмите Enter, чтобы пропустить удаленную загрузку:" url_download
 
 	  if [ -n "$url_download" ]; then
 		  wget "$url_download"
@@ -7410,7 +7410,7 @@ linux_ldnmp() {
 	  # find "$(realpath .)" -name "index.php" -print
 	  find "$(realpath .)" -name "index.php" -print | xargs -I {} dirname {}
 
-	  read -e -p "Пожалуйста, введите путь index.php, аналогично (/home/web/html/$yuming/wordpress/）： " index_lujing
+	  read -e -p "${ANON_PS}Пожалуйста, введите путь index.php, аналогично (/home/web/html/$yuming/wordpress/）： " index_lujing
 
 	  sed -i "s#root /var/www/html/$yuming/#root $index_lujing#g" /home/web/conf.d/$yuming.conf
 	  sed -i "s#/home/web/#/var/www/#g" /home/web/conf.d/$yuming.conf
@@ -7418,7 +7418,7 @@ linux_ldnmp() {
 	  clear
 	  echo -e "[${gl_huang}3/6${gl_bai}] Выберите версию PHP"
 	  anon_line
-	  read -e -p "1. Последняя версия PHP | 2. Php7.4:" pho_v
+	  read -e -p "${ANON_PS}1. Последняя версия PHP | 2. Php7.4:" pho_v
 	  case "$pho_v" in
 		1)
 		  sed -i "s#php:9000#php:9000#g" /home/web/conf.d/$yuming.conf
@@ -7458,14 +7458,14 @@ linux_ldnmp() {
 	  clear
 	  echo -e "[${gl_huang}6/6${gl_bai}] Управление базой данных"
 	  anon_line
-	  read -e -p "1. Я строю новый сайт 2. Я строю старый сайт и имею резервную копию базы данных:" use_db
+	  read -e -p "${ANON_PS}1. Я строю новый сайт 2. Я строю старый сайт и имею резервную копию базы данных:" use_db
 	  case $use_db in
 		  1)
 			  echo
 			  ;;
 		  2)
 			  echo "Резервное копирование базы данных должно быть сжатым пакетом. Пожалуйста, поместите его в/дом/каталог, чтобы поддержать импорт данных резервного копирования Pagoda/1panel."
-			  read -e -p "Вы также можете ввести ссылку загрузки, чтобы удаленно загрузить данные резервного копирования. Напрямую нажмите Enter" url_download_db
+			  read -e -p "${ANON_PS}Вы также можете ввести ссылку загрузки, чтобы удаленно загрузить данные резервного копирования. Напрямую нажмите Enter" url_download_db
 
 			  cd /home/
 			  if [ -n "$url_download_db" ]; then
@@ -7511,7 +7511,7 @@ linux_ldnmp() {
 	  send_stats "Установить$webname"
 	  echo "Начните развертывание$webname"
 	  add_yuming
-	  read -e -p "Пожалуйста, введите имя домена Jump:" reverseproxy
+	  read -e -p "${ANON_PS}Пожалуйста, введите имя домена Jump:" reverseproxy
 	  nginx_install_status
 	  install_ssltls
 	  certs_status
@@ -7539,7 +7539,7 @@ linux_ldnmp() {
 	  echo "Начните развертывание$webname"
 	  add_yuming
 	  echo -e "Формат доменного имени:${gl_huang}google.com${gl_bai}"
-	  read -e -p "Пожалуйста, введите свое имя доменного антигенерации:" fandai_yuming
+	  read -e -p "${ANON_PS}Пожалуйста, введите свое имя доменного антигенерации:" fandai_yuming
 	  nginx_install_status
 	  install_ssltls
 	  certs_status
@@ -7655,7 +7655,7 @@ linux_ldnmp() {
 	  echo -e "[${gl_huang}1/2${gl_bai}] Загрузить статический исходный код"
 	  anon_line
 	  echo "В настоящее время разрешены только пакеты исходного кода в формате Zip. Пожалуйста, поместите пакеты исходного кода в/home/web/html/${yuming}В каталоге"
-	  read -e -p "Вы также можете ввести ссылку загрузки, чтобы удаленно загрузить пакет исходного кода. Напрямую нажмите Enter, чтобы пропустить удаленную загрузку:" url_download
+	  read -e -p "${ANON_PS}Вы также можете ввести ссылку загрузки, чтобы удаленно загрузить пакет исходного кода. Напрямую нажмите Enter, чтобы пропустить удаленную загрузку:" url_download
 
 	  if [ -n "$url_download" ]; then
 		  wget "$url_download"
@@ -7670,7 +7670,7 @@ linux_ldnmp() {
 	  # find "$(realpath .)" -name "index.html" -print
 	  find "$(realpath .)" -name "index.html" -print | xargs -I {} dirname {}
 
-	  read -e -p "Пожалуйста, введите путь к index.html, аналогично (/home/web/html/$yuming/index/）： " index_lujing
+	  read -e -p "${ANON_PS}Пожалуйста, введите путь к index.html, аналогично (/home/web/html/$yuming/index/）： " index_lujing
 
 	  sed -i "s#root /var/www/html/$yuming/#root $index_lujing#g" /home/web/conf.d/$yuming.conf
 	  sed -i "s#/home/web/#/var/www/#g" /home/web/conf.d/$yuming.conf
@@ -7704,10 +7704,10 @@ linux_ldnmp() {
 	  while true; do
 		clear
 		echo "Файл резервного копирования был создан: /home /$backup_filename"
-		read -e -p "Вы хотите перенести данные резервного копирования на удаленный сервер? (Y/N):" choice
+		read -e -p "${ANON_PS}Вы хотите перенести данные резервного копирования на удаленный сервер? (Y/N):" choice
 		case "$choice" in
 		  [Yy])
-			read -e -p "Пожалуйста, введите IP удаленного сервера:" remote_ip
+			read -e -p "${ANON_PS}Пожалуйста, введите IP удаленного сервера:" remote_ip
 			if [ -z "$remote_ip" ]; then
 			  echo "Ошибка: введите IP удаленного сервера."
 			  continue
@@ -7736,8 +7736,8 @@ linux_ldnmp() {
 	33)
 	  clear
 	  send_stats "Временная удаленная резервная копия"
-	  read -e -p "Введите IP удаленного сервера:" useip
-	  read -e -p "Введите пароль удаленного сервера:" usepasswd
+	  read -e -p "${ANON_PS}Введите IP удаленного сервера:" useip
+	  read -e -p "${ANON_PS}Введите пароль удаленного сервера:" usepasswd
 
 	  cd ~
 	  wget -O ${useip}_beifen.sh ${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/beifen.sh > /dev/null 2>&1
@@ -7748,17 +7748,17 @@ linux_ldnmp() {
 
 	  anon_line
 	  echo -e "${gl_kjlan}1.${gl_bai} Еженедельный резервный резерв 2. Ежедневная резервная копия"
-	  read -e -p "Пожалуйста, введите свой выбор:" dingshi
+	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" dingshi
 
 	  case $dingshi in
 		  1)
 			  check_crontab_installed
-			  read -e -p "Выберите день недели для вашего еженедельного резервного копирования (0-6, 0 представляет воскресенье):" weekday
+			  read -e -p "${ANON_PS}Выберите день недели для вашего еженедельного резервного копирования (0-6, 0 представляет воскресенье):" weekday
 			  (crontab -l ; echo "0 0 * * $weekday ./${useip}_beifen.sh") | crontab - > /dev/null 2>&1
 			  ;;
 		  2)
 			  check_crontab_installed
-			  read -e -p "Выберите время для ежедневного резервного копирования (часы, 0-23):" hour
+			  read -e -p "${ANON_PS}Выберите время для ежедневного резервного копирования (часы, 0-23):" hour
 			  (crontab -l ; echo "0 $hour * * * ./${useip}_beifen.sh") | crontab - > /dev/null 2>&1
 			  ;;
 		  *)
@@ -7777,7 +7777,7 @@ linux_ldnmp() {
 	  anon_line
 	  ls -lt /home/*.gz | awk '{print $NF}'
 	  echo ""
-	  read -e -p  "Введите, чтобы восстановить последнюю резервную копию, введите имя файла резервной копии, чтобы восстановить указанное резервное копирование, введите 0, чтобы выйти:" filename
+	  read -e -p  "${ANON_PS}Введите, чтобы восстановить последнюю резервную копию, введите имя файла резервной копии, чтобы восстановить указанное резервное копирование, введите 0, чтобы выйти:" filename
 
 	  if [ "$filename" == "0" ]; then
 		  break_end
@@ -7839,7 +7839,7 @@ linux_ldnmp() {
 			  anon_line
 			  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 			  anon_line
-			  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+			  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 			  case $sub_choice in
 				  1)
 					  f2b_install_sshd
@@ -7916,8 +7916,8 @@ linux_ldnmp() {
 					  send_stats "Режим CloudFlare"
 					  echo "Перейдите в верхний правый угол фона CF, выберите жетон API слева и получите глобальный ключ API"
 					  echo "https://dash.cloudflare.com/login"
-					  read -e -p "Введите номер учетной записи CF:" cfuser
-					  read -e -p "Введите глобальный ключ API для CF:" cftoken
+					  read -e -p "${ANON_PS}Введите номер учетной записи CF:" cfuser
+					  read -e -p "${ANON_PS}Введите глобальный ключ API для CF:" cftoken
 
 					  wget -O /home/web/conf.d/default.conf ${gh_proxy}raw.githubusercontent.com/kejilion/nginx/a021340366f7c9e917c435737495a84518f0e099/default11.conf
 					  docker exec nginx nginx -s reload
@@ -7944,9 +7944,9 @@ linux_ldnmp() {
 					  echo -e "Перейдите в правом нижнем углу страницы сводного имени доменного домена CF, чтобы получить${gl_huang}Идентификатор региона${gl_bai}"
 					  echo "https://dash.cloudflare.com/login"
 					  anon_line
-					  read -e -p "Введите номер учетной записи CF:" cfuser
-					  read -e -p "Введите глобальный ключ API для CF:" cftoken
-					  read -e -p "Введите идентификатор региона доменного имени в CF:" cfzonID
+					  read -e -p "${ANON_PS}Введите номер учетной записи CF:" cfuser
+					  read -e -p "${ANON_PS}Введите глобальный ключ API для CF:" cftoken
+					  read -e -p "${ANON_PS}Введите идентификатор региона доменного имени в CF:" cfzonID
 
 					  cd ~
 					  install jq bc
@@ -7999,13 +7999,13 @@ linux_ldnmp() {
 		  while true; do
 			  clear
 			  send_stats "Оптимизировать среду LDNMP"
-			  echo "Оптимизировать среду LDNMP"
+			  anon_title "Оптимизировать среду LDNMP"
 			  anon_line
 			  echo -e "${gl_kjlan}1.${gl_bai} Стандартный режим 2. Высокий режим производительности (рекомендуется 2H2G или выше)"
 			  anon_line
 			  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 			  anon_line
-			  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+			  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 			  case $sub_choice in
 				  1)
 				  send_stats "Стандартный режим сайта"
@@ -8094,7 +8094,7 @@ linux_ldnmp() {
 	  while true; do
 		  clear
 		  send_stats "Обновление среды LDNMP"
-		  echo "Обновление среды LDNMP"
+		  anon_title "Обновление среды LDNMP"
 		  anon_line
 		  ldnmp_v
 		  echo "Откройте для себя новую версию компонентов"
@@ -8123,7 +8123,7 @@ linux_ldnmp() {
 		  anon_line
 		  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 		  anon_line
-		  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+		  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 		  case $sub_choice in
 			  1)
 			  nginx_upgrade
@@ -8132,7 +8132,7 @@ linux_ldnmp() {
 
 			  2)
 			  local ldnmp_pods="mysql"
-			  read -e -p "Пожалуйста, введите${ldnmp_pods}Номер версии (например: 8.0 8.3 8.4 9.0) (введите, чтобы получить последнюю версию):" version
+			  read -e -p "${ANON_PS}Пожалуйста, введите${ldnmp_pods}Номер версии (например: 8.0 8.3 8.4 9.0) (введите, чтобы получить последнюю версию):" version
 			  local version=${version:-latest}
 
 			  cd /home/web/
@@ -8149,7 +8149,7 @@ linux_ldnmp() {
 				  ;;
 			  3)
 			  local ldnmp_pods="php"
-			  read -e -p "Пожалуйста, введите${ldnmp_pods}Номер версии (например: 7.4 8.0 8.1 8.2 8.3) (введите, чтобы получить последнюю версию):" version
+			  read -e -p "${ANON_PS}Пожалуйста, введите${ldnmp_pods}Номер версии (например: 7.4 8.0 8.1 8.2 8.3) (введите, чтобы получить последнюю версию):" version
 			  local version=${version:-8.3}
 			  cd /home/web/
 			  cp /home/web/docker-compose.yml /home/web/docker-compose1.yml
@@ -8267,7 +8267,7 @@ linux_panel() {
 	while true; do
 	  clear
 	  # send_stats "Рынок приложений"
-	  echo -e "Рынок приложений"
+	  anon_title "Рынок приложений"
 	  anon_line
 	  echo -e "${gl_kjlan}1.   ${gl_bai}Официальная версия панели Baota${gl_kjlan}2.   ${gl_bai}Aapanel International Edition"
 	  echo -e "${gl_kjlan}3.   ${gl_bai}1Panel New Generation Panel${gl_kjlan}4.   ${gl_bai}Nginxproxymanager Visual Panel"
@@ -8312,7 +8312,7 @@ linux_panel() {
 	  anon_line
 	  echo -e "${gl_hong}0.   ${gl_bai}Вернуться в главное меню"
 	  anon_line
-	  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 	  case $sub_choice in
 		  1)
@@ -8494,7 +8494,7 @@ linux_panel() {
 				check_docker_app
 				check_docker_image_update $docker_name
 				clear
-				echo -e "Nezha Monitoring$check_docker $update_status"
+				anon_title "Nezha Monitoring$check_docker $update_status"
 				echo "С открытым исходным кодом, легкий и простой в использовании инструменты мониторинга и эксплуатации и обслуживания сервера"
 				echo "Введение видео: https://www.bilibili.com/video/bv1wv421c71t?t=0.1"
 				if docker inspect "$docker_name" &>/dev/null; then
@@ -8510,7 +8510,7 @@ linux_panel() {
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				anon_line
-				read -e -p "Введите свой выбор:" choice
+				read -e -p "${ANON_PS}Введите свой выбор:" choice
 
 				case $choice in
 					1)
@@ -8597,7 +8597,7 @@ linux_panel() {
 				check_docker_image_update $docker_name
 
 				clear
-				echo -e "Почтовые услуги$check_docker $update_status"
+				anon_title "Почтовые услуги$check_docker $update_status"
 				echo "poste.io - это решение для сервера почтового сервера с открытым исходным кодом."
 				echo "Введение видео: https://www.bilibili.com/video/bv1wv421c71t?t=0.1"
 
@@ -8623,12 +8623,12 @@ linux_panel() {
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				anon_line
-				read -e -p "Введите свой выбор:" choice
+				read -e -p "${ANON_PS}Введите свой выбор:" choice
 
 				case $choice in
 					1)
 						check_disk_space 2
-						read -e -p "Пожалуйста, установите имя домена электронной почты, например, mail.yuming.com:" yuming
+						read -e -p "${ANON_PS}Пожалуйста, установите имя домена электронной почты, например, mail.yuming.com:" yuming
 						mkdir -p /home/docker
 						echo "$yuming" > /home/docker/mail.txt
 						anon_line
@@ -8986,7 +8986,7 @@ linux_panel() {
 			while true; do
 				check_docker_app
 				clear
-				echo -e "Громовой сервис пула$check_docker"
+				anon_title "Громовой сервис пула$check_docker"
 				echo "Lei Chi - это панель программы брандмауэра на сайте WAF, разработанная технологией Changting Technology, которая может отменить сайт агентства для автоматизированной защиты."
 				echo "Введение видео: https://www.bilibili.com/video/bv1mz421t74c?t=0.1"
 				if docker inspect "$docker_name" &>/dev/null; then
@@ -8999,7 +8999,7 @@ linux_panel() {
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				anon_line
-				read -e -p "Введите свой выбор:" choice
+				read -e -p "${ANON_PS}Введите свой выбор:" choice
 
 				case $choice in
 					1)
@@ -10188,7 +10188,7 @@ linux_work() {
 	while true; do
 	  clear
 	  send_stats "Мое рабочее пространство"
-	  echo -e "Мое рабочее пространство"
+	  anon_title "Мое рабочее пространство"
 	  echo -e "Система предоставит вам рабочее пространство, которое можно запустить на бэкэнд, которую вы можете использовать для выполнения долгосрочных задач."
 	  echo -e "Даже если вы отключите SSH, задачи в рабочем пространстве не будут прерваны, а задачи на заднем плане будут резидентами."
 	  echo -e "${gl_huang}намекать:${gl_bai}После входа в рабочую область используйте Ctrl+B и нажмите D в одиночку, чтобы выйти из рабочего пространства!"
@@ -10215,7 +10215,7 @@ linux_work() {
 	  anon_line
 	  echo -e "${gl_hong}0.   ${gl_bai}Вернуться в главное меню"
 	  anon_line
-	  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 	  case $sub_choice in
 
@@ -10300,14 +10300,14 @@ linux_work() {
 				  local tmux_sshd_status="${gl_hui}关闭${gl_bai}"
 			  fi
 			  send_stats "Режим резидента SSH"
-			  echo -e "Режим резидента SSH${tmux_sshd_status}"
+			  anon_title "Режим резидента SSH${tmux_sshd_status}"
 			  echo "После того, как соединение SSH будет включено, оно напрямую введет режим резидента и вернется в предыдущее рабочее состояние."
 			  anon_line
 			  echo -e "${gl_kjlan}1.${gl_bai} Включите 2. Выключите"
 			  anon_line
 			  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 			  anon_line
-			  read -e -p "Пожалуйста, введите свой выбор:" gongzuoqu_del
+			  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" gongzuoqu_del
 			  case "$gongzuoqu_del" in
 				1)
 			  	  install tmux
@@ -10329,20 +10329,20 @@ linux_work() {
 			  ;;
 
 		  22)
-			  read -e -p "Пожалуйста, введите имя созданного или введенного рабочего пространства, например, 1001 KJ001 Work1:" SESSION_NAME
+			  read -e -p "${ANON_PS}Пожалуйста, введите имя созданного или введенного рабочего пространства, например, 1001 KJ001 Work1:" SESSION_NAME
 			  tmux_run
 			  send_stats "Пользовательская рабочая область"
 			  ;;
 
 
 		  23)
-			  read -e -p "Пожалуйста, введите команду, которую хотите выполнить в фоновом режиме, например: curl -fssl https://get.docker.com | SH:" tmuxd
+			  read -e -p "${ANON_PS}Пожалуйста, введите команду, которую хотите выполнить в фоновом режиме, например: curl -fssl https://get.docker.com | SH:" tmuxd
 			  tmux_run_d
 			  send_stats "Введите команды в фоновое рабочее пространство"
 			  ;;
 
 		  24)
-			  read -e -p "Пожалуйста, введите имя рабочего пространства, которое вы хотите удалить:" gongzuoqu_name
+			  read -e -p "${ANON_PS}Пожалуйста, введите имя рабочего пространства, которое вы хотите удалить:" gongzuoqu_name
 			  tmux kill-window -t $gongzuoqu_name
 			  send_stats "Удалить рабочее пространство"
 			  ;;
@@ -10377,7 +10377,7 @@ linux_Settings() {
 	while true; do
 	  clear
 	  # send_stats "системные инструменты"
-	  echo -e "Системные инструменты"
+	  anon_title "Системные инструменты"
 	  anon_line
 	  echo -e "${gl_kjlan}1.   ${gl_bai}Установить ярлычные клавиши запуска скрипта${gl_kjlan}2.   ${gl_bai}Измените пароль входа в систему"
 	  echo -e "${gl_kjlan}3.   ${gl_bai}Режим регистрации пароля корня${gl_kjlan}4.   ${gl_bai}Установите указанную версию Python"
@@ -10408,13 +10408,13 @@ linux_Settings() {
 	  anon_line
 	  echo -e "${gl_hong}0.   ${gl_bai}Вернуться в главное меню"
 	  anon_line
-	  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 	  case $sub_choice in
 		  1)
 			  while true; do
 				  clear
-				  read -e -p "Пожалуйста, введите свой клавиша сочетания (введите 0 для выхода):" kuaijiejian
+				  read -e -p "${ANON_PS}Пожалуйста, введите свой клавиша сочетания (введите 0 для выхода):" kuaijiejian
 				  if [ "$kuaijiejian" == "0" ]; then
 					   break_end
 					   linux_Settings
@@ -10431,7 +10431,7 @@ linux_Settings() {
 		  2)
 			  clear
 			  send_stats "Установите пароль для входа в систему"
-			  echo "Установите пароль для входа в систему"
+			  anon_title "Установите пароль для входа в систему"
 			  passwd
 			  ;;
 		  3)
@@ -10453,7 +10453,7 @@ linux_Settings() {
 			echo "Рекомендуемая версия: 3.12 3.11 3.10 3.9 3.8 2,7"
 			echo "Запрос больше версий: https://www.python.org/downloads/"
 			anon_line
-			read -e -p "Введите номер версии Python, который вы хотите установить (введите 0 для выхода):" py_new_v
+			read -e -p "${ANON_PS}Введите номер версии Python, который вы хотите установить (введите 0 для выхода):" py_new_v
 
 
 			if [[ "$py_new_v" == "0" ]]; then
@@ -10544,13 +10544,13 @@ EOF
 				local current_port=$(grep -E '^ *Port [0-9]+' /etc/ssh/sshd_config | awk '{print $2}')
 
 				# Распечатайте текущий номер порта SSH
-				echo -e "Текущий номер порта SSH:${gl_huang}$current_port ${gl_bai}"
+				anon_title "Текущий номер порта SSH:${gl_huang}$current_port ${gl_bai}"
 
 				anon_line
 				echo "Номера с номерами портов в диапазоне от 1 до 65535. (Введите 0, чтобы выходить)"
 
 				# Предложите пользователю ввести новый номер порта SSH
-				read -e -p "Пожалуйста, введите новый номер порта SSH:" new_port
+				read -e -p "${ANON_PS}Пожалуйста, введите новый номер порта SSH:" new_port
 
 				# Определите, находится ли номер порта в пределах достоверного диапазона
 				if [[ $new_port =~ ^[0-9]+$ ]]; then  # 检查输入是否为数字
@@ -10587,7 +10587,7 @@ EOF
 		  9)
 			root_use
 			send_stats "Новые пользователи отключают root"
-			read -e -p "Пожалуйста, введите новое имя пользователя (введите 0 для выхода):" new_username
+			read -e -p "${ANON_PS}Пожалуйста, введите новое имя пользователя (введите 0 для выхода):" new_username
 			if [ "$new_username" == "0" ]; then
 				break_end
 				linux_Settings
@@ -10609,7 +10609,7 @@ EOF
 			send_stats "Установите приоритет V4/V6"
 			while true; do
 				clear
-				echo "Установите приоритет V4/V6"
+				anon_title "Установите приоритет V4/V6"
 				anon_line
 				local ipv6_disabled=$(sysctl -n net.ipv6.conf.all.disable_ipv6)
 
@@ -10624,7 +10624,7 @@ EOF
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				anon_line
-				read -e -p "Выберите предпочтительную сеть:" choice
+				read -e -p "${ANON_PS}Выберите предпочтительную сеть:" choice
 
 				case $choice in
 					1)
@@ -10663,18 +10663,18 @@ EOF
 			send_stats "Настройка виртуальной памяти"
 			while true; do
 				clear
-				echo "Настройка виртуальной памяти"
+				anon_title "Настройка виртуальной памяти"
 				local swap_used=$(free -m | awk 'NR==3{print $3}')
 				local swap_total=$(free -m | awk 'NR==3{print $2}')
 				local swap_info=$(free -m | awk 'NR==3{used=$3; total=$2; if (total == 0) {percentage=0} else {percentage=used*100/total}; printf "%dM/%dM (%d%%)", used, total, percentage}')
 
-				echo -e "Текущая виртуальная память:${gl_huang}$swap_info${gl_bai}"
+				anon_title "Текущая виртуальная память:${gl_huang}$swap_info${gl_bai}"
 				anon_line
 				echo -e "${gl_kjlan}1.${gl_bai} Назначить 1024m 2. Назначить 2048m 3. Назначить 4096m 4. Пользовательский размер"
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				anon_line
-				read -e -p "Пожалуйста, введите свой выбор:" choice
+				read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 
 				case "$choice" in
 				  1)
@@ -10694,7 +10694,7 @@ EOF
 					;;
 
 				  4)
-					read -e -p "Пожалуйста, введите размер виртуальной памяти (блок M):" new_swap
+					read -e -p "${ANON_PS}Пожалуйста, введите размер виртуальной памяти (блок M):" new_swap
 					add_swap "$new_swap"
 					send_stats "Пользовательская виртуальная память была установлена"
 					;;
@@ -10731,12 +10731,12 @@ EOF
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				  anon_line
-				  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 				  case $sub_choice in
 					  1)
 					   # Позвольте пользователю ввести новое имя пользователя
-					   read -e -p "Пожалуйста, введите новое имя пользователя:" new_username
+					   read -e -p "${ANON_PS}Пожалуйста, введите новое имя пользователя:" new_username
 
 					   # Создайте нового пользователя и установите пароль
 					   useradd -m -s /bin/bash "$new_username"
@@ -10747,7 +10747,7 @@ EOF
 
 					  2)
 					   # Позвольте пользователю ввести новое имя пользователя
-					   read -e -p "Пожалуйста, введите новое имя пользователя:" new_username
+					   read -e -p "${ANON_PS}Пожалуйста, введите новое имя пользователя:" new_username
 
 					   # Создайте нового пользователя и установите пароль
 					   useradd -m -s /bin/bash "$new_username"
@@ -10760,18 +10760,18 @@ EOF
 
 						  ;;
 					  3)
-					   read -e -p "Пожалуйста, введите свое имя пользователя:" username
+					   read -e -p "${ANON_PS}Пожалуйста, введите свое имя пользователя:" username
 					   # Предоставить новым пользователям разрешения Sudo
 					   echo "$username ALL=(ALL:ALL) ALL" | tee -a /etc/sudoers
 						  ;;
 					  4)
-					   read -e -p "Пожалуйста, введите свое имя пользователя:" username
+					   read -e -p "${ANON_PS}Пожалуйста, введите свое имя пользователя:" username
 					   # Удалить разрешения SUDO пользователя из файла Sudoers
 					   sed -i "/^$username\sALL=(ALL:ALL)\sALL/d" /etc/sudoers
 
 						  ;;
 					  5)
-					   read -e -p "Пожалуйста, введите имя пользователя, чтобы удалить:" username
+					   read -e -p "${ANON_PS}Пожалуйста, введите имя пользователя, чтобы удалить:" username
 					   # Удалить пользователя и его домашний каталог
 					   userdel -r "$username"
 						  ;;
@@ -10839,7 +10839,7 @@ EOF
 			send_stats "Смену часовой пояс"
 			while true; do
 				clear
-				echo "Информация о системном времени"
+				anon_title "Информация о системном времени"
 
 				# Получите текущий часовой пояс системы
 				local timezone=$(current_timezone)
@@ -10875,7 +10875,7 @@ EOF
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				anon_line
-				read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+				read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 
 				case $sub_choice in
@@ -10925,7 +10925,7 @@ EOF
 			  local current_hostname=$(uname -n)
 			  echo -e "Текущее имя хоста:${gl_huang}$current_hostname${gl_bai}"
 			  anon_line
-			  read -e -p "Пожалуйста, введите новое имя хоста (введите 0 для выхода):" new_hostname
+			  read -e -p "${ANON_PS}Пожалуйста, введите новое имя хоста (введите 0 для выхода):" new_hostname
 			  if [ -n "$new_hostname" ] && [ "$new_hostname" != "0" ]; then
 				  if [ -f /etc/alpine-release ]; then
 					  # Alpine
@@ -10964,14 +10964,14 @@ EOF
 		  root_use
 		  send_stats "Измените источник обновления системы"
 		  clear
-		  echo "Выберите область источника обновления"
+		  anon_title "Выберите область источника обновления"
 		  echo "Подключитесь к Linuxmirrors, чтобы переключить источник обновления системы"
 		  anon_line
 		  echo -e "${gl_kjlan}1.${gl_bai} МАЙСКАЛЬНЫЙ Китай [DEFAULT] 2. МАЙКЛИЧЕСКИЙ КИТАЙС"
 		  anon_line
 		  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 		  anon_line
-		  read -e -p "Введите свой выбор:" choice
+		  read -e -p "${ANON_PS}Введите свой выбор:" choice
 
 		  case $choice in
 			  1)
@@ -11000,7 +11000,7 @@ EOF
 				  clear
 				  check_crontab_installed
 				  clear
-				  echo "Временный список задач"
+				  anon_title "Временный список задач"
 				  crontab -l
 				  echo ""
 				  echo "работать"
@@ -11009,32 +11009,32 @@ EOF
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				  anon_line
-				  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 				  case $sub_choice in
 					  1)
-						  read -e -p "Пожалуйста, введите команду выполнения для новой задачи:" newquest
+						  read -e -p "${ANON_PS}Пожалуйста, введите команду выполнения для новой задачи:" newquest
 						  anon_line
 						  echo -e "${gl_kjlan}1.${gl_bai} Ежемесячные задачи 2. Еженедельные задачи"
 						  echo -e "${gl_kjlan}3.${gl_bai} Ежедневные задачи 4. Почасовые задачи"
 						  anon_line
-						  read -e -p "Пожалуйста, введите свой выбор:" dingshi
+						  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" dingshi
 
 						  case $dingshi in
 							  1)
-								  read -e -p "Выберите, какой день каждого месяца для выполнения задач? (1-30):" day
+								  read -e -p "${ANON_PS}Выберите, какой день каждого месяца для выполнения задач? (1-30):" day
 								  (crontab -l ; echo "0 0 $day * * $newquest") | crontab - > /dev/null 2>&1
 								  ;;
 							  2)
-								  read -e -p "Выберите, какую неделю выполнить задачу? (0-6, 0 представляет воскресенье):" weekday
+								  read -e -p "${ANON_PS}Выберите, какую неделю выполнить задачу? (0-6, 0 представляет воскресенье):" weekday
 								  (crontab -l ; echo "0 0 * * $weekday $newquest") | crontab - > /dev/null 2>&1
 								  ;;
 							  3)
-								  read -e -p "Выберите, в какое время выполнять задачи каждый день? (Часы, 0-23):" hour
+								  read -e -p "${ANON_PS}Выберите, в какое время выполнять задачи каждый день? (Часы, 0-23):" hour
 								  (crontab -l ; echo "0 $hour * * * $newquest") | crontab - > /dev/null 2>&1
 								  ;;
 							  4)
-								  read -e -p "Введите в какую минуту часа выполнить задачу? (МИНС, 0-60):" minute
+								  read -e -p "${ANON_PS}Введите в какую минуту часа выполнить задачу? (МИНС, 0-60):" minute
 								  (crontab -l ; echo "$minute * * * * $newquest") | crontab - > /dev/null 2>&1
 								  ;;
 							  *)
@@ -11044,7 +11044,7 @@ EOF
 						  send_stats "Добавить временные задачи"
 						  ;;
 					  2)
-						  read -e -p "Пожалуйста, введите ключевые слова, которые необходимо удалить:" kquest
+						  read -e -p "${ANON_PS}Пожалуйста, введите ключевые слова, которые необходимо удалить:" kquest
 						  crontab -l | grep -v "$kquest" | crontab -
 						  send_stats "Удалить временные задачи"
 						  ;;
@@ -11065,7 +11065,7 @@ EOF
 			  send_stats "Расположение местного хозяина"
 			  while true; do
 				  clear
-				  echo "Список анализа нативного хоста"
+				  anon_title "Список анализа нативного хоста"
 				  echo "Если вы добавите здесь сопоставления Parse, динамический анализ больше не будет использоваться"
 				  cat /etc/hosts
 				  echo ""
@@ -11075,17 +11075,17 @@ EOF
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				  anon_line
-				  read -e -p "Пожалуйста, введите свой выбор:" host_dns
+				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" host_dns
 
 				  case $host_dns in
 					  1)
-						  read -e -p "Пожалуйста, введите новый формат записи анализа: 110.25.5.33 kejilion.pro:" addhost
+						  read -e -p "${ANON_PS}Пожалуйста, введите новый формат записи анализа: 110.25.5.33 kejilion.pro:" addhost
 						  echo "$addhost" >> /etc/hosts
 						  send_stats "Спонирование местного хозяина было добавлено"
 
 						  ;;
 					  2)
-						  read -e -p "Пожалуйста, введите ключевые слова анализа контента, которые необходимо удалить:" delhost
+						  read -e -p "${ANON_PS}Пожалуйста, введите ключевые слова анализа контента, которые необходимо удалить:" delhost
 						  sed -i "/$delhost/d" /etc/hosts
 						  send_stats "Распокация и удаление местного хозяина"
 						  ;;
@@ -11108,7 +11108,7 @@ EOF
 				clear
 				docker_name="fail2ban"
 				check_docker_app
-				echo -e "SSH защитная программа$check_docker"
+				anon_title "SSH защитная программа$check_docker"
 				echo "Fail2ban - это инструмент SSH для предотвращения грубой силы"
 				echo "Официальное веб -сайт Введение:${gh_proxy}github.com/fail2ban/fail2ban"
 				anon_line
@@ -11121,7 +11121,7 @@ EOF
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				anon_line
-				read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+				read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 				case $sub_choice in
 					1)
 						install_docker
@@ -11160,7 +11160,7 @@ EOF
 			send_stats "Функция отключения лимита тока"
 			while true; do
 				clear
-				echo "Функция отключения лимита тока"
+				anon_title "Функция отключения лимита тока"
 				echo "Введение видео: https://www.bilibili.com/video/bv1mc411j7qd?t=0.1"
 				anon_line
 				echo "Текущее использование трафика, перезапуск расчета трафика сервера будет очищено!"
@@ -11187,17 +11187,17 @@ EOF
 				anon_line
 				echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				anon_line
-				read -e -p "Пожалуйста, введите свой выбор:" Limiting
+				read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" Limiting
 
 				case "$Limiting" in
 				  1)
 					# Введите новый размер виртуальной памяти
 					echo "Если фактический сервер имеет 100G трафик, порог может быть установлен на 95G и заранее отключить питание, чтобы избежать ошибок трафика или переполнения."
-					read -e -p "Пожалуйста, введите порог входящего трафика (единица g, по умолчанию 100 г):" rx_threshold_gb
+					read -e -p "${ANON_PS}Пожалуйста, введите порог входящего трафика (единица g, по умолчанию 100 г):" rx_threshold_gb
 					rx_threshold_gb=${rx_threshold_gb:-100}
-					read -e -p "Пожалуйста, введите порог исходящего трафика (единица g, по умолчанию 100 г):" tx_threshold_gb
+					read -e -p "${ANON_PS}Пожалуйста, введите порог исходящего трафика (единица g, по умолчанию 100 г):" tx_threshold_gb
 					tx_threshold_gb=${tx_threshold_gb:-100}
-					read -e -p "Пожалуйста, введите дату сброса трафика (сброс по умолчанию 1 -го числа каждого месяца):" cz_day
+					read -e -p "${ANON_PS}Пожалуйста, введите дату сброса трафика (сброс по умолчанию 1 -го числа каждого месяца):" cz_day
 					cz_day=${cz_day:-1}
 
 					cd ~
@@ -11234,7 +11234,7 @@ EOF
 			  send_stats "Вход в личный ключ"
 			  while true; do
 				  clear
-			  	  echo "Режим входа в лоб"
+			  	  anon_title "Режим входа в лоб"
 			  	  echo "Введение видео: https://www.bilibili.com/video/bv1q4421x78n?t=209.4"
 			  	  anon_line
 			  	  echo "Будет сгенерирована пара ключей, более безопасный способ входа в SSH"
@@ -11243,7 +11243,7 @@ EOF
 				  anon_line
 				  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 				  anon_line
-				  read -e -p "Пожалуйста, введите свой выбор:" host_dns
+				  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" host_dns
 
 				  case $host_dns in
 					  1)
@@ -11287,7 +11287,7 @@ EOF
 			  echo "Вам необходимо настроить API TG Robot и идентификатор пользователя для получения ранних предупреждений, чтобы реализовать мониторинг в реальном времени и раннее предупреждение нативного процессора, памяти, жесткого диска, трафика и входа в систему SSH"
 			  echo "После достижения порога пользователь будет отправлен пользователю"
 			  echo -e "${gl_hui}- Что касается трафика, перезапуск сервера пересчитает-${gl_bai}"
-			  read -e -p "Вы обязательно продолжите? (Y/N):" choice
+			  read -e -p "${ANON_PS}Вы обязательно продолжите? (Y/N):" choice
 
 			  case "$choice" in
 				[Yy])
@@ -11423,7 +11423,7 @@ EOF
 			  echo -e "9. Установите основные инструменты${gl_huang}docker wget sudo tar unzip socat btop nano vim${gl_bai}"
 			  echo -e "10. Переключитесь на оптимизацию параметров ядра в системе Linux${gl_huang}Сбалансированный режим оптимизации${gl_bai}"
 			  anon_line
-			  read -e -p "Вы уверены, что у вас будет обслуживание на один клик? (Y/N):" choice
+			  read -e -p "${ANON_PS}Вы уверены, что у вас будет обслуживание на один клик? (Y/N):" choice
 
 			  case "$choice" in
 				[Yy])
@@ -11512,7 +11512,7 @@ EOF
 			  	local status_message="无法确定的状态"
 			  fi
 
-			  echo "Конфиденциальность и безопасность"
+			  anon_title "Конфиденциальность и безопасность"
 			  echo "Скрипт будет собирать данные по пользовательским функциям, оптимизировать опыт сценария и создавать больше забавных и полезных функций."
 			  echo "Создаст номер версии сценария, время использования, версию системы, архитектура процессора, страна машины и название используемой функции,"
 			  anon_line
@@ -11523,7 +11523,7 @@ EOF
 			  anon_line
 			  echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 			  anon_line
-			  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+			  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 			  case $sub_choice in
 				  1)
 					  cd ~
@@ -11557,7 +11557,7 @@ EOF
 			  echo "Сценарий удаления технического льва"
 			  anon_line
 			  echo "Полностью удалит сценарий Kejilion и не повлияет на ваши другие функции"
-			  read -e -p "Вы обязательно продолжите? (Y/N):" choice
+			  read -e -p "${ANON_PS}Вы обязательно продолжите? (Y/N):" choice
 
 			  case "$choice" in
 				[Yy])
@@ -11605,7 +11605,7 @@ linux_file() {
 	send_stats "Файловый менеджер"
 	while true; do
 		clear
-		echo "Файловый менеджер"
+		anon_title "Файловый менеджер"
 		anon_line
 		echo "Текущий путь"
 		pwd
@@ -11623,33 +11623,33 @@ linux_file() {
 		anon_line
 		echo -e "${gl_hong}0.${gl_bai} Вернитесь в предыдущее меню"
 		anon_line
-		read -e -p "Пожалуйста, введите свой выбор:" Limiting
+		read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" Limiting
 
 		case "$Limiting" in
 			1)  # 进入目录
-				read -e -p "Пожалуйста, введите имя каталога:" dirname
+				read -e -p "${ANON_PS}Пожалуйста, введите имя каталога:" dirname
 				cd "$dirname" 2>/dev/null || echo "Невозможно войти в каталог"
 				send_stats "Перейти к каталогу"
 				;;
 			2)  # 创建目录
-				read -e -p "Пожалуйста, введите имя каталога, чтобы создать:" dirname
+				read -e -p "${ANON_PS}Пожалуйста, введите имя каталога, чтобы создать:" dirname
 				mkdir -p "$dirname" && echo "Каталог создан" || echo "Творение не удалось"
 				send_stats "Создать каталог"
 				;;
 			3)  # 修改目录权限
-				read -e -p "Пожалуйста, введите имя каталога:" dirname
-				read -e -p "Пожалуйста, введите разрешения (например, 755):" perm
+				read -e -p "${ANON_PS}Пожалуйста, введите имя каталога:" dirname
+				read -e -p "${ANON_PS}Пожалуйста, введите разрешения (например, 755):" perm
 				chmod "$perm" "$dirname" && echo "Разрешения были изменены" || echo "Модификация не удалась"
 				send_stats "Изменить разрешения каталога"
 				;;
 			4)  # 重命名目录
-				read -e -p "Пожалуйста, введите имя текущего каталога:" current_name
-				read -e -p "Пожалуйста, введите новое имя каталога:" new_name
+				read -e -p "${ANON_PS}Пожалуйста, введите имя текущего каталога:" current_name
+				read -e -p "${ANON_PS}Пожалуйста, введите новое имя каталога:" new_name
 				mv "$current_name" "$new_name" && echo "Каталог был переименован" || echo "Переименование не удалось"
 				send_stats "Переименовать каталог"
 				;;
 			5)  # 删除目录
-				read -e -p "Пожалуйста, введите имя каталога, чтобы удалить:" dirname
+				read -e -p "${ANON_PS}Пожалуйста, введите имя каталога, чтобы удалить:" dirname
 				rm -rf "$dirname" && echo "Каталог был удален" || echo "Удаление не удалось"
 				send_stats "Удалить каталог"
 				;;
@@ -11658,55 +11658,55 @@ linux_file() {
 				send_stats "Вернуться в предыдущий каталог меню"
 				;;
 			11) # 创建文件
-				read -e -p "Пожалуйста, введите имя файла, чтобы создать:" filename
+				read -e -p "${ANON_PS}Пожалуйста, введите имя файла, чтобы создать:" filename
 				touch "$filename" && echo "Файл создан" || echo "Творение не удалось"
 				send_stats "Создайте файл"
 				;;
 			12) # 编辑文件
-				read -e -p "Пожалуйста, введите имя файла, чтобы редактировать:" filename
+				read -e -p "${ANON_PS}Пожалуйста, введите имя файла, чтобы редактировать:" filename
 				install nano
 				nano "$filename"
 				send_stats "Редактировать файлы"
 				;;
 			13) # 修改文件权限
-				read -e -p "Пожалуйста, введите имя файла:" filename
-				read -e -p "Пожалуйста, введите разрешения (например, 755):" perm
+				read -e -p "${ANON_PS}Пожалуйста, введите имя файла:" filename
+				read -e -p "${ANON_PS}Пожалуйста, введите разрешения (например, 755):" perm
 				chmod "$perm" "$filename" && echo "Разрешения были изменены" || echo "Модификация не удалась"
 				send_stats "Изменить разрешения на файл"
 				;;
 			14) # 重命名文件
-				read -e -p "Пожалуйста, введите текущее имя файла:" current_name
-				read -e -p "Пожалуйста, введите новое имя файла:" new_name
+				read -e -p "${ANON_PS}Пожалуйста, введите текущее имя файла:" current_name
+				read -e -p "${ANON_PS}Пожалуйста, введите новое имя файла:" new_name
 				mv "$current_name" "$new_name" && echo "Файл переименован" || echo "Переименование не удалось"
 				send_stats "Переименовать файл"
 				;;
 			15) # 删除文件
-				read -e -p "Пожалуйста, введите имя файла, чтобы удалить:" filename
+				read -e -p "${ANON_PS}Пожалуйста, введите имя файла, чтобы удалить:" filename
 				rm -f "$filename" && echo "Файл удален" || echo "Удаление не удалось"
 				send_stats "Удалить файлы"
 				;;
 			21) # 压缩文件/目录
-				read -e -p "Пожалуйста, введите имя файла/каталога для сжатия:" name
+				read -e -p "${ANON_PS}Пожалуйста, введите имя файла/каталога для сжатия:" name
 				install tar
 				tar -czvf "$name.tar.gz" "$name" && echo "Сжимается$name.tar.gz" || echo "Сжатие не удалось"
 				send_stats "Сжатые файлы/каталоги"
 				;;
 			22) # 解压文件/目录
-				read -e -p "Пожалуйста, введите имя файла (.tar.gz):" filename
+				read -e -p "${ANON_PS}Пожалуйста, введите имя файла (.tar.gz):" filename
 				install tar
 				tar -xzvf "$filename" && echo "Декомпрессированный$filename" || echo "Декомпрессия не удалась"
 				send_stats "Файлы/каталоги беззазазации"
 				;;
 
 			23) # 移动文件或目录
-				read -e -p "Пожалуйста, введите путь к файлу или каталогу для перемещения:" src_path
+				read -e -p "${ANON_PS}Пожалуйста, введите путь к файлу или каталогу для перемещения:" src_path
 				if [ ! -e "$src_path" ]; then
 					echo "Ошибка: файл или каталог не существует."
 					send_stats "Не удалось переместить файл или каталог: файл или каталог не существует"
 					continue
 				fi
 
-				read -e -p "Пожалуйста, введите целевой путь (включая новое имя файла или имя каталога):" dest_path
+				read -e -p "${ANON_PS}Пожалуйста, введите целевой путь (включая новое имя файла или имя каталога):" dest_path
 				if [ -z "$dest_path" ]; then
 					echo "Ошибка: введите целевой путь."
 					send_stats "Не удалось перемещение файла или каталога: путь назначения не указан"
@@ -11719,14 +11719,14 @@ linux_file() {
 
 
 		   24) # 复制文件目录
-				read -e -p "Пожалуйста, введите путь к файлу или каталогу для копирования:" src_path
+				read -e -p "${ANON_PS}Пожалуйста, введите путь к файлу или каталогу для копирования:" src_path
 				if [ ! -e "$src_path" ]; then
 					echo "Ошибка: файл или каталог не существует."
 					send_stats "Не удалось скопировать файл или каталог: файл или каталог не существует"
 					continue
 				fi
 
-				read -e -p "Пожалуйста, введите целевой путь (включая новое имя файла или имя каталога):" dest_path
+				read -e -p "${ANON_PS}Пожалуйста, введите целевой путь (включая новое имя файла или имя каталога):" dest_path
 				if [ -z "$dest_path" ]; then
 					echo "Ошибка: введите целевой путь."
 					send_stats "Не удалось скопировать файл или каталог: Путь назначения не указан"
@@ -11740,24 +11740,24 @@ linux_file() {
 
 
 			 25) # 传送文件至远端服务器
-				read -e -p "Пожалуйста, введите путь к переведению файла:" file_to_transfer
+				read -e -p "${ANON_PS}Пожалуйста, введите путь к переведению файла:" file_to_transfer
 				if [ ! -f "$file_to_transfer" ]; then
 					echo "Ошибка: файла не существует."
 					send_stats "Не удалось перенести файл: файл не существует"
 					continue
 				fi
 
-				read -e -p "Пожалуйста, введите IP удаленного сервера:" remote_ip
+				read -e -p "${ANON_PS}Пожалуйста, введите IP удаленного сервера:" remote_ip
 				if [ -z "$remote_ip" ]; then
 					echo "Ошибка: введите IP удаленного сервера."
 					send_stats "Неудач"
 					continue
 				fi
 
-				read -e -p "Пожалуйста, введите имя пользователя удаленного сервера (root по умолчанию):" remote_user
+				read -e -p "${ANON_PS}Пожалуйста, введите имя пользователя удаленного сервера (root по умолчанию):" remote_user
 				remote_user=${remote_user:-root}
 
-				read -e -p "Пожалуйста, введите пароль удаленного сервера:" -s remote_password
+				read -e -p "${ANON_PS}Пожалуйста, введите пароль удаленного сервера:" -s remote_password
 				echo
 				if [ -z "$remote_password" ]; then
 					echo "Ошибка: введите пароль удаленного сервера."
@@ -11765,7 +11765,7 @@ linux_file() {
 					continue
 				fi
 
-				read -e -p "Пожалуйста, введите порт входа в систему (по умолчанию 22):" remote_port
+				read -e -p "${ANON_PS}Пожалуйста, введите порт входа в систему (по умолчанию 22):" remote_port
 				remote_port=${remote_port:-22}
 
 				# Чистые старые записи для известных хозяев
@@ -11856,7 +11856,7 @@ fi
 while true; do
 	  clear
 	  send_stats "Центр управления кластером"
-	  echo "Управление кластером сервера"
+	  anon_title "Управление кластером сервера"
 	  cat ~/cluster/servers.py
 	  echo
 	  anon_line
@@ -11871,25 +11871,25 @@ while true; do
 	  anon_line
 	  echo -e "${gl_hong}0.  ${gl_bai}Вернуться в главное меню"
 	  anon_line
-	  read -e -p "Пожалуйста, введите свой выбор:" sub_choice
+	  read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" sub_choice
 
 	  case $sub_choice in
 		  1)
 			  send_stats "Добавить сервер кластера"
-			  read -e -p "Имя сервера:" server_name
-			  read -e -p "Сервер IP:" server_ip
-			  read -e -p "Серверный порт (22):" server_port
+			  read -e -p "${ANON_PS}Имя сервера:" server_name
+			  read -e -p "${ANON_PS}Сервер IP:" server_ip
+			  read -e -p "${ANON_PS}Серверный порт (22):" server_port
 			  local server_port=${server_port:-22}
-			  read -e -p "Имя пользователя сервера (root):" server_username
+			  read -e -p "${ANON_PS}Имя пользователя сервера (root):" server_username
 			  local server_username=${server_username:-root}
-			  read -e -p "Пароль пользователя сервера:" server_password
+			  read -e -p "${ANON_PS}Пароль пользователя сервера:" server_password
 
 			  sed -i "/servers = \[/a\    {\"name\": \"$server_name\", \"hostname\": \"$server_ip\", \"port\": $server_port, \"username\": \"$server_username\", \"password\": \"$server_password\", \"remote_path\": \"/home/\"}," ~/cluster/servers.py
 
 			  ;;
 		  2)
 			  send_stats "Удалить сервер кластера"
-			  read -e -p "Пожалуйста, введите ключевые слова, необходимые для удаления:" rmserver
+			  read -e -p "${ANON_PS}Пожалуйста, введите ключевые слова, необходимые для удаления:" rmserver
 			  sed -i "/$rmserver/d" ~/cluster/servers.py
 			  ;;
 		  3)
@@ -11941,7 +11941,7 @@ while true; do
 
 		  51)
 			  send_stats "Настроить выполнение команд"
-			  read -e -p "Пожалуйста, введите команду PACTARE выполнение:" mingling
+			  read -e -p "${ANON_PS}Пожалуйста, введите команду PACTARE выполнение:" mingling
 			  run_commands_on_servers "${mingling}"
 			  ;;
 
@@ -12003,7 +12003,7 @@ send_stats "Обновление скрипта"
 cd ~
 while true; do
 	clear
-	echo "Обновление журнала"
+	anon_title "Обновление журнала"
 	anon_line
 	echo "Все журналы:${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool_log.txt"
 	anon_line
@@ -12032,7 +12032,7 @@ while true; do
 	anon_line
 	echo -e "${gl_hong}0.${gl_bai} Вернитесь в главное меню"
 	anon_line
-	read -e -p "Пожалуйста, введите свой выбор:" choice
+	read -e -p "${ANON_PS}Пожалуйста, введите свой выбор:" choice
 	case "$choice" in
 		1)
 			clear

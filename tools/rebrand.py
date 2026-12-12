@@ -590,7 +590,9 @@ anon_title() {
 }
 """
 
-_SEP_RE = re.compile(r'^([ \t]*)echo (?:-e )?"(?:\$\{gl_[a-z]+\})?(?:-{10,}|─{10,})(?:\$\{gl_[a-z]+\})?"[ \t]*$')
+_SEP_RE = re.compile(r'^([ \t]*)echo (?:-e )?"(?:\$\{gl_[a-z]+\})?(?:-{10,}|─{10,}|={6,})(?:\$\{gl_[a-z]+\})?"[ \t]*$')
+_EQ_TITLE_RE = re.compile(r'^([ \t]*)echo (?:-e )?"(?:\$\{gl_[a-z]+\})?={3,} *([^"=\\`]{1,40}?) *={3,}(?:\$\{gl_[a-z]+\})?"[ \t]*$')
+_ANY_PROMPT_RE = re.compile(r'(\bread\b(?:[ \t]+-[a-zA-Z]+)*?[ \t]+-[a-zA-Z]*p[ \t]+)"(?!\$\{ANON_PS\})(?!\$\()([^"]+)"')
 _PROMPT_RE = re.compile(r'read -e -p "((?:请)?输入你的选择: )"')
 _TITLE_RE = re.compile(r'^([ \t]*)echo (?:-e )?"([^"\\]{1,60})"[ \t]*$')
 
@@ -613,6 +615,54 @@ def _realign2(l):
     w = _dw(re.sub(r'\$\{(gl_\w+|color\d+)\}', '', left))
     return m.group(1) + left + " " * max(2, 40 - w) + m.group(4) + m.group(5)
 
+HELPER_UI = r"""
+__ANON_W() { local w; w=$(tput cols 2>/dev/null); [[ "$w" =~ ^[0-9]+$ ]] || w=80; ((w>72)) && w=72; ((w<32)) && w=32; echo "$w"; }
+__P_title() {
+    local w tw pad; w=$(__ANON_W); tw=$(printf '%s' "$1" | wc -L 2>/dev/null); [[ "$tw" =~ ^[0-9]+$ ]] || tw=${#1}
+    pad=$((w - tw - 3)); ((pad < 1)) && pad=1
+    if [ -n "$__NC" ]; then printf '\033[48;5;24m\033[1;38;5;231m ▍%s%*s\033[0m\n' "$1" "$pad" ''; else printf '\n== %s ==\n' "$1"; fi
+}
+__P_separator() {
+    local s; printf -v s '%*s' "$(__ANON_W)" ''; s=${s// /─}
+    if [ -n "$__NC" ]; then printf '\033[38;5;239m%s\033[0m\n' "$s"; else printf '%s\n' "$s"; fi
+}
+__P_item() {
+    local c='\033[1;38;5;81m'; [ "$1" = 0 ] && c='\033[1;38;5;203m'; [ -z "$__NC" ] && c=''
+    printf '%b%-4s%b %b%s%b\n' "$c" "$1." "$__NC" "${3:-}" "$2" "$__NC"
+}
+__P_prompt() {
+    if [ -n "$__NC" ]; then printf '\033[1;38;5;81m»\033[0m %b%s%b' "${2:-}" "$1" "$__NC"; else printf '» %s' "$1"; fi
+}
+"""
+
+def _helper_block(prefix, nc):
+    return HELPER_UI.replace("__P_", prefix).replace("__ANON_W", prefix + "anon_w").replace("$__NC", "$" + nc)
+
+def apply_helper_ui(name: str, t: str) -> str:
+    if "anon_w()" in t:
+        return t
+    if name in ("hermes_manager.sh", "deepseek_harness_manager.sh"):
+        pre = "hermes_menu_" if name.startswith("hermes") else "dsh_menu_"
+        first = t.find(pre + "title() {")
+        last = t.find(pre + "prompt() {")
+        if first < 0 or last < 0:
+            return t
+        end = t.find("\n}\n", last) + 3
+        return t[:first] + _helper_block(pre, "NC").lstrip("\n") + t[end:]
+    if name == "ai_cli_manager.sh":
+        a = t.find("ai_cli_menu_item() {")
+        b = t.find("\n}\n", a) + 3
+        if a < 0:
+            return t
+        t = t[:a] + _helper_block("ai_cli_menu_", "AI_CLI_RESET").lstrip("\n") + t[b:]
+        t = t.replace("""	printf '\\n%b%s%b\\n' "$AI_CLI_CYAN$AI_CLI_BOLD" "========== $AI_CLI_NAME 应用管理 ==========" "$AI_CLI_RESET"\n""",
+                      """	ai_cli_menu_title "$AI_CLI_NAME 应用管理"\n""")
+        t = re.sub(r"\tprintf '%b%s%b\\n' \"\$AI_CLI_(?:CYAN|GRAY)\" '-{20,}' \"\$AI_CLI_RESET\"\n", "\tai_cli_menu_separator\n", t)
+        t = t.replace("""read -r -p "$(printf '%b请选择:%b ' "$AI_CLI_CYAN" "$AI_CLI_RESET")" choice""",
+                      """read -r -p "$(ai_cli_menu_prompt '请选择: ')" choice""")
+        return t
+    return t
+
 def apply_submenu_ui(t: str) -> str:
     if "\nkejilion_sh() {" not in t or "anon_title() {" in t:
         return t
@@ -623,12 +673,14 @@ def apply_submenu_ui(t: str) -> str:
     main_e = next((i for i in range(main_s + 1, len(L)) if L[i] == "}"), -1) if main_s >= 0 else -1
     # titles: first echo after the `clear` that precedes a choice prompt
     for i, l in enumerate(L):
-        if not _PROMPT_RE.search(l) or main_s <= i <= main_e:
+        if not (_PROMPT_RE.search(l) or _ANY_PROMPT_RE.search(l)) or main_s <= i <= main_e:
             continue
         j = i
         while j > max(0, i - 150) and L[j].strip() != "clear":
             j -= 1
         if L[j].strip() != "clear":
+            continue
+        if not _PROMPT_RE.search(l) and sum(1 for x in L[j:i] if re.search(r'echo[^"]*"[^"]*\d{1,3}\.', x)) < 2:
             continue
         k, hops = j + 1, 0
         while k < i and hops < 8 and not L[k].lstrip().startswith("echo "):
@@ -642,6 +694,7 @@ def apply_submenu_ui(t: str) -> str:
         if k > 0 and L[k - 1].lstrip().startswith("anon_title "):
             continue
         L[k] = f'{m.group(1)}anon_title "{s}"'
+    L = [x.replace("'k claw'", "'anon claw'") for x in L]
     out = []
     for i, l in enumerate(L):
         if main_s <= i <= main_e:
@@ -649,6 +702,18 @@ def apply_submenu_ui(t: str) -> str:
         m = _SEP_RE.match(l)
         if m:
             out.append(m.group(1) + "anon_line"); continue
+        m = _EQ_TITLE_RE.match(l)
+        if m:
+            out.append(f'{m.group(1)}anon_title "{m.group(2).strip()}"'); continue
+        # printf-style menus (OpenClaw etc.)
+        m = re.match(r"""^([ \t]*)printf '(?:\\n)?%b%s%b\\n' "[^"]*" "={3,} *([^"=]{1,60}?) *={3,}" "[^"]*"[ \t]*$""", l)
+        if m:
+            out.append(f'{m.group(1)}anon_title "{m.group(2)}"'); continue
+        m = re.match(r"""^([ \t]*)printf '%b%s%b\\n' "[^"]*" '(?:-{20,}|={20,})' "[^"]*"[ \t]*$""", l)
+        if m:
+            out.append(m.group(1) + "anon_line"); continue
+        l = re.sub(r"""(printf ' %b%2s\.%b %b%s%b\\n' )"\$\{gl_kjlan:-\}" 0 """, r'\1"${gl_hong:-}" 0 ', l)
+        l = re.sub(r"printf '%b(请[^'%]{1,30}[:：] ?)%b' \"\$gl_kjlan\" \"\$gl_bai\"", lambda mm: "printf '\\033[1;38;5;81m»\\033[0m " + mm.group(1) + "'", l)
         m = re.match(r'^([ \t]*)echo "(\d{1,3}\. [^"\\`]*)"[ \t]*$', l)
         if m:
             l = _color_nums(m)
@@ -656,6 +721,7 @@ def apply_submenu_ui(t: str) -> str:
             l = l.replace("${gl_kjlan}0.", "${gl_hong}0.")
             l = _realign2(l)
         l = _PROMPT_RE.sub(lambda mm: 'read -e -p "${ANON_PS}' + mm.group(1) + '"', l)
+        l = _ANY_PROMPT_RE.sub(lambda mm: mm.group(1) + '"${ANON_PS}' + mm.group(2) + '"', l)
         out.append(l)
     return "\n".join(out)
 
@@ -759,6 +825,8 @@ def main():
                 global CUR_REL
                 CUR_REL = os.path.relpath(dp, DST).replace(os.sep, '/')
                 t = transform_sh(t)
+                if rel == ".":
+                    t = apply_helper_ui(nf, t)
                 with open(dp, "w", encoding="utf-8", errors="surrogateescape") as fh:
                     fh.write(t)
                 shutil.copymode(sp, dp)

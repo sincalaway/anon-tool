@@ -1,6 +1,6 @@
 # 常用应用部署指南
 
-本文是 anon-tool **应用市场（主菜单 11）** 中 10 款常用应用的详细操作说明：
+本文是 anon-tool **应用市场（主菜单 11）** 中 15 款常用应用的详细操作说明：
 
 | 编号 | 应用 | 用途 | 默认端口 | 数据目录 |
 |---|---|---|---|---|
@@ -10,8 +10,13 @@
 | [22](#22-uptime-kuma) | Uptime Kuma | 网站/服务在线监控与掉线告警 | 8022 | `/home/docker/uptime-kuma` |
 | [33](#33-sun-panel-导航面板) | Sun-Panel | 个人导航页 | 8033 | `/home/docker/sun-panel` |
 | [65](#65-n8n-自动化工作流) | n8n | 可视化自动化工作流 | 8065（仅域名访问） | `/home/docker/n8n` |
+| [67](#67-ddns-go-动态域名) | ddns-go | 公网 IP 变化时自动更新域名解析 | 8067 | `/home/docker/ddns-go` |
+| [68](#68-allinssl-证书管理) | AllinSSL | SSL 证书申请、续期、自动部署 | 8068 | `/home/docker/allinssl` |
 | [72](#72-vaultwarden-密码管理器) | Vaultwarden | 密码管理器，兼容 Bitwarden 客户端 | 8072 | `/home/docker/bitwarden` |
 | [79](#79-beszel-服务器监控) | Beszel | 轻量服务器监控与告警 | 8079 | `/home/docker/beszel` |
+| [92](#92-filebrowser-文件管理器) | FileBrowser | 网页文件管理器 | 8092 | `/home/docker/filebrowser` |
+| [93](#93-dufs-静态文件服务器) | Dufs | 极简文件服务器，上传下载 + WebDAV | 8093 | `/home/docker/dufs` |
+| [103](#103-umami-网站统计) | Umami | 隐私友好的网站访问统计 | 8103 | `/home/docker/umami` + 数据卷 |
 | [115](#115-hermes-agent) | Hermes Agent | Nous Research 的 AI 智能体，可接消息平台 | 无（命令行/网关） | `~/.hermes` 等 |
 | [116](#116-deepseek-harness) | DeepSeek Harness | DeepSeek 官方智能体 Web UI | 3080（仅本机） | `~/.dsh` |
 
@@ -29,9 +34,9 @@
 4. **内存**：1 核 1 GB 的机器建议同时只跑 3～4 个应用，并在 主菜单 `13` 中开启虚拟内存（swap）1～2 GB。
 5. Docker 会在第一次安装应用时自动安装，无需单独装。
 
-## 通用管理菜单（5、12、22、33、65、72、79 共用）
+## 通用管理菜单（除 7、115、116 外都一样）
 
-这 7 款是标准 Docker 应用，进入后都是同一个菜单：
+这几款都是标准 Docker 应用，进入后都是同一个菜单：
 
 | 选项 | 作用 | 说明 |
 |---|---|---|
@@ -182,6 +187,48 @@ AList 的社区分支，镜像 `openlistteam/openlist:latest-aria2`（内置 Ari
 
 ---
 
+## 67. ddns-go 动态域名
+
+镜像 `jeessy/ddns-go`。家里宽带、NAT 机、会变 IP 的服务器用它把最新 IP 自动写到域名解析里。
+
+**部署**
+1. 应用市场输入 `67` → `1` 安装 → 回车默认端口 `8067`（容器内 9876）。
+
+**首次使用**
+1. 打开 `http://服务器IP:8067`，**首次访问设置登录用户名和密码**（请马上设，否则任何人都能改你的解析）。
+2. 「DNS 服务商」选你的域名托管商（Cloudflare、阿里云、腾讯云 DNSPod、华为云等），填写 API Token / AccessKey：
+   - Cloudflare：在 Cloudflare「我的个人资料」→「API 令牌」→ 用「编辑区域 DNS」模板创建令牌，只授权要用的域名。
+3. 「IPv4」勾选启用，获取 IP 方式选「通过接口获取」（默认的几个查询网址即可），在「Domains」里每行填一个要更新的域名，例如 `home.example.com`。
+4. 「IPv6」同理；注意本脚本用桥接网络运行容器，「通过网卡获取」拿不到宿主机 IPv6，请用「通过接口获取」。
+5. 点「保存」，页面下方日志会显示「新增/更新解析成功」。默认每 5 分钟检测一次。
+6. 可在「Webhook」里配置 Telegram/Bark 等，IP 变化时推送通知。
+
+**数据**：`/home/docker/ddns-go/.ddns_go_config.yaml`（所有配置，含 API Token，注意保密）。
+
+---
+
+## 68. AllinSSL 证书管理
+
+镜像 `allinssl/allinssl:latest`，可视化申请 Let's Encrypt / ZeroSSL 等证书，自动续期并部署到服务器、面板、CDN、云厂商。
+
+**部署**
+1. 应用市场输入 `68` → `1` 安装 → 回车默认端口 `8068`（容器内 8888）。
+2. 屏幕会显示安全入口和默认账号。
+3. ⚠ 本脚本启动这个容器时**没有加自动重启**，服务器重启后它不会自己起来。安装后执行一次：
+   ```bash
+   docker update --restart=always allinssl
+   ```
+
+**首次使用**
+1. 打开 `http://服务器IP:8068/allinssl`（**必须带 `/allinssl` 安全入口**，直接访问根路径会 404）。
+2. 默认用户名 `allinssl`，密码 `allinssldocker`，登录后在「设置」里**立即修改密码**。
+3. 「授权 API 管理」添加 DNS 服务商的 API（用于 DNS 验证，可签通配符证书）和要部署到的目标（SSH 服务器、宝塔、1Panel、阿里云 CDN 等）。
+4. 「自动化工作流」新建：申请证书（填域名、选 DNS 授权）→ 部署（选目标）→ 通知，保存后执行一次测试，之后按设定周期自动续期。
+
+**数据**：`/home/docker/allinssl/data`。
+
+---
+
 ## 72. Vaultwarden 密码管理器
 
 镜像 `vaultwarden/server`，兼容 Bitwarden 官方浏览器插件、手机 App、桌面端。
@@ -224,6 +271,75 @@ AList 的社区分支，镜像 `openlistteam/openlist:latest-aria2`（内置 Ari
 **告警**：「设置」→「通知」配置邮件或 Webhook，再在每台系统上设置 CPU / 内存 / 磁盘 / 离线告警阈值。
 
 **数据**：`/home/docker/beszel`。
+
+---
+
+## 92. FileBrowser 文件管理器
+
+镜像 `hurlenko/filebrowser`，网页上浏览、上传、下载、在线编辑文件，可建多用户并分配目录。
+
+**部署**
+1. 应用市场输入 `92` → `1` 安装 → 回车默认端口 `8092`。
+2. 安装完成后脚本会自动显示 `docker logs filebrowser`，在日志里找 **admin 的初始密码**（新版会随机生成一次性密码，只打印这一次）。
+
+**首次使用**
+1. 访问地址**带路径**：`http://服务器IP:8092/filebrowser`（脚本设置了 `FB_BASEURL=/filebrowser`，直接访问根路径打不开）。
+2. 用户名 `admin`，密码用日志里的随机密码；日志里找不到密码时试默认的 `admin` / `admin`。
+3. 「设置」→「个人设置」修改密码；「用户管理」可新建用户并限定其根目录。
+
+**文件放哪**：网页里看到的文件就是宿主机 `/home/docker/filebrowser/data`。想管理别的目录，需要卸载后改挂载参数手动运行，或把文件拷进这个目录。
+
+**常用命令**
+- 再次查看初始密码：`docker logs filebrowser 2>&1 | grep -i password`
+
+**数据**：`/home/docker/filebrowser/data`（文件）、`/home/docker/filebrowser/config`（数据库和用户）。
+
+---
+
+## 93. Dufs 静态文件服务器
+
+镜像 `sigoden/dufs`，单文件程序，几 MB 内存，网页浏览、上传、下载、打包下载，原生支持 WebDAV。
+
+**部署**
+1. 应用市场输入 `93` → `1` 安装 → 回车默认端口 `8093`。
+2. 打开 `http://服务器IP:8093` 即可使用；WebDAV 地址同为 `http://服务器IP:8093`。
+3. 文件在宿主机 `/home/docker/dufs`，直接往这个目录放文件网页上就能看到。
+
+**⚠ 安全提醒**
+
+脚本用 `-A`（允许全部操作）启动且**没有密码**：知道地址的人都能上传、删除文件。如果端口对外开放，建议改成带账号的方式运行：
+```bash
+docker rm -f dufs
+docker run -d --name dufs --restart=always \
+  -v /home/docker/dufs:/data -p 8093:5000 \
+  sigoden/dufs /data -A -a 'admin:你的密码@/:rw' -a '@/'
+```
+- `-a 'admin:你的密码@/:rw'`：admin 登录后可读写全部目录。
+- `-a '@/'`：游客只读；去掉这一项就是游客完全不能访问。
+- 安装时改过端口的，把 `8093` 换成你的端口。之后在菜单里点「2. 更新」会恢复无密码的默认参数，更新后需再执行一次。
+
+不想对外开放也可以用菜单 `8` 阻止 IP+端口访问，只通过 `5` 添加的域名访问。
+
+---
+
+## 103. Umami 网站统计
+
+用官方仓库的 `docker-compose.yml` 部署（Umami + PostgreSQL 两个容器），隐私友好、无 Cookie 的访问统计，可替代 Google Analytics。
+
+**部署**
+1. 应用市场输入 `103` → `1` 安装 → 回车默认端口 `8103`。
+2. 脚本会 `git clone` 官方仓库到 `/home/docker/umami` 并 `docker compose up -d`，首次拉镜像和初始化数据库需要一两分钟。
+
+**首次使用**
+1. 打开 `http://服务器IP:8103`，初始用户名 `admin`，密码 `umami`。
+2. 右上角「设置」→「个人资料」**立即修改密码**。
+3. 「设置」→「网站」→「添加网站」，填名称和域名。
+4. 保存后点该网站的「编辑」→「跟踪代码」，复制形如 `<script defer src="https://统计域名/script.js" data-website-id="..."></script>` 的代码，粘贴到你网站每个页面的 `<head>` 中。
+5. 建议给 Umami 自己配一个域名（菜单 `5`），否则 HTTPS 网站引用 `http://IP:8103/script.js` 会被浏览器拦截。
+
+**注意**
+- 数据库存在 Docker 数据卷（通常名为 `umami_umami-db-data`）里，不在 `/home/docker/umami`。菜单「3. 卸载」只删容器、镜像和仓库目录，**数据卷会保留**；要彻底删除：`docker volume ls | grep umami` 找到后 `docker volume rm 卷名`。
+- 备份数据库：`docker exec umami-db-1 pg_dump -U umami umami > umami-$(date +%F).sql`（容器名以 `docker ps` 实际显示为准）。
 
 ---
 
@@ -305,7 +421,7 @@ Web UI 默认**只监听本机** `127.0.0.1:3080`，外网无法直接访问。�
 ```bash
 tar czf docker-backup-$(date +%F).tar.gz -C /home docker
 ```
-哪吒（`/opt/nezha`）、Hermes 和 DeepSeek Harness（用户主目录下）需要另外备份。
+哪吒（`/opt/nezha`）、Umami 的数据库卷、Hermes 和 DeepSeek Harness（用户主目录下）需要另外备份。
 
 **一键卸载全部应用？**
 见主 README 的「卸载」一节：主菜单 `99` 或 `uninstall.sh --all`。

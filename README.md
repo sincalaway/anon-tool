@@ -102,7 +102,7 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 
 「磁盘占用」是安装前脚本检查的最低剩余空间（含镜像和初始数据），实际会随存放的文件、媒体、模型增长；带 ≈ 的是脚本未标注、按官方说明估算的值。内存方面，大多数应用 512 MB 以内就能跑，AI 大模型、Nextcloud、immich、雷池、OnlyOffice、邮件服务器等建议 2 GB 以上。菜单里的 `b` / `r` 可一键备份 / 还原全部应用数据。
 
-常用应用（5 OpenList、7 哪吒、12 青龙、22 Uptime Kuma、33 Sun-Panel、65 n8n、72 Vaultwarden、79 Beszel、115 Hermes、116 DeepSeek Harness）的逐步部署和首次使用说明见 [docs/apps-guide.md](docs/apps-guide.md)。
+常用应用（5 OpenList、7 哪吒、12 青龙、22 Uptime Kuma、33 Sun-Panel、65 n8n、67 ddns-go、68 AllinSSL、72 Vaultwarden、79 Beszel、92 FileBrowser、93 Dufs、103 Umami、115 Hermes、116 DeepSeek Harness）的逐步部署和首次使用说明见 [docs/apps-guide.md](docs/apps-guide.md)。
 
 ### 内置应用
 

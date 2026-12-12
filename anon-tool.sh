@@ -36944,10 +36944,10 @@ if (( _cols >= 76 )); then
 			_ch="${_line:_j:1}"
 			_out+="\033[1;38;5;${_lc[$(( (_j/5 + _i) % 6 ))]}m${_ch}"
 		done
-		echo -e "${_pad}${_out}\033[0m"
+		echo -e "${_pad}                    ${_out}\033[0m"
 		_i=$((_i+1))
 	done
-	echo -e "${_pad}${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"
+	echo -e "${_pad}        ${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"
 	echo
 	echo -e "${_pad}\033[48;5;24m\033[1;38;5;231m ▍系统管理                                                          \033[0m"
 	echo -e "${_pad}\033[1;38;5;81m1.  \033[0m系统信息查询      \033[1;38;5;81m2.  \033[0m系统更新          \033[1;38;5;81m3.  \033[0m系统清理"
@@ -36980,7 +36980,7 @@ elif (( _cols >= 50 )); then
 			_ch="${_line:_j:1}"
 			_out+="\033[1;38;5;${_lc[$(( (_j/5 + _i) % 6 ))]}m${_ch}"
 		done
-		echo -e "${_pad}${_out}\033[0m"
+		echo -e "${_pad}          ${_out}\033[0m"
 		_i=$((_i+1))
 	done
 	echo -e "${_pad}${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"
@@ -37017,11 +37017,11 @@ else
 			_ch="${_line:_j:1}"
 			_out+="\033[1;38;5;${_lc[$(( (_j/5 + _i) % 6 ))]}m${_ch}"
 		done
-		echo -e "${_pad}${_out}\033[0m"
+		echo -e "${_pad}    ${_out}\033[0m"
 		_i=$((_i+1))
 	done
-	echo -e "${_pad}${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_bai}"
-	echo -e "${_pad}${gl_hui}输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"
+	echo -e "${_pad}    ${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_bai}"
+	echo -e "${_pad}         ${gl_hui}输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"
 	echo
 	echo -e "${_pad}\033[48;5;24m\033[1;38;5;231m ▍系统管理                          \033[0m"
 	echo -e "${_pad}\033[1;38;5;81m1.  \033[0m系统信息查询"

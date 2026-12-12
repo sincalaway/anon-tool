@@ -293,7 +293,7 @@ def _menu_block(W, ncol, COL=24, ind="\t"):
         out = f"\\033[1;38;5;{color}m{num:<4}\\033[0m{label}"
         return out if last else out + " " * max(1, COL - 2 - _dw(txt))
     L = ["_P=0  # anon-tool: 全部菜单统一靠左", "printf -v _pad '%*s' \"$_P\" ''", "echo"]
-    lp = ""
+    lp = " " * ((W - max(_dw(x) for x in MENU_LOGO)) // 2)  # logo 在菜单块内居中
     L.append(r"""_i=0
 for _line in "${_logo[@]}"; do
 	_out=""
@@ -307,11 +307,11 @@ done""".replace("@LP@", lp))
     if ncol == 1:
         s1 = "anon-tool 脚本工具箱 vX.X.XX"
         s2 = "输入 anon 快速启动"
-        L.append('echo -e "${_pad}%s${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_bai}"' % "")
-        L.append('echo -e "${_pad}%s${gl_hui}输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"' % "")
+        L.append('echo -e "${_pad}%s${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_bai}"' % (" " * max(0, (W - _dw(s1)) // 2)))
+        L.append('echo -e "${_pad}%s${gl_hui}输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"' % (" " * max(0, (W - _dw(s2)) // 2)))
     else:
         sub = "anon-tool 脚本工具箱 vX.X.XX  ·  输入 anon 快速启动"
-        sp = ""
+        sp = " " * max(0, (W - _dw(sub)) // 2)
         L.append('echo -e "${_pad}%s${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"' % sp)
     for bg, col, title, items in MENU_SECS:
         bar = f" ▍{title}"

@@ -1648,7 +1648,7 @@ linuxmirrors_run_script() {
 	local source="$1" script result
 	shift
 	script="$(mktemp)" || return 1
-	if ! LC_ALL=C sed 's/\[\[:ascii:\]\]/[\\ -~]/g' "$source" > "$script"; then
+	if ! LC_ALL=C sed -e 's/\[\[:ascii:\]\]/[\\ -~]/g' -e 's/^function run_end() {$/function run_end() { echo; return 0;  # anon-tool: 去掉赞助商广告/' "$source" > "$script"; then
 		rm -f -- "$script"
 		return 1
 	fi
@@ -1801,6 +1801,32 @@ fi
 
 
 if ! kpanel_protocol_active; then
+	# anon-tool: 用 bash <(curl ...) 运行时本地没有脚本文件，自动补装 ~/anon-tool.sh 和 anon 命令
+	if [ ! -s ~/anon-tool.sh ] && [ ! -f ./anon-tool.sh ]; then
+		_anon_src=$(readlink -f "$0" 2>/dev/null)
+		if [ -f "$_anon_src" ] && head -1 "$_anon_src" 2>/dev/null | grep -q '^#!/bin/bash'; then
+			cp -f "$_anon_src" ~/anon-tool.sh > /dev/null 2>&1
+		else
+			_anon_tmp=$(mktemp ~/anon-tool_tmp.XXXXXX 2>/dev/null) || _anon_tmp=""
+			_anon_ok=""; _anon_sums=""
+			for _anon_u in "https://raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool.sh" "${ANON_GH_PROXY:-https://ghfast.top/}https://raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool.sh"; do
+				[ -n "$_anon_tmp" ] && curl -fsSL --max-time 60 -o "$_anon_tmp" "$_anon_u" 2>/dev/null && head -1 "$_anon_tmp" | grep -q '^#!/bin/bash' && _anon_ok=1 && break
+			done
+			if [ -n "$_anon_ok" ]; then
+				for _anon_u in "https://raw.githubusercontent.com/sincalaway/anon-tool/main/checksums.sha256" "https://fastly.jsdelivr.net/gh/sincalaway/anon-tool@main/checksums.sha256" "https://cdn.jsdelivr.net/gh/sincalaway/anon-tool@main/checksums.sha256"; do
+					_anon_sums=$(curl -fsS --max-time 10 "$_anon_u" 2>/dev/null) && [ -n "$_anon_sums" ] && break
+				done
+				_anon_exp=$(printf '%s\n' "$_anon_sums" | awk '$2=="anon-tool.sh" {print $1; exit}')
+				if [ -n "$_anon_exp" ] && [ "$_anon_exp" = "$(sha256sum "$_anon_tmp" | awk '{print $1}')" ]; then
+					chmod +x "$_anon_tmp" && mv -f "$_anon_tmp" ~/anon-tool.sh
+				else
+					echo "anon 命令安装失败：SHA256 校验未通过，可稍后重试或改用 README 里的下载命令" >&2
+				fi
+			fi
+			[ -n "$_anon_tmp" ] && rm -f "$_anon_tmp"
+		fi
+		[ -s ~/anon-tool.sh ] && chmod +x ~/anon-tool.sh
+	fi
 	canshu_v6
 	CheckFirstRun_true
 	yinsiyuanquan2
@@ -1810,6 +1836,7 @@ if ! kpanel_protocol_active; then
 	sed -i '/^alias k=/d' ~/.bash_profile > /dev/null 2>&1
 	cp -f ./anon-tool.sh ~/anon-tool.sh > /dev/null 2>&1
 	cp -f ~/anon-tool.sh /usr/local/bin/anon > /dev/null 2>&1
+	chmod +x /usr/local/bin/anon > /dev/null 2>&1
 	ln -sf /usr/local/bin/anon /usr/bin/anon > /dev/null 2>&1
 fi
 
@@ -37075,6 +37102,23 @@ proxy_node_tools() {
 	done
 }
 
+anon_uninstall_menu() {
+	# anon-tool: 主菜单 99，下载并校验 uninstall.sh 后运行
+	root_use
+	clear
+	local tmp rel="uninstall.sh" base="raw.githubusercontent.com/sincalaway/anon-tool/main/uninstall.sh"
+	tmp=$(mktemp) || return 1
+	if { curl -fsSL --max-time 30 -o "$tmp" "https://$base" || curl -fsSL --max-time 30 -o "$tmp" "${ANON_GH_PROXY:-https://ghfast.top/}https://$base"; } 2>/dev/null \
+	   && anon_verify_sha256 "$tmp" "$rel"; then
+		bash "$tmp"
+		rm -f "$tmp"
+		[ -e /usr/local/bin/anon ] || [ -e ~/anon-tool.sh ] || exit 0
+	else
+		rm -f "$tmp"
+		echo -e "${gl_hong}卸载脚本下载失败。${gl_bai}只卸载本体可用：系统工具(13) → 102"
+	fi
+}
+
 kejilion_sh() {
 while true; do
 clear
@@ -37082,44 +37126,130 @@ local kpanel_menu_status="${gl_huang}★ 推荐${gl_bai}"
 if grep -qxF "kpanel" /home/docker/appno.txt 2>/dev/null; then
 	kpanel_menu_status="${gl_lv}[已安装]${gl_bai}"
 fi
-local _cols; _cols=$(tput cols 2>/dev/null); [[ "$_cols" =~ ^[0-9]+$ ]] || _cols=80
-local _P=$(( (_cols - 48) / 2 )); (( _P < 0 )) && _P=0
-local _pad; printf -v _pad '%*s' "$_P" ''
-echo
+local _cols _P _pad _i _line _out _ch _j; _cols=$(tput cols 2>/dev/null); [[ "$_cols" =~ ^[0-9]+$ ]] || _cols=80
 local _logo=("╔═╗╔╗╔╔═╗╔╗╔   ╔╦╗╔═╗╔═╗╦  " "╠═╣║║║║ ║║║║───║ ║ ║║ ║║  " "╩ ╩╝╚╝╚═╝╝╚╝    ╩ ╚═╝╚═╝╩═╝")
-local _lc=(203 215 221 114 81 177) _i=0 _line _out _ch _j
-for _line in "${_logo[@]}"; do
-	_out=""
-	for ((_j=0; _j<${#_line}; _j++)); do
-		_ch="${_line:_j:1}"
-		_out+="\033[1;38;5;${_lc[$(( (_j/5 + _i) % 6 ))]}m${_ch}"
+local _lc=(203 215 221 114 81 177)
+if (( _cols >= 76 )); then
+	_P=$(( (_cols - 68) / 2 )); (( _P < 0 )) && _P=0
+	printf -v _pad '%*s' "$_P" ''
+	echo
+	_i=0
+	for _line in "${_logo[@]}"; do
+		_out=""
+		for ((_j=0; _j<${#_line}; _j++)); do
+			_ch="${_line:_j:1}"
+			_out+="\033[1;38;5;${_lc[$(( (_j/5 + _i) % 6 ))]}m${_ch}"
+		done
+		echo -e "${_pad}                    ${_out}\033[0m"
+		_i=$((_i+1))
 	done
-	echo -e "${_pad}          ${_out}\033[0m"
-	_i=$((_i+1))
-done
-echo -e "${_pad}${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"
-echo
-echo -e "${_pad}\033[48;5;24m\033[1;38;5;231m ▍系统管理                                      \033[0m"
-echo -e "${_pad}  \033[1;38;5;81m1.  \033[0m系统信息查询      \033[1;38;5;81m2.  \033[0m系统更新"
-echo -e "${_pad}  \033[1;38;5;81m3.  \033[0m系统清理          \033[1;38;5;81m4.  \033[0m基础工具"
-echo -e "${_pad}  \033[1;38;5;81m5.  \033[0mBBR管理           \033[1;38;5;81m13. \033[0m系统工具"
-echo
-echo -e "${_pad}\033[48;5;22m\033[1;38;5;231m ▍容器与建站                                    \033[0m"
-echo -e "${_pad}  \033[1;38;5;114m6.  \033[0mDocker管理        \033[1;38;5;114m10. \033[0mLDNMP建站"
-echo -e "${_pad}  \033[1;38;5;114m11. \033[0m应用市场          \033[1;38;5;114m12. \033[0m后台工作区"
-echo -e "${_pad}  \033[1;38;5;114m17. \033[0mKPanel Web管理面板 ${kpanel_menu_status}"
-echo
-echo -e "${_pad}\033[48;5;54m\033[1;38;5;231m ▍网络与节点                                    \033[0m"
-echo -e "${_pad}  \033[1;38;5;177m7.  \033[0mWARP管理          \033[1;38;5;177m8.  \033[0m测试脚本合集"
-echo -e "${_pad}  \033[1;38;5;177m18. \033[0m节点搭建脚本合集  \033[1;38;5;177m14. \033[0m服务器集群控制"
-echo
-echo -e "${_pad}\033[48;5;94m\033[1;38;5;231m ▍其他                                          \033[0m"
-echo -e "${_pad}  \033[1;38;5;221m9.  \033[0m甲骨文云脚本合集  \033[1;38;5;221m16. \033[0m游戏开服脚本合集"
-echo -e "${_pad}  \033[1;38;5;221m15. \033[0m关于本项目"
-echo
-echo -e "${_pad}${gl_line}────────────────────────────────────────────────${gl_bai}"
-echo -e "${_pad}  \033[1;38;5;114m00. \033[0m脚本更新          \033[1;38;5;203m0.  \033[0m退出脚本"
-echo -e "${_pad}${gl_line}────────────────────────────────────────────────${gl_bai}"
+	echo -e "${_pad}        ${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"
+	echo
+	echo -e "${_pad}\033[48;5;24m\033[1;38;5;231m ▍系统管理                                                          \033[0m"
+	echo -e "${_pad}  \033[1;38;5;81m1.  \033[0m系统信息查询      \033[1;38;5;81m2.  \033[0m系统更新          \033[1;38;5;81m3.  \033[0m系统清理"
+	echo -e "${_pad}  \033[1;38;5;81m4.  \033[0m基础工具          \033[1;38;5;81m5.  \033[0mBBR管理           \033[1;38;5;81m13. \033[0m系统工具"
+	echo
+	echo -e "${_pad}\033[48;5;22m\033[1;38;5;231m ▍容器与建站                                                        \033[0m"
+	echo -e "${_pad}  \033[1;38;5;114m6.  \033[0mDocker管理        \033[1;38;5;114m10. \033[0mLDNMP建站         \033[1;38;5;114m11. \033[0m应用市场"
+	echo -e "${_pad}  \033[1;38;5;114m12. \033[0m后台工作区"
+	echo -e "${_pad}  \033[1;38;5;114m17. \033[0mKPanel Web管理面板 ${kpanel_menu_status}"
+	echo
+	echo -e "${_pad}\033[48;5;54m\033[1;38;5;231m ▍网络与节点                                                        \033[0m"
+	echo -e "${_pad}  \033[1;38;5;177m7.  \033[0mWARP管理          \033[1;38;5;177m8.  \033[0m测试脚本合集      \033[1;38;5;177m18. \033[0m节点搭建脚本合集"
+	echo -e "${_pad}  \033[1;38;5;177m14. \033[0m服务器集群控制"
+	echo
+	echo -e "${_pad}\033[48;5;94m\033[1;38;5;231m ▍其他                                                              \033[0m"
+	echo -e "${_pad}  \033[1;38;5;221m9.  \033[0m甲骨文云脚本合集  \033[1;38;5;221m16. \033[0m游戏开服脚本合集  \033[1;38;5;221m15. \033[0m关于本项目"
+	echo -e "${_pad}  \033[1;38;5;221m99. \033[0m卸载 anon-tool"
+	echo
+	echo -e "${_pad}${gl_line}────────────────────────────────────────────────────────────────────${gl_bai}"
+	echo -e "${_pad}  \033[1;38;5;114m00. \033[0m脚本更新          \033[1;38;5;203m0.  \033[0m退出脚本"
+	echo -e "${_pad}${gl_line}────────────────────────────────────────────────────────────────────${gl_bai}"
+elif (( _cols >= 50 )); then
+	_P=$(( (_cols - 48) / 2 )); (( _P < 0 )) && _P=0
+	printf -v _pad '%*s' "$_P" ''
+	echo
+	_i=0
+	for _line in "${_logo[@]}"; do
+		_out=""
+		for ((_j=0; _j<${#_line}; _j++)); do
+			_ch="${_line:_j:1}"
+			_out+="\033[1;38;5;${_lc[$(( (_j/5 + _i) % 6 ))]}m${_ch}"
+		done
+		echo -e "${_pad}          ${_out}\033[0m"
+		_i=$((_i+1))
+	done
+	echo -e "${_pad}${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"
+	echo
+	echo -e "${_pad}\033[48;5;24m\033[1;38;5;231m ▍系统管理                                      \033[0m"
+	echo -e "${_pad}  \033[1;38;5;81m1.  \033[0m系统信息查询      \033[1;38;5;81m2.  \033[0m系统更新"
+	echo -e "${_pad}  \033[1;38;5;81m3.  \033[0m系统清理          \033[1;38;5;81m4.  \033[0m基础工具"
+	echo -e "${_pad}  \033[1;38;5;81m5.  \033[0mBBR管理           \033[1;38;5;81m13. \033[0m系统工具"
+	echo
+	echo -e "${_pad}\033[48;5;22m\033[1;38;5;231m ▍容器与建站                                    \033[0m"
+	echo -e "${_pad}  \033[1;38;5;114m6.  \033[0mDocker管理        \033[1;38;5;114m10. \033[0mLDNMP建站"
+	echo -e "${_pad}  \033[1;38;5;114m11. \033[0m应用市场          \033[1;38;5;114m12. \033[0m后台工作区"
+	echo -e "${_pad}  \033[1;38;5;114m17. \033[0mKPanel Web管理面板 ${kpanel_menu_status}"
+	echo
+	echo -e "${_pad}\033[48;5;54m\033[1;38;5;231m ▍网络与节点                                    \033[0m"
+	echo -e "${_pad}  \033[1;38;5;177m7.  \033[0mWARP管理          \033[1;38;5;177m8.  \033[0m测试脚本合集"
+	echo -e "${_pad}  \033[1;38;5;177m18. \033[0m节点搭建脚本合集  \033[1;38;5;177m14. \033[0m服务器集群控制"
+	echo
+	echo -e "${_pad}\033[48;5;94m\033[1;38;5;231m ▍其他                                          \033[0m"
+	echo -e "${_pad}  \033[1;38;5;221m9.  \033[0m甲骨文云脚本合集  \033[1;38;5;221m16. \033[0m游戏开服脚本合集"
+	echo -e "${_pad}  \033[1;38;5;221m15. \033[0m关于本项目        \033[1;38;5;221m99. \033[0m卸载 anon-tool"
+	echo
+	echo -e "${_pad}${gl_line}────────────────────────────────────────────────${gl_bai}"
+	echo -e "${_pad}  \033[1;38;5;114m00. \033[0m脚本更新          \033[1;38;5;203m0.  \033[0m退出脚本"
+	echo -e "${_pad}${gl_line}────────────────────────────────────────────────${gl_bai}"
+else
+	_P=$(( (_cols - 36) / 2 )); (( _P < 0 )) && _P=0
+	printf -v _pad '%*s' "$_P" ''
+	echo
+	_i=0
+	for _line in "${_logo[@]}"; do
+		_out=""
+		for ((_j=0; _j<${#_line}; _j++)); do
+			_ch="${_line:_j:1}"
+			_out+="\033[1;38;5;${_lc[$(( (_j/5 + _i) % 6 ))]}m${_ch}"
+		done
+		echo -e "${_pad}    ${_out}\033[0m"
+		_i=$((_i+1))
+	done
+	echo -e "${_pad}    ${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_bai}"
+	echo -e "${_pad}         ${gl_hui}输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"
+	echo
+	echo -e "${_pad}\033[48;5;24m\033[1;38;5;231m ▍系统管理                          \033[0m"
+	echo -e "${_pad}  \033[1;38;5;81m1.  \033[0m系统信息查询"
+	echo -e "${_pad}  \033[1;38;5;81m2.  \033[0m系统更新"
+	echo -e "${_pad}  \033[1;38;5;81m3.  \033[0m系统清理"
+	echo -e "${_pad}  \033[1;38;5;81m4.  \033[0m基础工具"
+	echo -e "${_pad}  \033[1;38;5;81m5.  \033[0mBBR管理"
+	echo -e "${_pad}  \033[1;38;5;81m13. \033[0m系统工具"
+	echo
+	echo -e "${_pad}\033[48;5;22m\033[1;38;5;231m ▍容器与建站                        \033[0m"
+	echo -e "${_pad}  \033[1;38;5;114m6.  \033[0mDocker管理"
+	echo -e "${_pad}  \033[1;38;5;114m10. \033[0mLDNMP建站"
+	echo -e "${_pad}  \033[1;38;5;114m11. \033[0m应用市场"
+	echo -e "${_pad}  \033[1;38;5;114m12. \033[0m后台工作区"
+	echo -e "${_pad}  \033[1;38;5;114m17. \033[0mKPanel Web管理面板 ${kpanel_menu_status}"
+	echo
+	echo -e "${_pad}\033[48;5;54m\033[1;38;5;231m ▍网络与节点                        \033[0m"
+	echo -e "${_pad}  \033[1;38;5;177m7.  \033[0mWARP管理"
+	echo -e "${_pad}  \033[1;38;5;177m8.  \033[0m测试脚本合集"
+	echo -e "${_pad}  \033[1;38;5;177m18. \033[0m节点搭建脚本合集"
+	echo -e "${_pad}  \033[1;38;5;177m14. \033[0m服务器集群控制"
+	echo
+	echo -e "${_pad}\033[48;5;94m\033[1;38;5;231m ▍其他                              \033[0m"
+	echo -e "${_pad}  \033[1;38;5;221m9.  \033[0m甲骨文云脚本合集"
+	echo -e "${_pad}  \033[1;38;5;221m16. \033[0m游戏开服脚本合集"
+	echo -e "${_pad}  \033[1;38;5;221m15. \033[0m关于本项目"
+	echo -e "${_pad}  \033[1;38;5;221m99. \033[0m卸载 anon-tool"
+	echo
+	echo -e "${_pad}${gl_line}────────────────────────────────────${gl_bai}"
+	echo -e "${_pad}  \033[1;38;5;114m00. \033[0m脚本更新          \033[1;38;5;203m0.  \033[0m退出脚本"
+	echo -e "${_pad}${gl_line}────────────────────────────────────${gl_bai}"
+fi
 read -e -p "$_pad  "$'\001\033[1;38;5;81m\002»\001\033[0m\002 请输入你的选择: ' choice || { echo; exit 0; }
 
 case $choice in
@@ -37143,6 +37273,7 @@ case $choice in
   16) games_server_tools ;;
   18) proxy_node_tools ;;
   17) linux_panel kpanel ;;
+  99) anon_uninstall_menu ;;
   00) kejilion_update ;;
   0) clear ; exit ;;
   *) echo "无效的输入!" ;;

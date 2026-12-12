@@ -275,30 +275,26 @@ import unicodedata as _ud
 def _dw(x):
     return sum(2 if _ud.east_asian_width(c) in "WF" else 1 for c in x)
 
-def _build_main_menu_cn():
-    W, COL = 48, 24
-    secs = [
-        (24, "81", "系统管理", [("1.", "系统信息查询"), ("2.", "系统更新"), ("3.", "系统清理"),
-                              ("4.", "基础工具"), ("5.", "BBR管理"), ("13.", "系统工具")]),
-        (22, "114", "容器与建站", [("6.", "Docker管理"), ("10.", "LDNMP建站"), ("11.", "应用市场"),
-                                ("12.", "后台工作区"), ("17.", "KPanel Web管理面板 ${kpanel_menu_status}")]),
-        (54, "177", "网络与节点", [("7.", "WARP管理"), ("8.", "测试脚本合集"),
-                                ("18.", "节点搭建脚本合集"), ("14.", "服务器集群控制")]),
-        (94, "221", "其他", [("9.", "甲骨文云脚本合集"), ("16.", "游戏开服脚本合集"), ("15.", "关于本项目")]),
-    ]
+MENU_SECS = [
+    (24, "81", "系统管理", [("1.", "系统信息查询"), ("2.", "系统更新"), ("3.", "系统清理"),
+                          ("4.", "基础工具"), ("5.", "BBR管理"), ("13.", "系统工具")]),
+    (22, "114", "容器与建站", [("6.", "Docker管理"), ("10.", "LDNMP建站"), ("11.", "应用市场"),
+                            ("12.", "后台工作区"), ("17.", "KPanel Web管理面板 ${kpanel_menu_status}")]),
+    (54, "177", "网络与节点", [("7.", "WARP管理"), ("8.", "测试脚本合集"),
+                            ("18.", "节点搭建脚本合集"), ("14.", "服务器集群控制")]),
+    (94, "221", "其他", [("9.", "甲骨文云脚本合集"), ("16.", "游戏开服脚本合集"), ("15.", "关于本项目"),
+                       ("99.", "卸载 anon-tool")]),
+]
+MENU_LOGO = ["╔═╗╔╗╔╔═╗╔╗╔   ╔╦╗╔═╗╔═╗╦  ", "╠═╣║║║║ ║║║║───║ ║ ║║ ║║  ", "╩ ╩╝╚╝╚═╝╝╚╝    ╩ ╚═╝╚═╝╩═╝"]
+
+def _menu_block(W, ncol, COL=24, ind="\t"):
     def cell(color, num, label, last=False):
         txt = f"{num:<4}{label}"
         out = f"\\033[1;38;5;{color}m{num:<4}\\033[0m{label}"
         return out if last else out + " " * max(1, COL - 2 - _dw(txt))
-    L = []
-    L.append(r"""local _cols; _cols=$(tput cols 2>/dev/null); [[ "$_cols" =~ ^[0-9]+$ ]] || _cols=80
-local _P=$(( (_cols - @W@) / 2 )); (( _P < 0 )) && _P=0
-local _pad; printf -v _pad '%*s' "$_P" ''
-echo""".replace("@W@", str(W)))
-    logo = ["╔═╗╔╗╔╔═╗╔╗╔   ╔╦╗╔═╗╔═╗╦  ", "╠═╣║║║║ ║║║║───║ ║ ║║ ║║  ", "╩ ╩╝╚╝╚═╝╝╚╝    ╩ ╚═╝╚═╝╩═╝"]
-    lp = " " * ((W - max(_dw(x) for x in logo)) // 2)
-    L.append('local _logo=(' + " ".join(f'"{x}"' for x in logo) + ')')
-    L.append(r"""local _lc=(203 215 221 114 81 177) _i=0 _line _out _ch _j
+    L = [f"_P=$(( (_cols - {W}) / 2 )); (( _P < 0 )) && _P=0", "printf -v _pad '%*s' \"$_P\" ''", "echo"]
+    lp = " " * ((W - max(_dw(x) for x in MENU_LOGO)) // 2)
+    L.append(r"""_i=0
 for _line in "${_logo[@]}"; do
 	_out=""
 	for ((_j=0; _j<${#_line}; _j++)); do
@@ -308,31 +304,47 @@ for _line in "${_logo[@]}"; do
 	echo -e "${_pad}@LP@${_out}\033[0m"
 	_i=$((_i+1))
 done""".replace("@LP@", lp))
-    sub = "anon-tool 脚本工具箱 vX.X.XX  ·  输入 anon 快速启动"
-    sp = " " * max(0, (W - _dw(sub)) // 2)
-    L.append('echo -e "${_pad}%s${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"' % sp)
-    for bg, col, title, items in secs:
+    if ncol == 1:
+        s1 = "anon-tool 脚本工具箱 vX.X.XX"
+        s2 = "输入 anon 快速启动"
+        L.append('echo -e "${_pad}%s${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_bai}"' % (" " * max(0, (W - _dw(s1)) // 2)))
+        L.append('echo -e "${_pad}%s${gl_hui}输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"' % (" " * max(0, (W - _dw(s2)) // 2)))
+    else:
+        sub = "anon-tool 脚本工具箱 vX.X.XX  ·  输入 anon 快速启动"
+        sp = " " * max(0, (W - _dw(sub)) // 2)
+        L.append('echo -e "${_pad}%s${gl_hui}anon-tool 脚本工具箱 ${gl_huang}v$sh_v${gl_hui}  ·  输入 ${gl_huang}anon${gl_hui} 快速启动${gl_bai}"' % sp)
+    for bg, col, title, items in MENU_SECS:
         bar = f" ▍{title}"
         L.append('echo')
         L.append(f'echo -e "${{_pad}}\\033[48;5;{bg}m\\033[1;38;5;231m{bar}{" " * (W - _dw(bar))}\\033[0m"')
         rows = []
         for num, lab in items:
-            if "${" in lab:
+            if "${" in lab or not rows or len(rows[-1]) >= ncol or any("${" in x[1] for x in rows[-1]):
                 rows.append([(num, lab)])
-            elif rows and len(rows[-1]) == 1 and "${" not in rows[-1][0][1]:
-                rows[-1].append((num, lab))
             else:
-                rows.append([(num, lab)])
+                rows[-1].append((num, lab))
         for r in rows:
-            line = "  " + cell(col, *r[0], last=len(r) == 1)
-            if len(r) == 2:
-                line += cell(col, *r[1], last=True)
+            line = "  " + "".join(cell(col, *c, last=(i == len(r) - 1)) for i, c in enumerate(r))
             L.append(f'echo -e "${{_pad}}{line}"')
     sep = "─" * W
     L.append('echo')
     L.append(f'echo -e "${{_pad}}${{gl_line}}{sep}${{gl_bai}}"')
     L.append('echo -e "${_pad}  ' + cell("114", "00.", "脚本更新") + cell("203", "0.", "退出脚本", last=True) + '"')
     L.append(f'echo -e "${{_pad}}${{gl_line}}{sep}${{gl_bai}}"')
+    return "\n".join(ind + x.replace("\n", "\n" + ind) for x in L)
+
+def _build_main_menu_cn():
+    # anon-tool: 按终端宽度自适应 —— ≥76 列三栏，≥50 列两栏，更窄单栏（手机 SSH）
+    L = [r"""local _cols _P _pad _i _line _out _ch _j; _cols=$(tput cols 2>/dev/null); [[ "$_cols" =~ ^[0-9]+$ ]] || _cols=80"""]
+    L.append('local _logo=(' + " ".join(f'"{x}"' for x in MENU_LOGO) + ')')
+    L.append("local _lc=(203 215 221 114 81 177)")
+    L.append("if (( _cols >= 76 )); then")
+    L.append(_menu_block(68, 3))
+    L.append("elif (( _cols >= 50 )); then")
+    L.append(_menu_block(48, 2))
+    L.append("else")
+    L.append(_menu_block(36, 1))
+    L.append("fi")
     L.append("read -e -p \"$_pad  \"$'\\001\\033[1;38;5;81m\\002»\\001\\033[0m\\002 请输入你的选择: ' choice")
     return "\n".join(L) + "\n"
 
@@ -445,6 +457,77 @@ def apply_tty(t: str) -> str:
             t = t[:m.end()] + " || { echo; exit 0; }" + t[m.end():]
     return t
 
+SELF_INSTALL = r"""@I@# anon-tool: 用 bash <(curl ...) 运行时本地没有脚本文件，自动补装 ~/anon-tool.sh 和 anon 命令
+@I@if [ ! -s ~/anon-tool.sh ] && [ ! -f ./anon-tool.sh ]; then
+@I@	_anon_src=$(readlink -f "$0" 2>/dev/null)
+@I@	if [ -f "$_anon_src" ] && head -1 "$_anon_src" 2>/dev/null | grep -q '^#!/bin/bash'; then
+@I@		cp -f "$_anon_src" ~/anon-tool.sh > /dev/null 2>&1
+@I@	else
+@I@		_anon_tmp=$(mktemp ~/anon-tool_tmp.XXXXXX 2>/dev/null) || _anon_tmp=""
+@I@		_anon_ok=""; _anon_sums=""
+@I@		for _anon_u in "https://raw.githubusercontent.com/sincalaway/anon-tool/main/@REL@" "${ANON_GH_PROXY:-https://ghfast.top/}https://raw.githubusercontent.com/sincalaway/anon-tool/main/@REL@"; do
+@I@			[ -n "$_anon_tmp" ] && curl -fsSL --max-time 60 -o "$_anon_tmp" "$_anon_u" 2>/dev/null && head -1 "$_anon_tmp" | grep -q '^#!/bin/bash' && _anon_ok=1 && break
+@I@		done
+@I@		if [ -n "$_anon_ok" ]; then
+@I@			for _anon_u in "https://raw.githubusercontent.com/sincalaway/anon-tool/main/checksums.sha256" "https://fastly.jsdelivr.net/gh/sincalaway/anon-tool@main/checksums.sha256" "https://cdn.jsdelivr.net/gh/sincalaway/anon-tool@main/checksums.sha256"; do
+@I@				_anon_sums=$(curl -fsS --max-time 10 "$_anon_u" 2>/dev/null) && [ -n "$_anon_sums" ] && break
+@I@			done
+@I@			_anon_exp=$(printf '%s\n' "$_anon_sums" | awk '$2=="@REL@" {print $1; exit}')
+@I@			if [ -n "$_anon_exp" ] && [ "$_anon_exp" = "$(sha256sum "$_anon_tmp" | awk '{print $1}')" ]; then
+@I@				chmod +x "$_anon_tmp" && mv -f "$_anon_tmp" ~/anon-tool.sh
+@I@			else
+@I@				echo "anon 命令安装失败：SHA256 校验未通过，可稍后重试或改用 README 里的下载命令" >&2
+@I@			fi
+@I@		fi
+@I@		[ -n "$_anon_tmp" ] && rm -f "$_anon_tmp"
+@I@	fi
+@I@	[ -s ~/anon-tool.sh ] && chmod +x ~/anon-tool.sh
+@I@fi
+"""
+
+UNINSTALL_MENU_FUNC = r"""anon_uninstall_menu() {
+	# anon-tool: 主菜单 99，下载并校验 uninstall.sh 后运行
+	root_use
+	clear
+	local tmp rel="uninstall.sh" base="raw.githubusercontent.com/sincalaway/anon-tool/main/uninstall.sh"
+	tmp=$(mktemp) || return 1
+	if { curl -fsSL --max-time 30 -o "$tmp" "https://$base" || curl -fsSL --max-time 30 -o "$tmp" "${ANON_GH_PROXY:-https://ghfast.top/}https://$base"; } 2>/dev/null \
+	   && anon_verify_sha256 "$tmp" "$rel"; then
+		bash "$tmp"
+		rm -f "$tmp"
+		[ -e /usr/local/bin/anon ] || [ -e ~/anon-tool.sh ] || exit 0
+	else
+		rm -f "$tmp"
+		echo -e "${gl_hong}卸载脚本下载失败。${gl_bai}只卸载本体可用：系统工具(13) → 102"
+	fi
+}
+
+"""
+
+LM_SED_OLD = """LC_ALL=C sed 's/\\[\\[:ascii:\\]\\]/[\\\\ -~]/g' "$source" > "$script\""""
+LM_SED_NEW = """LC_ALL=C sed -e 's/\\[\\[:ascii:\\]\\]/[\\\\ -~]/g' -e 's/^function run_end() {$/function run_end() { echo; return 0;  # anon-tool: 去掉赞助商广告/' "$source" > "$script\""""
+
+CUR_REL = "anon-tool.sh"
+
+def apply_v2(t: str) -> str:
+    # a. self-install when run via bash <(curl ...)
+    if "_anon_src=$(readlink" not in t:
+        m = re.search(r"(?m)^([ \t]*)canshu_v6\n\1CheckFirstRun_true\n", t)
+        if m:
+            snip = SELF_INSTALL.replace("@REL@", CUR_REL)
+            snip = "".join(m.group(1) + l[3:] + "\n" if l.startswith("@I@") else l + "\n" for l in snip.rstrip("\n").split("\n"))
+            snip = re.sub(r"(?m)^[ \t]+$", "", snip)
+            t = t[:m.start()] + snip + t[m.start():]
+        t = re.sub(r"(?m)^([ \t]*)cp -f ~/anon-tool\.sh /usr/local/bin/anon > /dev/null 2>&1\n(?![ \t]*chmod)",
+                   lambda mm: mm.group(0) + mm.group(1) + "chmod +x /usr/local/bin/anon > /dev/null 2>&1\n", t, count=1)
+    # b. LinuxMirrors sponsor ads off
+    t = t.replace(LM_SED_OLD, LM_SED_NEW)
+    # c. main menu 99: uninstall
+    if "anon_uninstall_menu() {" not in t and "local _cols" in t and "  00) kejilion_update ;;\n" in t:
+        t = t.replace("  00) kejilion_update ;;\n", "  99) anon_uninstall_menu ;;\n  00) kejilion_update ;;\n", 1)
+        t = t.replace("\nkejilion_sh() {", "\n" + UNINSTALL_MENU_FUNC + "kejilion_sh() {", 1)
+    return t
+
 def transform_sh(t: str) -> str:
     # 1. self-hosted files -> own repo (main branch only; commit-pinned refs stay upstream)
     t = t.replace("raw.githubusercontent.com/kejilion/sh/refs/heads/main/", RAW)
@@ -502,6 +585,8 @@ def transform_sh(t: str) -> str:
     t = apply_oracle_fw(t)
     # 12. no-tty / EOF safety for interactive reads
     t = apply_tty(t)
+    # 13. self-install anon cmd, LinuxMirrors ads off, menu 99 uninstall
+    t = apply_v2(t)
     return t
 
 def main():
@@ -535,6 +620,8 @@ def main():
             if f.endswith((".sh", ".py")):
                 with open(sp, encoding="utf-8", errors="surrogateescape") as fh:
                     t = fh.read()
+                global CUR_REL
+                CUR_REL = os.path.relpath(dp, DST).replace(os.sep, '/')
                 t = transform_sh(t)
                 with open(dp, "w", encoding="utf-8", errors="surrogateescape") as fh:
                     fh.write(t)

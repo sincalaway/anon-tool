@@ -24,7 +24,7 @@ linuxmirrors_run_script() {
 	local source="$1" script result
 	shift
 	script="$(mktemp)" || return 1
-	if ! LC_ALL=C sed 's/\[\[:ascii:\]\]/[\\ -~]/g' "$source" > "$script"; then
+	if ! LC_ALL=C sed -e 's/\[\[:ascii:\]\]/[\\ -~]/g' -e 's/^function run_end() {$/function run_end() { echo; return 0;  # anon-tool: 去掉赞助商广告/' "$source" > "$script"; then
 		rm -f -- "$script"
 		return 1
 	fi
@@ -151,6 +151,32 @@ fi
 
 
 
+# anon-tool: 用 bash <(curl ...) 运行时本地没有脚本文件，自动补装 ~/anon-tool.sh 和 anon 命令
+if [ ! -s ~/anon-tool.sh ] && [ ! -f ./anon-tool.sh ]; then
+	_anon_src=$(readlink -f "$0" 2>/dev/null)
+	if [ -f "$_anon_src" ] && head -1 "$_anon_src" 2>/dev/null | grep -q '^#!/bin/bash'; then
+		cp -f "$_anon_src" ~/anon-tool.sh > /dev/null 2>&1
+	else
+		_anon_tmp=$(mktemp ~/anon-tool_tmp.XXXXXX 2>/dev/null) || _anon_tmp=""
+		_anon_ok=""; _anon_sums=""
+		for _anon_u in "https://raw.githubusercontent.com/sincalaway/anon-tool/main/ru/anon-tool.sh" "${ANON_GH_PROXY:-https://ghfast.top/}https://raw.githubusercontent.com/sincalaway/anon-tool/main/ru/anon-tool.sh"; do
+			[ -n "$_anon_tmp" ] && curl -fsSL --max-time 60 -o "$_anon_tmp" "$_anon_u" 2>/dev/null && head -1 "$_anon_tmp" | grep -q '^#!/bin/bash' && _anon_ok=1 && break
+		done
+		if [ -n "$_anon_ok" ]; then
+			for _anon_u in "https://raw.githubusercontent.com/sincalaway/anon-tool/main/checksums.sha256" "https://fastly.jsdelivr.net/gh/sincalaway/anon-tool@main/checksums.sha256" "https://cdn.jsdelivr.net/gh/sincalaway/anon-tool@main/checksums.sha256"; do
+				_anon_sums=$(curl -fsS --max-time 10 "$_anon_u" 2>/dev/null) && [ -n "$_anon_sums" ] && break
+			done
+			_anon_exp=$(printf '%s\n' "$_anon_sums" | awk '$2=="ru/anon-tool.sh" {print $1; exit}')
+			if [ -n "$_anon_exp" ] && [ "$_anon_exp" = "$(sha256sum "$_anon_tmp" | awk '{print $1}')" ]; then
+				chmod +x "$_anon_tmp" && mv -f "$_anon_tmp" ~/anon-tool.sh
+			else
+				echo "anon 命令安装失败：SHA256 校验未通过，可稍后重试或改用 README 里的下载命令" >&2
+			fi
+		fi
+		[ -n "$_anon_tmp" ] && rm -f "$_anon_tmp"
+	fi
+	[ -s ~/anon-tool.sh ] && chmod +x ~/anon-tool.sh
+fi
 canshu_v6
 CheckFirstRun_true
 yinsiyuanquan2
@@ -161,6 +187,7 @@ sed -i '/^alias k=/d' ~/.profile > /dev/null 2>&1
 sed -i '/^alias k=/d' ~/.bash_profile > /dev/null 2>&1
 cp -f ./anon-tool.sh ~/anon-tool.sh > /dev/null 2>&1
 cp -f ~/anon-tool.sh /usr/local/bin/anon > /dev/null 2>&1
+chmod +x /usr/local/bin/anon > /dev/null 2>&1
 
 
 

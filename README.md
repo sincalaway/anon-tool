@@ -9,16 +9,20 @@
 使用 `root` 用户执行：
 
 ```bash
-bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool.sh)
+curl -sL -o anon-tool.sh https://raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool.sh && chmod +x anon-tool.sh && ./anon-tool.sh
 ```
 
 国内服务器若无法直连 GitHub，可走加速代理：
 
 ```bash
-bash <(curl -sL https://ghfast.top/https://raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool.sh)
+curl -sL -o anon-tool.sh https://ghfast.top/https://raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool.sh && chmod +x anon-tool.sh && ./anon-tool.sh
 ```
 
-首次运行后输入 `anon` 即可再次打开主菜单（系统工具里可再加自定义快捷命令）。
+首次运行后输入 `anon` 即可再次打开主菜单（系统工具里可再加自定义快捷命令）。旧的 `bash <(curl ...)` 写法也能用，脚本会自动补装 `anon` 命令。
+
+> 如果输入 `k` 打开的是菜单，那是机器上以前装过的原版科技lion脚本，与本项目无关，可在它的菜单里卸载，或保留。
+
+主菜单会按终端宽度自动排版：宽屏三栏、普通两栏、手机等窄屏单栏。
 
 ## 卸载
 
@@ -28,7 +32,7 @@ bash <(curl -sL https://ghfast.top/https://raw.githubusercontent.com/sincalaway/
 bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/uninstall.sh)
 ```
 
-- **1. 只卸载脚本本体**：删除 `anon` 命令、自定义快捷键和 `~/anon-tool.sh`，已装的应用和数据全部保留。也可在菜单 13 → 102 里操作。
+- **1. 只卸载脚本本体**：删除 `anon` 命令、自定义快捷键和 `~/anon-tool.sh`，已装的应用和数据全部保留。也可在主菜单 **99** 里操作（会让你选范围），或系统工具 13 → 102 只删本体。
 - **2. 本体 + 应用**：额外删除用它装的 Docker 应用（应用市场、LDNMP 建站等，数据在 `/home/docker`、`/home/web`）及其镜像、数据卷和相关定时任务，删除前会列出清单并要求输入 `yes`。最后会问是否连 Docker 引擎一起卸载。
 
 免交互：`--script` 只删本体，`--all` 删本体和应用，加 `--docker` 再卸载 Docker，加 `-y` 跳过确认（数据无法恢复，慎用）。例如：
@@ -312,6 +316,8 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 ## 与上游的区别
 
 - 品牌改为 anon-tool，脚本文件为 `anon-tool.sh`，快捷命令为 `anon`
+- 调用 LinuxMirrors（安装 Docker、换系统源）时不再显示其赞助商广告
+- 主菜单自适应终端宽度，新增 99 卸载入口
 - 全新配色：256 色主题、细线分隔、主菜单分组彩色标题栏
 - 新增菜单 18「节点搭建脚本合集」
 - 甲骨文云菜单新增「解除甲骨文系统防火墙」

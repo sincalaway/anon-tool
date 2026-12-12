@@ -63,7 +63,7 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 | 1 | 系统信息查询 | 查看 CPU、内存、硬盘、网络流量、IP、地理位置、系统版本和运行时间 |
 | 2 | 系统更新 | 自动识别发行版，一键更新所有系统软件包 |
 | 3 | 系统清理 | 清理软件包缓存、旧内核、日志和临时文件，释放磁盘空间 |
-| 4 | 基础工具 | 一键安装 curl、wget、htop、btop、tmux、vim、nano、git、ncdu、ffmpeg 等常用工具，还有屏保和终端小游戏 |
+| 4 | 基础工具 | 一键安装 curl、wget、htop、btop、tmux、vim、nano、git、ncdu、ffmpeg 等常用工具，还有两款终端屏保 |
 | 5 | BBR管理 | 查看当前 TCP 拥塞算法，开启或关闭 BBRv3 加速 |
 | 13 | 系统工具 | 30 多项系统设置：修改 SSH 端口和密码、密钥登录、虚拟内存、时区、主机名、DNS 优化、防火墙、定时任务、SSH 防爆破、一键重装系统、内核参数优化、病毒扫描、TG 机器人监控预警等 |
 

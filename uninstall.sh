@@ -24,9 +24,13 @@ done
 if [ "$(id -u)" != 0 ]; then echo -e "${red}请用 root 运行${plain}"; exit 1; fi
 
 # curl | bash 时从终端读输入
-TTY=/dev/stdin
-[ -t 0 ] || { [ -r /dev/tty ] && TTY=/dev/tty; }
-ask() { local r; read -r -p "$1" r < "$TTY" || r=""; echo "$r"; }
+ask() {
+	local r=""
+	if [ -t 0 ]; then read -r -p "$1" r || r=""
+	else { read -r -p "$1" r < /dev/tty; } 2>/dev/null || r=""
+	fi
+	echo "$r"
+}
 
 if [ -z "$MODE" ]; then
 	echo "anon-tool 卸载"
@@ -70,12 +74,12 @@ remove_apps() {
 
 	if [ ${#targets[@]} -gt 0 ]; then
 		local images volumes
-		images=$(docker inspect -f '{{.Image}}' "${targets[@]}" 2>/dev/null | sort -u)
+		images=$(docker inspect -f '{{.Config.Image}} {{.Image}}' "${targets[@]}" 2>/dev/null | tr ' ' '\n' | awk 'NF && !s[$0]++')
 		volumes=$(docker inspect -f '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}} {{end}}{{end}}' "${targets[@]}" 2>/dev/null | tr ' ' '\n' | sort -u)
 		# compose 项目先 down，顺带清掉它建的网络
 		if docker compose version >/dev/null 2>&1; then
 			find /home/docker /home/web -maxdepth 3 \( -name 'docker-compose.y*ml' -o -name 'compose.y*ml' \) 2>/dev/null | while read -r f; do
-				docker compose -f "$f" down --remove-orphans >/dev/null 2>&1
+				docker compose -f "$f" down --remove-orphans </dev/null >/dev/null 2>&1
 			done
 		fi
 		docker rm -f "${targets[@]}" >/dev/null 2>&1
@@ -101,7 +105,11 @@ remove_docker() {
 	systemctl disable --now docker docker.socket containerd >/dev/null 2>&1
 	local pkgs="docker-ce docker-ce-cli docker-ce-rootless-extras containerd.io docker-compose-plugin docker-buildx-plugin docker.io docker-compose"
 	if command -v apt-get >/dev/null 2>&1; then
-		DEBIAN_FRONTEND=noninteractive apt-get purge -y $pkgs >/dev/null 2>&1; apt-get autoremove -y >/dev/null 2>&1
+		# apt 遇到没装的包名会整体失败，只传已安装的
+		local installed
+		installed=$(dpkg-query -W -f='${Package} ${Status}\n' $pkgs 2>/dev/null | awk '/ installed$/{print $1}')
+		[ -n "$installed" ] && DEBIAN_FRONTEND=noninteractive apt-get purge -y $installed >/dev/null 2>&1
+		apt-get autoremove -y >/dev/null 2>&1
 	elif command -v dnf >/dev/null 2>&1; then dnf remove -y $pkgs docker >/dev/null 2>&1
 	elif command -v yum >/dev/null 2>&1; then yum remove -y $pkgs docker >/dev/null 2>&1
 	elif command -v apk >/dev/null 2>&1; then apk del docker docker-cli-compose >/dev/null 2>&1

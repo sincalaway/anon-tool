@@ -10142,7 +10142,7 @@ linux_panel() {
 			local docker_port=7979
 
 			docker_rum() {
-				docker run -itd --name allinssl -p ${docker_port}:8888 -v /home/docker/allinssl/data:/www/allinssl/data -e ALLINSSL_USER=allinssl -e ALLINSSL_PWD=allinssldocker -e ALLINSSL_URL=allinssl allinssl/allinssl:latest
+				docker run -itd --name allinssl --restart=always -p ${docker_port}:8888 -v /home/docker/allinssl/data:/www/allinssl/data -e ALLINSSL_USER=allinssl -e ALLINSSL_PWD=allinssldocker -e ALLINSSL_URL=allinssl allinssl/allinssl:latest
 			}
 
 			local docker_describe="开源免费的 SSL 证书自动化管理平台"

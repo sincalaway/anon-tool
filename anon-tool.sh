@@ -28374,7 +28374,7 @@ while true; do
 		local docker_port=8068
 
 		docker_rum() {
-			docker run -d --name allinssl -p ${docker_port}:8888 -v /home/docker/allinssl/data:/www/allinssl/data -e ALLINSSL_USER=allinssl -e ALLINSSL_PWD=allinssldocker -e ALLINSSL_URL=allinssl allinssl/allinssl:latest
+			docker run -d --name allinssl --restart=always -p ${docker_port}:8888 -v /home/docker/allinssl/data:/www/allinssl/data -e ALLINSSL_USER=allinssl -e ALLINSSL_PWD=allinssldocker -e ALLINSSL_URL=allinssl allinssl/allinssl:latest
 		}
 
 		local docker_describe="开源免费的 SSL 证书自动化管理平台"
@@ -29278,12 +29278,31 @@ while true; do
 
 		docker_rum() {
 
+			# anon-tool: 默认带账号密码，不再匿名可写
+			local auth_conf=/home/docker/dufs_auth.conf app_use="" app_passwd="" reuse=""
+			if [ -s "$auth_conf" ]; then
+				read -e -p "沿用已保存的 dufs 账号？(Y/n): " reuse
+				case "$reuse" in [Nn]*) ;; *) IFS=: read -r app_use app_passwd < "$auth_conf" ;; esac
+			fi
+			while [ -z "$app_use" ] || [ -z "$app_passwd" ]; do
+				read -e -p "设置登录用户名: " app_use
+				read -r -s -p "设置登录密码: " app_passwd; echo
+				if ! [[ "$app_use" =~ ^[A-Za-z0-9._-]+$ ]] || [ -z "$app_passwd" ] || [[ "$app_passwd" =~ [:@[:space:]] ]]; then
+					echo "用户名只能含字母数字._-，密码不能为空且不能含 : @ 空格"
+					app_use=""; app_passwd=""
+				fi
+			done
+			local guest_rule=""
+			read -e -p "允许游客只读浏览？(y/N): " reuse
+			case "$reuse" in [Yy]*) guest_rule="-a @/" ;; esac
+			( umask 077; printf '%s:%s\n' "$app_use" "$app_passwd" > "$auth_conf" )
+
 			docker run -d \
 			  --name ${docker_name} \
 			  --restart=always \
 			  -v /home/docker/${docker_name}:/data \
 			  -p ${docker_port}:5000 \
-			  ${docker_img} /data -A
+			  ${docker_img} /data -A -a "${app_use}:${app_passwd}@/:rw" $guest_rule
 
 		}
 

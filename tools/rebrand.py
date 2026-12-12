@@ -528,6 +528,50 @@ def apply_v2(t: str) -> str:
         t = t.replace("\nkejilion_sh() {", "\n" + UNINSTALL_MENU_FUNC + "kejilion_sh() {", 1)
     return t
 
+DUFS_RUM_OLD = """			docker run -d \\
+			  --name ${docker_name} \\
+			  --restart=always \\
+			  -v /home/docker/${docker_name}:/data \\
+			  -p ${docker_port}:5000 \\
+			  ${docker_img} /data -A
+"""
+DUFS_RUM_NEW = """			# anon-tool: 默认带账号密码，不再匿名可写
+			local auth_conf=/home/docker/dufs_auth.conf app_use="" app_passwd="" reuse=""
+			if [ -s "$auth_conf" ]; then
+				read -e -p "沿用已保存的 dufs 账号？(Y/n): " reuse
+				case "$reuse" in [Nn]*) ;; *) IFS=: read -r app_use app_passwd < "$auth_conf" ;; esac
+			fi
+			while [ -z "$app_use" ] || [ -z "$app_passwd" ]; do
+				read -e -p "设置登录用户名: " app_use
+				read -r -s -p "设置登录密码: " app_passwd; echo
+				if ! [[ "$app_use" =~ ^[A-Za-z0-9._-]+$ ]] || [ -z "$app_passwd" ] || [[ "$app_passwd" =~ [:@[:space:]] ]]; then
+					echo "用户名只能含字母数字._-，密码不能为空且不能含 : @ 空格"
+					app_use=""; app_passwd=""
+				fi
+			done
+			local guest_rule=""
+			read -e -p "允许游客只读浏览？(y/N): " reuse
+			case "$reuse" in [Yy]*) guest_rule="-a @/" ;; esac
+			( umask 077; printf '%s:%s\\n' "$app_use" "$app_passwd" > "$auth_conf" )
+
+			docker run -d \\
+			  --name ${docker_name} \\
+			  --restart=always \\
+			  -v /home/docker/${docker_name}:/data \\
+			  -p ${docker_port}:5000 \\
+			  ${docker_img} /data -A -a "${app_use}:${app_passwd}@/:rw" $guest_rule
+"""
+ALLINSSL_OLD = "docker run -d --name allinssl -p ${docker_port}:8888 "
+ALLINSSL_NEW = "docker run -d --name allinssl --restart=always -p ${docker_port}:8888 "
+
+def apply_v3(t: str) -> str:
+    # a. AllinSSL: restart policy (upstream omitted it)
+    t = t.replace(ALLINSSL_OLD, ALLINSSL_NEW)
+    t = t.replace(ALLINSSL_OLD.replace("run -d", "run -itd"), ALLINSSL_NEW.replace("run -d", "run -itd"))
+    # b. Dufs: require login instead of anonymous read-write
+    t = t.replace(DUFS_RUM_OLD, DUFS_RUM_NEW)
+    return t
+
 def transform_sh(t: str) -> str:
     # 1. self-hosted files -> own repo (main branch only; commit-pinned refs stay upstream)
     t = t.replace("raw.githubusercontent.com/kejilion/sh/refs/heads/main/", RAW)
@@ -587,6 +631,8 @@ def transform_sh(t: str) -> str:
     t = apply_tty(t)
     # 13. self-install anon cmd, LinuxMirrors ads off, menu 99 uninstall
     t = apply_v2(t)
+    # 14. AllinSSL restart policy, Dufs login
+    t = apply_v3(t)
     return t
 
 def main():

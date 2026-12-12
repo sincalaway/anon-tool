@@ -20,6 +20,25 @@ bash <(curl -sL https://ghfast.top/https://raw.githubusercontent.com/sincalaway/
 
 首次运行后输入 `anon` 即可再次打开主菜单（系统工具里可再加自定义快捷命令）。
 
+## 卸载
+
+使用 `root` 执行，会让你选择卸载范围：
+
+```bash
+bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/uninstall.sh)
+```
+
+- **1. 只卸载脚本本体**：删除 `anon` 命令、自定义快捷键和 `~/anon-tool.sh`，已装的应用和数据全部保留。也可在菜单 13 → 102 里操作。
+- **2. 本体 + 应用**：额外删除用它装的 Docker 应用（应用市场、LDNMP 建站等，数据在 `/home/docker`、`/home/web`）及其镜像、数据卷和相关定时任务，删除前会列出清单并要求输入 `yes`。最后会问是否连 Docker 引擎一起卸载。
+
+免交互：`--script` 只删本体，`--all` 删本体和应用，加 `--docker` 再卸载 Docker，加 `-y` 跳过确认（数据无法恢复，慎用）。例如：
+
+```bash
+bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/uninstall.sh) --all --docker
+```
+
+不会自动还原的：菜单 18 装的节点脚本（请先在菜单 18 里选各自的「卸载」）、宝塔/1Panel 等非 Docker 面板，以及 BBR、虚拟内存、SSH 端口、防火墙等系统调整。
+
 ## 占用空间
 
 | 内容 | 位置 | 大小 |

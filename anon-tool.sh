@@ -36341,15 +36341,16 @@ EOF
 			  send_stats "卸载 anon-tool 脚本"
 			  echo "卸载 anon-tool 脚本"
 			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "将彻底卸载kejilion脚本，不影响你其他功能"
+			  echo "将彻底卸载 anon-tool 脚本，已装的应用和数据保留"
+			  echo "要连同应用一起删：bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/uninstall.sh)"
 			  read -e -p "确定继续吗？(Y/N): " choice
 
 			  case "$choice" in
 				[Yy])
 				  clear
 				  (crontab -l | grep -v "anon-tool.sh") | crontab -
-				  rm -f /usr/local/bin/anon
-				  rm ~/anon-tool.sh
+				  for f in /usr/local/bin/* /usr/bin/*; do [ "$(readlink "$f")" = /usr/local/bin/anon ] && rm -f "$f"; done
+				  rm -f /usr/local/bin/anon /usr/bin/anon ~/anon-tool.sh ~/anon-tool.sh.bak ~/anon-tool_tmp.*
 				  echo "脚本已卸载，再见！"
 				  break_end
 				  clear

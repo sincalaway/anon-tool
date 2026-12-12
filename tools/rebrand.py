@@ -383,7 +383,17 @@ def apply_fixes(t: str) -> str:
     t = t.replace(old, new)
     old2 = "\tinstall iptables\n\tsave_iptables_rules\n\tiptables -P INPUT ACCEPT\n\tiptables -P FORWARD ACCEPT\n\tiptables -P OUTPUT ACCEPT\n\tiptables -F\n\n\tip6tables -P INPUT ACCEPT\n\tip6tables -P FORWARD ACCEPT\n\tip6tables -P OUTPUT ACCEPT\n\tip6tables -F\n"
     new2 = "\tinstall iptables\n\tiptables -P INPUT ACCEPT\n\tiptables -P FORWARD ACCEPT\n\tiptables -P OUTPUT ACCEPT\n\tiptables -F\n\n\tip6tables -P INPUT ACCEPT\n\tip6tables -P FORWARD ACCEPT\n\tip6tables -P OUTPUT ACCEPT\n\tip6tables -F\n\t# anon-tool: 先放行再保存，避免重启后恢复旧的拦截规则\n\tsave_iptables_rules\n"
-    return t.replace(old2, new2)
+    t = t.replace(old2, new2)
+    # built-in uninstall (系统工具 102): also remove /usr/bin/anon, custom shortcut links, .bak, temp files
+    t = re.sub(r'([ \t]*)echo "将彻底卸载kejilion脚本，不影响你其他功能"\n',
+               lambda m: m.group(1) + 'echo "将彻底卸载 anon-tool 脚本，已装的应用和数据保留"\n'
+               + m.group(1) + 'echo "要连同应用一起删：bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/uninstall.sh)"\n', t)
+    t = re.sub(r"\n([ \t]*)rm -f /usr/local/bin/anon\n[ \t]*rm ~/anon-tool\.sh\n",
+               lambda m: "\n" + m.group(1) + UNINSTALL_CMD.replace("\n", "\n" + m.group(1)) + "\n", t)
+    return t
+
+UNINSTALL_CMD = """for f in /usr/local/bin/* /usr/bin/*; do [ "$(readlink "$f")" = /usr/local/bin/anon ] && rm -f "$f"; done
+rm -f /usr/local/bin/anon /usr/bin/anon ~/anon-tool.sh ~/anon-tool.sh.bak ~/anon-tool_tmp.*"""
 
 ORACLE_FW_FUNC = """oracle_open_firewall() {
 	# anon-tool: 解除甲骨文云系统防火墙
@@ -502,7 +512,7 @@ def main():
         PINS = json.load(open(pins_path))
     if os.path.exists(DST):
         for n in os.listdir(DST):
-            if n in (".git", ".github", "README.md", "NOTICE", "tools"):
+            if n in (".git", ".github", "README.md", "NOTICE", "tools", "uninstall.sh"):
                 continue
             p = os.path.join(DST, n)
             shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)

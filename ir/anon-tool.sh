@@ -11491,8 +11491,8 @@ EOF
 				[Yy])
 				  clear
 				  (crontab -l | grep -v "anon-tool.sh") | crontab -
-				  rm -f /usr/local/bin/anon
-				  rm ~/anon-tool.sh
+				  for f in /usr/local/bin/* /usr/bin/*; do [ "$(readlink "$f")" = /usr/local/bin/anon ] && rm -f "$f"; done
+				  rm -f /usr/local/bin/anon /usr/bin/anon ~/anon-tool.sh ~/anon-tool.sh.bak ~/anon-tool_tmp.*
 				  echo "فیلمنامه حذف شده است ، خداحافظ!"
 				  break_end
 				  clear

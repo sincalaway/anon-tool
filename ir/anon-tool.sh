@@ -12,6 +12,22 @@ gl_zi='\033[38;5;177m'
 gl_kjlan='\033[1;38;5;81m'
 gl_line='\033[38;5;239m'
 
+# anon-tool: 二级菜单统一样式（标题条 / 细分隔线 / 彩色提示符）
+ANON_W=$(tput cols 2>/dev/null); [[ "$ANON_W" =~ ^[0-9]+$ ]] || ANON_W=80
+(( ANON_W > 72 )) && ANON_W=72; (( ANON_W < 32 )) && ANON_W=32
+printf -v ANON_SEP '%*s' "$ANON_W" ''; ANON_SEP=${ANON_SEP// /─}
+ANON_PS=$'\001\033[1;38;5;81m\002» \001\033[0m\002'
+anon_line() { echo -e "${gl_line}${ANON_SEP}${gl_bai}"; }
+anon_title() {
+	local s plain w pad bar=$'\033[48;5;24m\033[1;38;5;231m'
+	s=$(printf '%b' "$*")
+	plain=$(printf '%s' "$s" | sed 's/\x1b\[[0-9;]*m//g')
+	w=$(printf '%s' "$plain" | wc -L 2>/dev/null); [[ "$w" =~ ^[0-9]+$ ]] || w=${#plain}
+	pad=$(( ANON_W - w - 3 )); (( pad < 1 )) && pad=1
+	s=${s//$'\033[0m'/$'\033[0m'$bar}
+	printf '%s ▍%s%*s\033[0m\n' "$bar" "$s" "$pad" ''
+}
+
 
 canshu="default"
 permission_granted="false"
@@ -203,7 +219,7 @@ UserLicenseAgreement() {
 	echo -e "${gl_kjlan}به جعبه ابزار Tech Lion Script خوش آمدید${gl_bai}"
 	echo "برای اولین بار با استفاده از اسکریپت ، لطفاً توافق نامه مجوز کاربر را بخوانید و موافقت کنید."
 	echo "توافق نامه مجوز کاربر: https://github.com/sincalaway/anon-tool/blob/main/LICENSE"
-	echo -e "----------------------"
+	anon_line
 	read -r -p "آیا با اصطلاحات فوق موافق هستید؟ (y/n):" user_input
 
 
@@ -570,19 +586,19 @@ while true; do
 	docker ps -a --format "table {{.ID}}\t{{.Names}}\t{{.Status}}\t{{.Ports}}"
 	echo ""
 	echo "کانتینر"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "1. یک ظرف جدید ایجاد کنید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "2. ظرف مشخص شده را شروع کنید 6. همه ظروف را شروع کنید"
-	echo "3. کانتینر مشخص شده 7 را متوقف کنید. تمام ظروف را متوقف کنید"
-	echo "4. ظرف مشخص شده را حذف کنید 8. همه ظروف را حذف کنید"
-	echo "5. ظرف مشخص شده را مجدداً راه اندازی کنید. همه ظروف را مجدداً راه اندازی کنید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "11. ظرف مشخص شده 12 را وارد کنید. ورود به سیستم کانتینر را مشاهده کنید"
-	echo "13. مشاهده شبکه کانتینر 14. مشاهده اشغال کانتینر"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "0. به منوی قبلی برگردید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
+	echo -e "${gl_kjlan}1.${gl_bai} یک ظرف جدید ایجاد کنید"
+	anon_line
+	echo -e "${gl_kjlan}2.${gl_bai} ظرف مشخص شده را شروع کنید 6. همه ظروف را شروع کنید"
+	echo -e "${gl_kjlan}3.${gl_bai} کانتینر مشخص شده 7 را متوقف کنید. تمام ظروف را متوقف کنید"
+	echo -e "${gl_kjlan}4.${gl_bai} ظرف مشخص شده را حذف کنید 8. همه ظروف را حذف کنید"
+	echo -e "${gl_kjlan}5.${gl_bai} ظرف مشخص شده را مجدداً راه اندازی کنید. همه ظروف را مجدداً راه اندازی کنید"
+	anon_line
+	echo -e "${gl_kjlan}11.${gl_bai} ظرف مشخص شده 12 را وارد کنید. ورود به سیستم کانتینر را مشاهده کنید"
+	echo -e "${gl_kjlan}13.${gl_bai} مشاهده شبکه کانتینر 14. مشاهده اشغال کانتینر"
+	anon_line
+	echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+	anon_line
 	read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 	case $sub_choice in
 		1)
@@ -652,7 +668,7 @@ while true; do
 			send_stats "مشاهده شبکه کانتینر"
 			echo ""
 			container_ids=$(docker ps -q)
-			echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			anon_line
 			printf "%-25s %-25s %-25s\n" "容器名称" "网络名称" "IP地址"
 			for container_id in $container_ids; do
 				local container_info=$(docker inspect --format '{{ .Name }}{{ range $network, $config := .NetworkSettings.Networks }} {{ $network }} {{ $config.IPAddress }}{{ end }}' "$container_id")
@@ -687,12 +703,12 @@ while true; do
 	docker image ls
 	echo ""
 	echo "عمل آینه"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "1. تصویر مشخص شده را دریافت کنید. تصویر مشخص شده را حذف کنید"
-	echo "2. تصویر مشخص شده را به روز کنید. همه تصاویر را حذف کنید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "0. به منوی قبلی برگردید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
+	echo -e "${gl_kjlan}1.${gl_bai} تصویر مشخص شده را دریافت کنید. تصویر مشخص شده را حذف کنید"
+	echo -e "${gl_kjlan}2.${gl_bai} تصویر مشخص شده را به روز کنید. همه تصاویر را حذف کنید"
+	anon_line
+	echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+	anon_line
 	read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 	case $sub_choice in
 		1)
@@ -1153,26 +1169,26 @@ iptables_panel() {
 		  clear
 		  echo "مدیریت پیشرفته فایروال"
 		  send_stats "مدیریت پیشرفته فایروال"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		  anon_line
 		  iptables -L INPUT
 		  echo ""
 		  echo "مدیریت فایروال"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		  echo "1. پورت مشخص شده را باز کنید. پورت مشخص شده را ببندید"
-		  echo "3. همه درگاه ها را باز کنید. همه درگاه ها را ببندید"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		  echo "5. Whitelist IP 6."
-		  echo "7. IP مشخص شده را پاک کنید"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		  echo "11. اجازه دهید پینگ 12 را غیرفعال کنید"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		  echo "13. دفاع DDOS را شروع کنید 14. دفاع DDOS را خاموش کنید"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		  echo "15. بلوک کشور مشخص شده IP 16. فقط IP های کشور مشخص مجاز هستند"
-		  echo "17. محدودیت های IP را در کشورهای تعیین شده آزاد کنید"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		  echo "0. به منوی قبلی برگردید"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		  anon_line
+		  echo -e "${gl_kjlan}1.${gl_bai} پورت مشخص شده را باز کنید. پورت مشخص شده را ببندید"
+		  echo -e "${gl_kjlan}3.${gl_bai} همه درگاه ها را باز کنید. همه درگاه ها را ببندید"
+		  anon_line
+		  echo -e "${gl_kjlan}5.${gl_bai} Whitelist IP 6."
+		  echo -e "${gl_kjlan}7.${gl_bai} IP مشخص شده را پاک کنید"
+		  anon_line
+		  echo -e "${gl_kjlan}11.${gl_bai} اجازه دهید پینگ 12 را غیرفعال کنید"
+		  anon_line
+		  echo -e "${gl_kjlan}13.${gl_bai} دفاع DDOS را شروع کنید 14. دفاع DDOS را خاموش کنید"
+		  anon_line
+		  echo -e "${gl_kjlan}15.${gl_bai} بلوک کشور مشخص شده IP 16. فقط IP های کشور مشخص مجاز هستند"
+		  echo -e "${gl_kjlan}17.${gl_bai} محدودیت های IP را در کشورهای تعیین شده آزاد کنید"
+		  anon_line
+		  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+		  anon_line
 		  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 		  case $sub_choice in
 			  1)
@@ -1367,7 +1383,7 @@ ldnmp_v() {
 	  local redis_version=$(docker exec redis redis-server -v 2>&1 | grep -oP "v=+\K[0-9]+\.[0-9]+")
 	  echo -e "            redis : ${gl_huang}v$redis_version${gl_bai}"
 
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
 	  echo ""
 
 }
@@ -1485,7 +1501,7 @@ install_ldnmp() {
 
 	  clear
 	  echo "محیط LDNMP نصب شده است"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
 	  ldnmp_v
 
 }
@@ -1571,7 +1587,7 @@ ssl_ps
 ssl_ps() {
 	echo -e "${gl_huang}انقضاء گواهی اعمال شده${gl_bai}"
 	echo "زمان انقضا گواهی اطلاعات سایت"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	for cert_dir in /etc/letsencrypt/live/*; do
 	  local cert_file="$cert_dir/fullchain.pem"
 	  if [ -f "$cert_file" ]; then
@@ -1916,7 +1932,7 @@ fi
 
 
 check_docker_app_ip() {
-echo -e "${gl_line}────────────────────────────────${gl_bai}"
+anon_line
 echo "آدرس دسترسی:"
 ip_address
 if [ -n "$ipv4_address" ]; then
@@ -2241,14 +2257,14 @@ while true; do
 		check_docker_app_ip
 	fi
 	echo ""
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "1. نصب 2. بروزرسانی 3. حذف نصب کنید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "5. دسترسی به نام دامنه را اضافه کنید 6. دسترسی به نام دامنه را حذف کنید"
-	echo "7. اجازه دسترسی به پورت IP+ 8 را داشته باشید."
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "0. به منوی قبلی برگردید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
+	echo -e "${gl_kjlan}1.${gl_bai} نصب 2. بروزرسانی 3. حذف نصب کنید"
+	anon_line
+	echo -e "${gl_kjlan}5.${gl_bai} دسترسی به نام دامنه را اضافه کنید 6. دسترسی به نام دامنه را حذف کنید"
+	echo -e "${gl_kjlan}7.${gl_bai} اجازه دسترسی به پورت IP+ 8 را داشته باشید."
+	anon_line
+	echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+	anon_line
 	read -e -p "لطفا انتخاب خود را وارد کنید:" choice
 	 case $choice in
 		1)
@@ -2340,14 +2356,14 @@ docker_app_plus() {
 			check_docker_app_ip
 		fi
 		echo ""
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "1. نصب 2. بروزرسانی 3. حذف نصب کنید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "5. دسترسی به نام دامنه را اضافه کنید 6. دسترسی به نام دامنه را حذف کنید"
-		echo "7. اجازه دسترسی به پورت IP+ 8 را داشته باشید."
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "0. به منوی قبلی برگردید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
+		echo -e "${gl_kjlan}1.${gl_bai} نصب 2. بروزرسانی 3. حذف نصب کنید"
+		anon_line
+		echo -e "${gl_kjlan}5.${gl_bai} دسترسی به نام دامنه را اضافه کنید 6. دسترسی به نام دامنه را حذف کنید"
+		echo -e "${gl_kjlan}7.${gl_bai} اجازه دسترسی به پورت IP+ 8 را داشته باشید."
+		anon_line
+		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+		anon_line
 		read -e -p "انتخاب خود را وارد کنید:" choice
 		case $choice in
 			1)
@@ -2671,7 +2687,7 @@ ldnmp_web_on() {
 	  clear
 	  echo "مال شما$webnameساخته شده!"
 	  echo "https://$yuming"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
 	  echo "$webnameاطلاعات نصب به شرح زیر است:"
 
 }
@@ -2821,12 +2837,12 @@ ldnmp_web_status() {
 		clear
 		send_stats "مدیریت سایت LDNMP"
 		echo "محیط LDNMP"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
 		ldnmp_v
 
 		# ls -t /home/web/conf.d | sed 's/\.[^.]*$//'
 		echo -e "${output}زمان انقضا گواهی"
-		echo -e "------------------------"
+		anon_line
 		for cert_file in /home/web/certs/*_cert.pem; do
 		  local domain=$(basename "$cert_file" | sed 's/_cert.pem//')
 		  if [ -n "$domain" ]; then
@@ -2836,32 +2852,32 @@ ldnmp_web_status() {
 		  fi
 		done
 
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
 		echo ""
 		echo -e "${db_output}"
-		echo -e "------------------------"
+		anon_line
 		local dbrootpasswd=$(grep -oP 'MYSQL_ROOT_PASSWORD:\s*\K.*' /home/web/docker-compose.yml | tr -d '[:space:]')
 		docker exec mysql mysql -u root -p"$dbrootpasswd" -e "SHOW DATABASES;" 2> /dev/null | grep -Ev "Database|information_schema|mysql|performance_schema|sys"
 
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
 		echo ""
 		echo "فهرست سایت"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
 		echo -e "داده${gl_hui}/home/web/html${gl_bai}گواهی${gl_hui}/home/web/certs${gl_bai}پیکربندی${gl_hui}/home/web/conf.d${gl_bai}"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
 		echo ""
 		echo "عمل کردن"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "1. درخواست/به روزرسانی گواهی نام دامنه 2. نام دامنه سایت را تغییر دهید"
-		echo "3. حافظه پنهان سایت را تمیز کنید. یک سایت مرتبط ایجاد کنید"
-		echo "5. مشاهده ورود به سیستم دسترسی 6. مشاهده خطای خطای"
-		echo "7. ویرایش پیکربندی جهانی 8. پیکربندی سایت را ویرایش کنید"
-		echo "9. مدیریت پایگاه داده سایت 10. مشاهده گزارش تجزیه و تحلیل سایت"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "20. داده های سایت مشخص شده را حذف کنید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "0. به منوی قبلی برگردید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
+		echo -e "${gl_kjlan}1.${gl_bai} درخواست/به روزرسانی گواهی نام دامنه 2. نام دامنه سایت را تغییر دهید"
+		echo -e "${gl_kjlan}3.${gl_bai} حافظه پنهان سایت را تمیز کنید. یک سایت مرتبط ایجاد کنید"
+		echo -e "${gl_kjlan}5.${gl_bai} مشاهده ورود به سیستم دسترسی 6. مشاهده خطای خطای"
+		echo -e "${gl_kjlan}7.${gl_bai} ویرایش پیکربندی جهانی 8. پیکربندی سایت را ویرایش کنید"
+		echo -e "${gl_kjlan}9.${gl_bai} مدیریت پایگاه داده سایت 10. مشاهده گزارش تجزیه و تحلیل سایت"
+		anon_line
+		echo -e "${gl_kjlan}20.${gl_bai} داده های سایت مشخص شده را حذف کنید"
+		anon_line
+		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+		anon_line
 		read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 		case $sub_choice in
 			1)
@@ -3007,11 +3023,11 @@ while true; do
 	echo "معرفی رسمی وب سایت:$panelurl "
 
 	echo ""
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "1. نصب 2. مدیریت 3. حذف نصب کنید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "0. به منوی قبلی برگردید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
+	echo -e "${gl_kjlan}1.${gl_bai} نصب 2. مدیریت 3. حذف نصب کنید"
+	anon_line
+	echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+	anon_line
 	read -e -p "لطفا انتخاب خود را وارد کنید:" choice
 	 case $choice in
 		1)
@@ -3111,7 +3127,7 @@ EOF
 
 	# اطلاعات تولید شده
 	ip_address
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	echo "پارامترهای مورد نیاز برای استقرار مشتری"
 	echo "سرویس IP:$ipv4_address"
 	echo "token: $token"
@@ -3121,7 +3137,7 @@ EOF
 	echo "نام کاربری پنل FRP:$dashboard_user"
 	echo "رمز عبور پنل FRP:$dashboard_pwd"
 	echo
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	install tmux
 	tmux kill-session -t frps >/dev/null 2>&1
 	tmux new -d -s "frps" "cd /home/frp/frp_0.61.0_linux_amd64 && ./frps -c frps.toml"
@@ -3372,15 +3388,15 @@ frps_panel() {
 			frps_main_ports
 		fi
 		echo ""
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "1. نصب 2. بروزرسانی 3. حذف نصب کنید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "5. دسترسی به نام دامنه برای سرویس Intranet 6. دسترسی به نام دامنه را حذف کنید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "7. اجازه دسترسی به پورت IP+ 8 را داشته باشید."
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "00. وضعیت خدمات را تازه کنید. به منوی قبلی برگردید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
+		echo -e "${gl_kjlan}1.${gl_bai} نصب 2. بروزرسانی 3. حذف نصب کنید"
+		anon_line
+		echo -e "${gl_kjlan}5.${gl_bai} دسترسی به نام دامنه برای سرویس Intranet 6. دسترسی به نام دامنه را حذف کنید"
+		anon_line
+		echo -e "${gl_kjlan}7.${gl_bai} اجازه دسترسی به پورت IP+ 8 را داشته باشید."
+		anon_line
+		echo -e "${gl_kjlan}00.${gl_bai} وضعیت خدمات را تازه کنید. به منوی قبلی برگردید"
+		anon_line
 		read -e -p "انتخاب خود را وارد کنید:" choice
 		case $choice in
 			1)
@@ -3457,18 +3473,18 @@ frpc_panel() {
 		echo "با اتصال به سرور ، پس از اتصال ، می توانید سرویس نفوذ اینترانت را به دسترسی به اینترنت ایجاد کنید"
 		echo "معرفی وب سایت رسمی: https://github.com/fatedier/frp/"
 		echo "آموزش ویدیو: https://www.bilibili.com/video/bv1ymw6e2ewl؟t=173.9"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
 		if [ -d "/home/frp/" ]; then
 			list_forwarding_services "/home/frp/frp_0.61.0_linux_amd64/frpc.toml"
 		fi
 		echo ""
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "1. نصب 2. بروزرسانی 3. حذف نصب کنید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "4. اضافه کردن خدمات خارجی 5. خدمات خارجی را حذف کنید 6. پیکربندی خدمات به صورت دستی"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "0. به منوی قبلی برگردید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
+		echo -e "${gl_kjlan}1.${gl_bai} نصب 2. بروزرسانی 3. حذف نصب کنید"
+		anon_line
+		echo -e "${gl_kjlan}4.${gl_bai} اضافه کردن خدمات خارجی 5. خدمات خارجی را حذف کنید 6. پیکربندی خدمات به صورت دستی"
+		anon_line
+		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+		anon_line
 		read -e -p "انتخاب خود را وارد کنید:" choice
 		case $choice in
 			1)
@@ -3543,17 +3559,17 @@ yt_menu_pro() {
 		echo -e "yt-dlp $YTDLP_STATUS"
 		echo -e "YT-DLP یک ابزار قدرتمند بارگیری ویدیویی است که از هزاران سایت از جمله YouTube ، Bilibili ، Twitter و غیره پشتیبانی می کند."
 		echo -e "آدرس وب سایت رسمی: https://github.com/yt-dlp/yt-dlp"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
 		echo "لیست ویدیویی بارگیری شده:"
 		ls -td "$VIDEO_DIR"/*/ 2>/dev/null || echo "(هنوز هیچ)"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "1. نصب 2. بروزرسانی 3. حذف نصب کنید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "5. دانلود ویدیوی مجرد 6. دانلود ویدیوی دسته ای 7. پارامتر سفارشی"
-		echo "8. بارگیری به عنوان MP3 Audio 9. حذف فهرست ویدیو 10. مدیریت کوکی (در حال توسعه)"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "0. به منوی قبلی برگردید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
+		echo -e "${gl_kjlan}1.${gl_bai} نصب 2. بروزرسانی 3. حذف نصب کنید"
+		anon_line
+		echo -e "${gl_kjlan}5.${gl_bai} دانلود ویدیوی مجرد 6. دانلود ویدیوی دسته ای 7. پارامتر سفارشی"
+		echo -e "${gl_kjlan}8.${gl_bai} بارگیری به عنوان MP3 Audio 9. حذف فهرست ویدیو 10. مدیریت کوکی (در حال توسعه)"
+		anon_line
+		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+		anon_line
 		read -e -p "لطفاً شماره گزینه را وارد کنید:" choice
 
 		case $choice in
@@ -3811,21 +3827,21 @@ send_stats "DNS را بهینه کنید"
 while true; do
 	clear
 	echo "آدرس DNS را بهینه کنید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	echo "آدرس DNS فعلی"
 	cat /etc/resolv.conf
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	echo ""
-	echo "1. بهینه سازی DNS خارجی:"
+	echo -e "${gl_kjlan}1.${gl_bai} بهینه سازی DNS خارجی:"
 	echo " v4: 1.1.1.1 8.8.8.8"
 	echo " v6: 2606:4700:4700::1111 2001:4860:4860::8888"
-	echo "2. بهینه سازی DNS داخلی:"
+	echo -e "${gl_kjlan}2.${gl_bai} بهینه سازی DNS داخلی:"
 	echo " v4: 223.5.5.5 183.60.83.19"
 	echo " v6: 2400:3200::1 2400:da00::6666"
-	echo "3. تنظیمات DNS را بصورت دستی ویرایش کنید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "0. به منوی قبلی برگردید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	echo -e "${gl_kjlan}3.${gl_bai} تنظیمات DNS را بصورت دستی ویرایش کنید"
+	anon_line
+	echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+	anon_line
 	read -e -p "لطفا انتخاب خود را وارد کنید:" Limiting
 	case "$Limiting" in
 	  1)
@@ -3927,9 +3943,9 @@ add_sshkey() {
 	ip_address
 	echo -e "اطلاعات کلیدی خصوصی تولید شده است. حتماً آن را کپی و ذخیره کنید.${gl_huang}${ipv4_address}_ssh.key${gl_bai}پرونده برای ورود به سیستم SSH آینده"
 
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	cat ~/.ssh/sshkey
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	sed -i -e 's/^\s*#\?\s*PermitRootLogin .*/PermitRootLogin prohibit-password/' \
 		   -e 's/^\s*#\?\s*PasswordAuthentication .*/PasswordAuthentication no/' \
 		   -e 's/^\s*#\?\s*PubkeyAuthentication .*/PubkeyAuthentication yes/' \
@@ -4029,33 +4045,33 @@ dd_xitong() {
 		  while true; do
 			root_use
 			echo "نصب مجدد سیستم"
-			echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			anon_line
 			echo -e "${gl_hong}توجه:${gl_bai}نصب مجدد برای از دست دادن تماس خطرناک است و کسانی که نگران هستند باید با احتیاط از آن استفاده کنند. انتظار می رود نصب مجدد 15 دقیقه طول بکشد ، لطفاً از قبل از داده ها نسخه پشتیبان تهیه کنید."
 			echo -e "${gl_hui}با تشکر از مولیلاو و BIN456789 برای پشتیبانی از فیلمنامه!${gl_bai} "
-			echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			echo "1. Debian 12                  2. Debian 11"
-			echo "3. Debian 10                  4. Debian 9"
-			echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			echo "11. Ubuntu 24.04              12. Ubuntu 22.04"
-			echo "13. Ubuntu 20.04              14. Ubuntu 18.04"
-			echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			echo "21. Rocky Linux 9             22. Rocky Linux 8"
-			echo "23. Alma Linux 9              24. Alma Linux 8"
-			echo "25. oracle Linux 9            26. oracle Linux 8"
-			echo "27. Fedora Linux 41           28. Fedora Linux 40"
-			echo "29. CentOS 10                 30. CentOS 9"
-			echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			echo "31. Alpine Linux              32. Arch Linux"
-			echo "33. Kali Linux                34. openEuler"
-			echo "35. OpenSUSE TUMBLEWEED 36"
-			echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			echo "41. Windows 11                42. Windows 10"
-			echo "43. Windows 7                 44. Windows Server 2022"
-			echo "45. Windows Server 2019       46. Windows Server 2016"
-			echo "47. Windows 11 ARM"
-			echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			echo "0. به منوی قبلی برگردید"
-			echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			anon_line
+			echo -e "${gl_kjlan}1.${gl_bai} Debian 12                  ${gl_kjlan}2.${gl_bai} Debian 11"
+			echo -e "${gl_kjlan}3.${gl_bai} Debian 10                  ${gl_kjlan}4.${gl_bai} Debian 9"
+			anon_line
+			echo -e "${gl_kjlan}11.${gl_bai} Ubuntu 24.04              ${gl_kjlan}12.${gl_bai} Ubuntu 22.04"
+			echo -e "${gl_kjlan}13.${gl_bai} Ubuntu 20.04              ${gl_kjlan}14.${gl_bai} Ubuntu 18.04"
+			anon_line
+			echo -e "${gl_kjlan}21.${gl_bai} Rocky Linux 9             ${gl_kjlan}22.${gl_bai} Rocky Linux 8"
+			echo -e "${gl_kjlan}23.${gl_bai} Alma Linux 9              ${gl_kjlan}24.${gl_bai} Alma Linux 8"
+			echo -e "${gl_kjlan}25.${gl_bai} oracle Linux 9            ${gl_kjlan}26.${gl_bai} oracle Linux 8"
+			echo -e "${gl_kjlan}27.${gl_bai} Fedora Linux 41           ${gl_kjlan}28.${gl_bai} Fedora Linux 40"
+			echo -e "${gl_kjlan}29.${gl_bai} CentOS 10                 ${gl_kjlan}30.${gl_bai} CentOS 9"
+			anon_line
+			echo -e "${gl_kjlan}31.${gl_bai} Alpine Linux              ${gl_kjlan}32.${gl_bai} Arch Linux"
+			echo -e "${gl_kjlan}33.${gl_bai} Kali Linux                ${gl_kjlan}34.${gl_bai} openEuler"
+			echo -e "${gl_kjlan}35.${gl_bai} OpenSUSE TUMBLEWEED 36"
+			anon_line
+			echo -e "${gl_kjlan}41.${gl_bai} Windows 11                ${gl_kjlan}42.${gl_bai} Windows 10"
+			echo -e "${gl_kjlan}43.${gl_bai} Windows 7                 ${gl_kjlan}44.${gl_bai} Windows Server 2022"
+			echo -e "${gl_kjlan}45.${gl_bai} Windows Server 2019       ${gl_kjlan}46.${gl_bai} Windows Server 2016"
+			echo -e "${gl_kjlan}47.${gl_bai} Windows 11 ARM"
+			anon_line
+			echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+			anon_line
 			read -e -p "لطفاً سیستم را برای نصب مجدد انتخاب کنید:" sys_choice
 			case "$sys_choice" in
 			  1)
@@ -4325,11 +4341,11 @@ bbrv3() {
 
 				  echo ""
 				  echo "مدیریت هسته"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "1. هسته BBRV3 را به روز کنید. هسته BBRV3 را حذف کنید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "0. به منوی قبلی برگردید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
+				  echo -e "${gl_kjlan}1.${gl_bai} هسته BBRV3 را به روز کنید. هسته BBRV3 را حذف کنید"
+				  anon_line
+				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				  anon_line
 				  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 				  case $sub_choice in
@@ -4374,11 +4390,11 @@ bbrv3() {
 		  clear
 		  echo "شتاب BBR3 را تنظیم کنید"
 		  echo "مقدمه ویدیویی: https://www.bilibili.com/video/bv14k421x7bs؟t=0.1"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		  anon_line
 		  echo "فقط از دبیان/اوبونتو پشتیبانی کنید"
 		  echo "لطفاً از داده ها نسخه پشتیبان تهیه کنید و BBR3 را برای ارتقاء هسته لینوکس فعال کنید."
 		  echo "VPS دارای حافظه 512 متر است ، لطفاً حافظه مجازی 1G را از قبل اضافه کنید تا از تماس تلفنی به دلیل حافظه ناکافی جلوگیری شود!"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		  anon_line
 		  read -e -p "آیا مطمئناً ادامه خواهید داد؟ (y/n):" choice
 
 		  case "$choice" in
@@ -4480,11 +4496,11 @@ elrepo() {
 
 				  echo ""
 				  echo "مدیریت هسته"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "1. هسته Elrepo را به روز کنید."
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "0. به منوی قبلی برگردید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
+				  echo -e "${gl_kjlan}1.${gl_bai} هسته Elrepo را به روز کنید."
+				  anon_line
+				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				  anon_line
 				  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 				  case $sub_choice in
@@ -4515,10 +4531,10 @@ elrepo() {
 		  clear
 		  echo "لطفاً از داده ها نسخه پشتیبان تهیه کنید و هسته لینوکس را برای شما به روز می کند"
 		  echo "مقدمه ویدیویی: https://www.bilibili.com/video/bv1mh4y1w7qa؟t=529.2"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		  anon_line
 		  echo "فقط پشتیبانی از توزیع سری Red Hat Centos/Redhat/Alma/Rocky/Oracle"
 		  echo "ارتقاء هسته لینوکس می تواند عملکرد و امنیت سیستم را بهبود بخشد. توصیه می شود در صورت اجازه و ارتقاء محیط تولید با احتیاط ، آن را امتحان کنید!"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		  anon_line
 		  read -e -p "آیا مطمئناً ادامه خواهید داد؟ (y/n):" choice
 
 		  case "$choice" in
@@ -4601,14 +4617,14 @@ clamav() {
 				clear
 				echo "ابزار اسکن ویروس Clamav"
 				echo "مقدمه ویدیویی: https://www.bilibili.com/video/bv1tqvze4eqm؟t=0.1"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
 				echo "این یک ابزار نرم افزاری آنتی ویروس منبع باز است که عمدتاً برای تشخیص و حذف انواع بدافزار مورد استفاده قرار می گیرد."
 				echo "از جمله ویروس ها ، اسب های تروجان ، جاسوس ، اسکریپت های مخرب و سایر نرم افزارهای مضر."
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
 				echo -e "${gl_lv}1 اسکن کامل دیسک${gl_bai}             ${gl_huang}2. فهرست مهم را اسکن کنید${gl_bai}            ${gl_kjlan}3. اسکن دایرکتوری سفارشی${gl_bai}"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "0. به منوی قبلی برگردید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
+				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				anon_line
 				read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 				case $sub_choice in
 					1)
@@ -4820,19 +4836,19 @@ Kernel_optimize() {
 	  send_stats "مدیریت تنظیم هسته لینوکس"
 	  echo "بهینه سازی پارامترهای هسته در سیستم لینوکس"
 	  echo "مقدمه ویدیویی: https://www.bilibili.com/video/bv1kb421j7yg؟t=0.1"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
 	  echo "انواع مختلفی از حالت های تنظیم پارامتر سیستم ارائه شده است و کاربران می توانند مطابق سناریوهای استفاده خودشان انتخاب و تغییر کنند."
 	  echo -e "${gl_huang}نکته:${gl_bai}لطفاً از آن با احتیاط در محیط تولید استفاده کنید!"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	  echo "1. حالت بهینه سازی با کارایی بالا: عملکرد سیستم را به حداکثر برساند و توصیف کننده های فایل ، حافظه مجازی ، تنظیمات شبکه ، مدیریت حافظه نهان و تنظیمات CPU را بهینه کنید."
-	  echo "2. حالت بهینه سازی متعادل: تعادل بین عملکرد و مصرف منابع ، مناسب برای استفاده روزانه."
-	  echo "3. حالت بهینه سازی وب سایت: برای بهبود قابلیت های پردازش اتصال همزمان ، سرعت پاسخ و عملکرد کلی ، برای سرور وب سایت بهینه سازی کنید."
-	  echo "4. حالت بهینه سازی پخش زنده: برای کاهش تأخیر و بهبود عملکرد انتقال ، نیازهای ویژه جریان پخش زنده را بهینه کنید."
-	  echo "5. حالت بهینه سازی سرور بازی: برای بهبود قابلیت های پردازش همزمان و سرعت پاسخ ، برای سرورهای بازی بهینه سازی کنید."
-	  echo "6. تنظیمات پیش فرض را بازیابی کنید: تنظیمات سیستم را به پیکربندی پیش فرض بازیابی کنید."
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	  echo "0. به منوی قبلی برگردید"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
+	  echo -e "${gl_kjlan}1.${gl_bai} حالت بهینه سازی با کارایی بالا: عملکرد سیستم را به حداکثر برساند و توصیف کننده های فایل ، حافظه مجازی ، تنظیمات شبکه ، مدیریت حافظه نهان و تنظیمات CPU را بهینه کنید."
+	  echo -e "${gl_kjlan}2.${gl_bai} حالت بهینه سازی متعادل: تعادل بین عملکرد و مصرف منابع ، مناسب برای استفاده روزانه."
+	  echo -e "${gl_kjlan}3.${gl_bai} حالت بهینه سازی وب سایت: برای بهبود قابلیت های پردازش اتصال همزمان ، سرعت پاسخ و عملکرد کلی ، برای سرور وب سایت بهینه سازی کنید."
+	  echo -e "${gl_kjlan}4.${gl_bai} حالت بهینه سازی پخش زنده: برای کاهش تأخیر و بهبود عملکرد انتقال ، نیازهای ویژه جریان پخش زنده را بهینه کنید."
+	  echo -e "${gl_kjlan}5.${gl_bai} حالت بهینه سازی سرور بازی: برای بهبود قابلیت های پردازش همزمان و سرعت پاسخ ، برای سرورهای بازی بهینه سازی کنید."
+	  echo -e "${gl_kjlan}6.${gl_bai} تنظیمات پیش فرض را بازیابی کنید: تنظیمات سیستم را به پیکربندی پیش فرض بازیابی کنید."
+	  anon_line
+	  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+	  anon_line
 	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 	  case $sub_choice in
 		  1)
@@ -4932,11 +4948,11 @@ send_stats "سوئیچ زبان سیستم"
 while true; do
   clear
   echo "زبان فعلی سیستم:$LANG"
-  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-  echo "1. انگلیسی 2. ساده چینی 3. چینی سنتی"
-  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-  echo "0. به منوی قبلی برگردید"
-  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+  anon_line
+  echo -e "${gl_kjlan}1.${gl_bai} انگلیسی 2. ساده چینی 3. چینی سنتی"
+  anon_line
+  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+  anon_line
   read -e -p "انتخاب خود را وارد کنید:" choice
 
   case $choice in
@@ -4987,7 +5003,7 @@ shell_bianse() {
   while true; do
 	clear
 	echo "ابزار زیباسازی خط فرمان"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	echo -e "1. \033[1;32mroot \033[1;34mlocalhost \033[1;31m~ \033[0m${gl_bai}#"
 	echo -e "2. \033[1;35mroot \033[1;36mlocalhost \033[1;33m~ \033[0m${gl_bai}#"
 	echo -e "3. \033[1;31mroot \033[1;32mlocalhost \033[1;34m~ \033[0m${gl_bai}#"
@@ -4995,9 +5011,9 @@ shell_bianse() {
 	echo -e "5. \033[1;37mroot \033[1;31mlocalhost \033[1;32m~ \033[0m${gl_bai}#"
 	echo -e "6. \033[1;33mroot \033[1;34mlocalhost \033[1;35m~ \033[0m${gl_bai}#"
 	echo -e "7. root localhost ~ #"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "0. به منوی قبلی برگردید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
+	echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+	anon_line
 	read -e -p "انتخاب خود را وارد کنید:" choice
 
 	case $choice in
@@ -5060,14 +5076,14 @@ linux_trash() {
 	clear
 	echo -e "سطل بازیافت فعلی${trash_status}"
 	echo -e "پس از فعال کردن ، پرونده های حذف شده توسط RM ابتدا وارد سطل بازیافت می شوند تا از حذف اشتباه پرونده های مهم جلوگیری شود!"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	ls -l --color=auto "$TRASH_DIR" 2>/dev/null || echo "سطل بازیافت خالی است"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "1. سطل بازیافت را فعال کنید. سطل بازیافت را ببندید"
-	echo "3. بازیابی مطالب 4. سطل بازیافت را پاک کنید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "0. به منوی قبلی برگردید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
+	echo -e "${gl_kjlan}1.${gl_bai} سطل بازیافت را فعال کنید. سطل بازیافت را ببندید"
+	echo -e "${gl_kjlan}3.${gl_bai} بازیابی مطالب 4. سطل بازیافت را پاک کنید"
+	anon_line
+	echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+	anon_line
 	read -e -p "انتخاب خود را وارد کنید:" choice
 
 	case $choice in
@@ -5230,13 +5246,13 @@ linux_backup() {
 		clear
 		send_stats "عملکرد پشتیبان گیری سیستم"
 		echo "عملکرد پشتیبان گیری سیستم"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
 		list_backups
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "1. یک نسخه پشتیبان تهیه کنید. بازیابی پشتیبان 3 را بازیابی کنید. نسخه پشتیبان را حذف کنید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "0. به منوی قبلی برگردید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
+		echo -e "${gl_kjlan}1.${gl_bai} یک نسخه پشتیبان تهیه کنید. بازیابی پشتیبان 3 را بازیابی کنید. نسخه پشتیبان را حذف کنید"
+		anon_line
+		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+		anon_line
 		read -e -p "لطفا انتخاب خود را وارد کنید:" choice
 		case $choice in
 			1) create_backup ;;
@@ -5259,9 +5275,9 @@ linux_backup() {
 # نمایش لیست اتصال
 list_connections() {
 	echo "اتصال ذخیره شده:"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	cat "$CONFIG_FILE" | awk -F'|' '{print NR " - " $1 " (" $2 ")"}'
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 }
 
 
@@ -5273,7 +5289,7 @@ add_connection() {
 	echo "- آدرس IP: 192.168.1.100"
 	echo "- نام کاربری: ریشه"
 	echo "- بندر: 22"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	read -e -p "لطفاً نام اتصال را وارد کنید:" name
 	read -e -p "لطفا آدرس IP خود را وارد کنید:" ip
 	read -e -p "لطفاً نام کاربری (پیش فرض: ریشه) را وارد کنید:" user
@@ -5282,8 +5298,8 @@ add_connection() {
 	local port=${port:-22}  # 如果用户未输入，则使用默认值 22
 
 	echo "لطفاً روش احراز هویت را انتخاب کنید:"
-	echo "1. رمز عبور"
-	echo "2. کلید"
+	echo -e "${gl_kjlan}1.${gl_bai} رمز عبور"
+	echo -e "${gl_kjlan}2.${gl_bai} کلید"
 	read -e -p "لطفاً انتخاب را وارد کنید (1/2):" auth_choice
 
 	case $auth_choice in
@@ -5366,9 +5382,9 @@ use_connection() {
 		ssh -o StrictHostKeyChecking=no -i "$password_or_key" -p "$port" "$user@$ip"
 		if [[ $? -ne 0 ]]; then
 			echo "اتصال شکست خورد! لطفا موارد زیر را بررسی کنید:"
-			echo "1. آیا مسیر فایل کلید صحیح است؟$password_or_key"
-			echo "2. آیا مجوزهای پرونده کلیدی صحیح است (باید 600 باشد)."
-			echo "3. آیا سرور هدف اجازه ورود به سیستم را با استفاده از کلید می دهد."
+			echo -e "${gl_kjlan}1.${gl_bai} آیا مسیر فایل کلید صحیح است؟$password_or_key"
+			echo -e "${gl_kjlan}2.${gl_bai} آیا مجوزهای پرونده کلیدی صحیح است (باید 600 باشد)."
+			echo -e "${gl_kjlan}3.${gl_bai} آیا سرور هدف اجازه ورود به سیستم را با استفاده از کلید می دهد."
 		fi
 	else
 		# با یک رمز عبور ارتباط برقرار کنید
@@ -5382,9 +5398,9 @@ use_connection() {
 		sshpass -p "$password_or_key" ssh -o StrictHostKeyChecking=no -p "$port" "$user@$ip"
 		if [[ $? -ne 0 ]]; then
 			echo "اتصال شکست خورد! لطفا موارد زیر را بررسی کنید:"
-			echo "1. آیا نام کاربری و رمز عبور صحیح است."
-			echo "2. آیا سرور هدف اجازه ورود به رمز عبور را می دهد."
-			echo "3. آیا سرویس SSH سرور هدف به طور عادی در حال اجرا است."
+			echo -e "${gl_kjlan}1.${gl_bai} آیا نام کاربری و رمز عبور صحیح است."
+			echo -e "${gl_kjlan}2.${gl_bai} آیا سرور هدف اجازه ورود به رمز عبور را می دهد."
+			echo -e "${gl_kjlan}3.${gl_bai} آیا سرویس SSH سرور هدف به طور عادی در حال اجرا است."
 		fi
 	fi
 }
@@ -5410,12 +5426,12 @@ ssh_manager() {
 		clear
 		echo "ابزار اتصال از راه دور SSH"
 		echo "از طریق SSH می تواند به سایر سیستم های لینوکس متصل شود"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
 		list_connections
-		echo "1. یک اتصال جدید ایجاد کنید. از یک اتصال استفاده کنید 3. یک اتصال را حذف کنید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "0. به منوی قبلی برگردید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		echo -e "${gl_kjlan}1.${gl_bai} یک اتصال جدید ایجاد کنید. از یک اتصال استفاده کنید 3. یک اتصال را حذف کنید"
+		anon_line
+		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+		anon_line
 		read -e -p "لطفا انتخاب خود را وارد کنید:" choice
 		case $choice in
 			1) add_connection ;;
@@ -5524,10 +5540,10 @@ format_partition() {
 
 	# نوع سیستم فایل را انتخاب کنید
 	echo "لطفاً نوع سیستم فایل را انتخاب کنید:"
-	echo "1. ext4"
-	echo "2. xfs"
-	echo "3. ntfs"
-	echo "4. vfat"
+	echo -e "${gl_kjlan}1.${gl_bai} ext4"
+	echo -e "${gl_kjlan}2.${gl_bai} xfs"
+	echo -e "${gl_kjlan}3.${gl_bai} ntfs"
+	echo -e "${gl_kjlan}4.${gl_bai} vfat"
 	read -e -p "لطفا انتخاب خود را وارد کنید:" FS_CHOICE
 
 	case $FS_CHOICE in
@@ -5579,14 +5595,14 @@ disk_manager() {
 		clear
 		echo "مدیریت پارتیشن دیسک سخت"
 		echo -e "${gl_huang}این عملکرد در داخل دوره آزمایش آزمایش می شود ، لطفاً از آن در محیط تولید استفاده نکنید.${gl_bai}"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
 		list_partitions
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "1. پارتیشن را سوار کنید. پارتیشن را حذف کنید. نمایش پارتیشن نصب شده"
-		echo "4. پارتیشن 5 را قالب بندی کنید. وضعیت پارتیشن را بررسی کنید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "0. به منوی قبلی برگردید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
+		echo -e "${gl_kjlan}1.${gl_bai} پارتیشن را سوار کنید. پارتیشن را حذف کنید. نمایش پارتیشن نصب شده"
+		echo -e "${gl_kjlan}4.${gl_bai} پارتیشن 5 را قالب بندی کنید. وضعیت پارتیشن را بررسی کنید"
+		anon_line
+		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+		anon_line
 		read -e -p "لطفا انتخاب خود را وارد کنید:" choice
 		case $choice in
 			1) mount_partition ;;
@@ -5606,9 +5622,9 @@ disk_manager() {
 # لیست کار را نشان دهید
 list_tasks() {
 	echo "وظایف همگام سازی ذخیره شده:"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	awk -F'|' '{print NR " - " $1 " ( " $2 " -> " $3":"$4 " )"}' "$CONFIG_FILE"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 }
 
 # یک کار جدید اضافه کنید
@@ -5620,7 +5636,7 @@ add_task() {
 	echo "- آدرس از راه دور: user@192.168.1.100"
 	echo "- دایرکتوری از راه دور: /پشتیبان /www"
 	echo "- شماره پورت (پیش فرض 22)"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	read -e -p "لطفاً نام کار را وارد کنید:" name
 	read -e -p "لطفا وارد فهرست محلی شوید:" local_path
 	read -e -p "لطفاً فهرست راه دور را وارد کنید:" remote_path
@@ -5629,8 +5645,8 @@ add_task() {
 	port=${port:-22}
 
 	echo "لطفاً روش احراز هویت را انتخاب کنید:"
-	echo "1. رمز عبور"
-	echo "2. کلید"
+	echo -e "${gl_kjlan}1.${gl_bai} رمز عبور"
+	echo -e "${gl_kjlan}2.${gl_bai} کلید"
 	read -e -p "لطفاً (1/2) را انتخاب کنید:" auth_choice
 
 	case $auth_choice in
@@ -5672,8 +5688,8 @@ add_task() {
 	esac
 
 	echo "لطفاً حالت همگام سازی را انتخاب کنید:"
-	echo "1. حالت استاندارد (-AVZ)"
-	echo "2. پرونده هدف را حذف کنید (-avz-delete)"
+	echo -e "${gl_kjlan}1.${gl_bai} حالت استاندارد (-AVZ)"
+	echo -e "${gl_kjlan}2.${gl_bai} پرونده هدف را حذف کنید (-avz-delete)"
 	read -e -p "لطفاً (1/2) را انتخاب کنید:" mode
 	case $mode in
 		1) options="-avz" ;;
@@ -5783,10 +5799,10 @@ run_task() {
 		echo "هماهنگ سازی کامل است!"
 	else
 		echo "هماهنگ سازی شکست خورد! لطفا موارد زیر را بررسی کنید:"
-		echo "1. آیا اتصال شبکه طبیعی است؟"
-		echo "2. آیا میزبان از راه دور در دسترس است؟"
-		echo "3. آیا اطلاعات احراز هویت صحیح است؟"
-		echo "4. آیا دایرکتوری های محلی و از راه دور مجوزهای دسترسی صحیح دارند"
+		echo -e "${gl_kjlan}1.${gl_bai} آیا اتصال شبکه طبیعی است؟"
+		echo -e "${gl_kjlan}2.${gl_bai} آیا میزبان از راه دور در دسترس است؟"
+		echo -e "${gl_kjlan}3.${gl_bai} آیا اطلاعات احراز هویت صحیح است؟"
+		echo -e "${gl_kjlan}4.${gl_bai} آیا دایرکتوری های محلی و از راه دور مجوزهای دسترسی صحیح دارند"
 	fi
 }
 
@@ -5833,9 +5849,9 @@ schedule_task() {
 # مشاهده وظایف برنامه ریزی شده
 view_tasks() {
 	echo "کارهای زمان بندی فعلی:"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	crontab -l | grep "k rsync_run"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 }
 
 # کارهای زمان بندی را حذف کنید
@@ -5861,17 +5877,17 @@ rsync_manager() {
 		clear
 		echo "ابزار همگام سازی از راه دور RSYNC"
 		echo "هماهنگ سازی بین دایرکتوری های از راه دور از هماهنگ سازی افزایشی ، کارآمد و پایدار پشتیبانی می کند."
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
 		list_tasks
 		echo
 		view_tasks
 		echo
-		echo "1. ایجاد یک کار جدید 2. یک کار را حذف کنید"
-		echo "3. هماهنگ سازی محلی را در انتهای از راه دور انجام دهید. هماهنگ سازی از راه دور را به انتهای محلی انجام دهید"
-		echo "5. یک کار زمان بندی ایجاد کنید 6. یک کار زمان بندی را حذف کنید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "0. به منوی قبلی برگردید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		echo -e "${gl_kjlan}1.${gl_bai} ایجاد یک کار جدید 2. یک کار را حذف کنید"
+		echo -e "${gl_kjlan}3.${gl_bai} هماهنگ سازی محلی را در انتهای از راه دور انجام دهید. هماهنگ سازی از راه دور را به انتهای محلی انجام دهید"
+		echo -e "${gl_kjlan}5.${gl_bai} یک کار زمان بندی ایجاد کنید 6. یک کار زمان بندی را حذف کنید"
+		anon_line
+		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+		anon_line
 		read -e -p "لطفا انتخاب خود را وارد کنید:" choice
 		case $choice in
 			1) add_task ;;
@@ -5949,26 +5965,26 @@ linux_ps() {
 
 	echo ""
 	echo -e "پرس و جو اطلاعاتی سیستم"
-	echo -e "${gl_kjlan}-------------"
+	anon_line
 	echo -e "${gl_kjlan}نام میزبان:${gl_bai}$hostname"
 	echo -e "${gl_kjlan}نسخه سیستم:${gl_bai}$os_info"
 	echo -e "${gl_kjlan}نسخه لینوکس:${gl_bai}$kernel_version"
-	echo -e "${gl_kjlan}-------------"
+	anon_line
 	echo -e "${gl_kjlan}معماری CPU:${gl_bai}$cpu_arch"
 	echo -e "${gl_kjlan}مدل CPU:${gl_bai}$cpu_info"
 	echo -e "${gl_kjlan}تعداد هسته های CPU:${gl_bai}$cpu_cores"
 	echo -e "${gl_kjlan}فرکانس CPU:${gl_bai}$cpu_freq"
-	echo -e "${gl_kjlan}-------------"
+	anon_line
 	echo -e "${gl_kjlan}اشغال CPU:${gl_bai}$cpu_usage_percent%"
 	echo -e "${gl_kjlan}بار سیستم:${gl_bai}$load"
 	echo -e "${gl_kjlan}حافظه فیزیکی:${gl_bai}$mem_info"
 	echo -e "${gl_kjlan}حافظه مجازی:${gl_bai}$swap_info"
 	echo -e "${gl_kjlan}اشغال دیسک سخت:${gl_bai}$disk_info"
-	echo -e "${gl_kjlan}-------------"
+	anon_line
 	echo -e "${gl_kjlan}$output"
-	echo -e "${gl_kjlan}-------------"
+	anon_line
 	echo -e "${gl_kjlan}الگوریتم شبکه:${gl_bai}$congestion_algorithm $queue_algorithm"
-	echo -e "${gl_kjlan}-------------"
+	anon_line
 	echo -e "${gl_kjlan}اپراتور:${gl_bai}$isp_info"
 	if [ -n "$ipv4_address" ]; then
 		echo -e "${gl_kjlan}آدرس IPv4:${gl_bai}$ipv4_address"
@@ -5980,7 +5996,7 @@ linux_ps() {
 	echo -e "${gl_kjlan}آدرس DNS:${gl_bai}$dns_addresses"
 	echo -e "${gl_kjlan}موقعیت جغرافیایی:${gl_bai}$country $city"
 	echo -e "${gl_kjlan}زمان سیستم:${gl_bai}$timezone $current_time"
-	echo -e "${gl_kjlan}-------------"
+	anon_line
 	echo -e "${gl_kjlan}زمان اجرا:${gl_bai}$runtime"
 	echo
 
@@ -5996,29 +6012,29 @@ linux_tools() {
 	  clear
 	  # send_stats "ابزارهای اساسی"
 	  echo -e "ابزارهای اساسی"
-	  echo -e "${gl_kjlan}------------------------"
-	  echo -e "${gl_kjlan}1.   ${gl_bai}ابزار دانلود فرفری${gl_huang}★${gl_bai}                   ${gl_kjlan}2.   ${gl_bai}ابزار بارگیری Wget${gl_huang}★${gl_bai}"
+	  anon_line
+	  echo -e "${gl_kjlan}1.   ${gl_bai}ابزار دانلود فرفری${gl_huang}★${gl_bai}                ${gl_kjlan}2.   ${gl_bai}ابزار بارگیری Wget${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}3.   ${gl_bai}ابزار مجوز مدیریت فوق العاده سودو${gl_kjlan}4.   ${gl_bai}ابزار ارتباط ارتباطی SOCAT"
 	  echo -e "${gl_kjlan}5.   ${gl_bai}ابزار نظارت بر سیستم HTOP${gl_kjlan}6.   ${gl_bai}ابزار نظارت بر ترافیک شبکه IFTOP"
 	  echo -e "${gl_kjlan}7.   ${gl_bai}ابزار فشرده سازی فشرده سازی زیپ از حالت فشرده${gl_kjlan}8.   ${gl_bai}ابزار فشرده سازی فشرده سازی TAR GZ"
 	  echo -e "${gl_kjlan}9.   ${gl_bai}ابزار اجرای پس زمینه چند کانال Tmux${gl_kjlan}10.  ${gl_bai}FFMPEG ویدیوی رمزگذاری ابزار پخش مستقیم"
-	  echo -e "${gl_kjlan}------------------------"
-	  echo -e "${gl_kjlan}11.  ${gl_bai}ابزارهای نظارت مدرن BTOP${gl_huang}★${gl_bai}             ${gl_kjlan}12.  ${gl_bai}ابزار مدیریت پرونده"
+	  anon_line
+	  echo -e "${gl_kjlan}11.  ${gl_bai}ابزارهای نظارت مدرن BTOP${gl_huang}★${gl_bai}          ${gl_kjlan}12.  ${gl_bai}ابزار مدیریت پرونده"
 	  echo -e "${gl_kjlan}13.  ${gl_bai}ابزار مشاهده اشغال دیسک NCDU${gl_kjlan}14.  ${gl_bai}ابزار جستجوی جهانی FZF"
 	  echo -e "${gl_kjlan}15.  ${gl_bai}ویرایشگر متن VIM${gl_kjlan}16.  ${gl_bai}ویرایشگر متن نانو${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}17.  ${gl_bai}سیستم کنترل نسخه GIT"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}21.  ${gl_bai}ضمانت صفحه ماتریس${gl_kjlan}22.  ${gl_bai}امنیت صفحه نمایش"
 	  echo -e "${gl_kjlan}26.  ${gl_bai}بازی تتریس${gl_kjlan}27.  ${gl_bai}بازی خوردن مار"
 	  echo -e "${gl_kjlan}28.  ${gl_bai}بازی مهاجم فضا"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}31.  ${gl_bai}همه را نصب کنید${gl_kjlan}32.  ${gl_bai}همه نصب ها (به استثنای ذخیره کننده های صفحه نمایش و بازی)${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}33.  ${gl_bai}حذف همه"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}41.  ${gl_bai}ابزار مشخص شده را نصب کنید${gl_kjlan}42.  ${gl_bai}ابزار مشخص شده را حذف کنید"
-	  echo -e "${gl_kjlan}------------------------"
-	  echo -e "${gl_kjlan}0.   ${gl_bai}بازگشت به منوی اصلی"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
+	  echo -e "${gl_hong}0.   ${gl_bai}بازگشت به منوی اصلی"
+	  anon_line
 	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
@@ -6262,11 +6278,11 @@ linux_bbr() {
 
 			  echo ""
 			  echo "مدیریت BBR"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "1. BBRV3 را روشن کنید. BBRV3 را خاموش کنید (راه اندازی مجدد)"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "0. به منوی قبلی برگردید"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			  anon_line
+			  echo -e "${gl_kjlan}1.${gl_bai} BBRV3 را روشن کنید. BBRV3 را خاموش کنید (راه اندازی مجدد)"
+			  anon_line
+			  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+			  anon_line
 			  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 			  case $sub_choice in
@@ -6306,28 +6322,28 @@ linux_docker() {
 	  # Send_stats "مدیریت داکر"
 	  echo -e "مدیریت داکر"
 	  docker_tato
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}1.   ${gl_bai}محیط داکر را نصب و به روز کنید${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}2.   ${gl_bai}مشاهده وضعیت جهانی Docker${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}3.   ${gl_bai}مدیریت کانتینر داکر${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}4.   ${gl_bai}مدیریت تصویر داکر"
 	  echo -e "${gl_kjlan}5.   ${gl_bai}مدیریت شبکه داکر"
 	  echo -e "${gl_kjlan}6.   ${gl_bai}مدیریت حجم داکر"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}7.   ${gl_bai}ظروف داکر بی فایده و حجم داده های شبکه آینه را تمیز کنید"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}8.   ${gl_bai}منبع Docker را جایگزین کنید"
 	  echo -e "${gl_kjlan}9.   ${gl_bai}پرونده daemon.json را ویرایش کنید"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}11.  ${gl_bai}دسترسی Docker-IPV6 را فعال کنید"
 	  echo -e "${gl_kjlan}12.  ${gl_bai}دسترسی نزدیک Docker-IPV6"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}20.  ${gl_bai}محیط داکر را حذف کنید"
-	  echo -e "${gl_kjlan}------------------------"
-	  echo -e "${gl_kjlan}0.   ${gl_bai}بازگشت به منوی اصلی"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
+	  echo -e "${gl_hong}0.   ${gl_bai}بازگشت به منوی اصلی"
+	  anon_line
 	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
@@ -6376,11 +6392,11 @@ linux_docker() {
 				  clear
 				  send_stats "مدیریت شبکه داکر"
 				  echo "لیست شبکه داکر"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
 				  docker network ls
 				  echo ""
 
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
 				  container_ids=$(docker ps -q)
 				  printf "%-25s %-25s %-25s\n" "容器名称" "网络名称" "IP地址"
 
@@ -6400,14 +6416,14 @@ linux_docker() {
 
 				  echo ""
 				  echo "شبکه"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "1. ایجاد یک شبکه"
-				  echo "2. به اینترنت بپیوندید"
-				  echo "3. از شبکه خارج شوید"
-				  echo "4. شبکه را حذف کنید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "0. به منوی قبلی برگردید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
+				  echo -e "${gl_kjlan}1.${gl_bai} ایجاد یک شبکه"
+				  echo -e "${gl_kjlan}2.${gl_bai} به اینترنت بپیوندید"
+				  echo -e "${gl_kjlan}3.${gl_bai} از شبکه خارج شوید"
+				  echo -e "${gl_kjlan}4.${gl_bai} شبکه را حذف کنید"
+				  anon_line
+				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				  anon_line
 				  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 				  case $sub_choice in
@@ -6457,13 +6473,13 @@ linux_docker() {
 				  docker volume ls
 				  echo ""
 				  echo "عملیات حجم"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "1. یک جلد جدید ایجاد کنید"
-				  echo "2. حجم مشخص شده را حذف کنید"
-				  echo "3. همه جلد ها را حذف کنید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "0. به منوی قبلی برگردید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
+				  echo -e "${gl_kjlan}1.${gl_bai} یک جلد جدید ایجاد کنید"
+				  echo -e "${gl_kjlan}2.${gl_bai} حجم مشخص شده را حذف کنید"
+				  echo -e "${gl_kjlan}3.${gl_bai} همه جلد ها را حذف کنید"
+				  anon_line
+				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				  anon_line
 				  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 				  case $sub_choice in
@@ -6585,14 +6601,14 @@ linux_test() {
 	  clear
 	  # send_stats "مجموعه اسکریپت تست"
 	  echo -e "مجموعه اسکریپت تست"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}تشخیص وضعیت IP و باز کردن وضعیت"
 	  echo -e "${gl_kjlan}1.   ${gl_bai}تشخیص وضعیت قفل chatgpt"
 	  echo -e "${gl_kjlan}2.   ${gl_bai}تست قفل رسانه جریان منطقه"
 	  echo -e "${gl_kjlan}3.   ${gl_bai}Yeahwu Streaming Media Detection Ollock"
 	  echo -e "${gl_kjlan}4.   ${gl_bai}اسکریپت معاینه فیزیکی با کیفیت IP Xykt${gl_huang}★${gl_bai}"
 
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}اندازه گیری سرعت شبکه"
 	  echo -e "${gl_kjlan}11.  ${gl_bai}BestTrace سه تست مسیریابی تأخیر Backhaul Network"
 	  echo -e "${gl_kjlan}12.  ${gl_bai}تست خط سه شبکه MTR_TRACE"
@@ -6603,18 +6619,18 @@ linux_test() {
 	  echo -e "${gl_kjlan}17.  ${gl_bai}اسکریپت تست سرعت چند منظوره I-ABC"
 	  echo -e "${gl_kjlan}18.  ${gl_bai}اسکریپت معاینه فیزیکی با کیفیت شبکه NetQuality${gl_huang}★${gl_bai}"
 
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}تست عملکرد سخت افزار"
 	  echo -e "${gl_kjlan}21.  ${gl_bai}تست عملکرد YABS"
 	  echo -e "${gl_kjlan}22.  ${gl_bai}اسکریپت تست عملکرد CPU IICU/GB5"
 
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}تست جامع"
 	  echo -e "${gl_kjlan}31.  ${gl_bai}تست عملکرد نیمکت"
 	  echo -e "${gl_kjlan}32.  ${gl_bai}بررسی هیولا فیوژن SpiritySDX${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}------------------------"
-	  echo -e "${gl_kjlan}0.   ${gl_bai}بازگشت به منوی اصلی"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
+	  echo -e "${gl_hong}0.   ${gl_bai}بازگشت به منوی اصلی"
+	  anon_line
 	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
@@ -6667,7 +6683,7 @@ linux_test() {
 			  clear
 			  send_stats "NxTrace اسکریپت تست Backhaul IP را مشخص می کند"
 			  echo "لیست IP هایی که می توانند ارجاع شوند"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			  anon_line
 			  echo "مخابرات پکن: 219.141.136.12"
 			  echo "پکن یونیکوم: 202.106.50.1"
 			  echo "موبایل پکن: 221.179.155.161"
@@ -6683,7 +6699,7 @@ linux_test() {
 			  echo "Hunan Telecom: 36.111.200.100"
 			  echo "Hunan Unicom: 42.48.16.100"
 			  echo "Hunan Mobile: 39.134.254.6"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			  anon_line
 			  read -e -p "یک IP مشخص را وارد کنید:" testip
 			  curl nxtrace.org/nt |bash
 			  nexttrace $testip
@@ -6754,17 +6770,17 @@ linux_Oracle() {
 	  clear
 	  send_stats "مجموعه اسکریپت Oracle Cloud"
 	  echo -e "مجموعه اسکریپت Oracle Cloud"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}1.   ${gl_bai}اسکریپت فعال دستگاه بیکار را نصب کنید"
 	  echo -e "${gl_kjlan}2.   ${gl_bai}اسکریپت فعال دستگاه بیکار را حذف نصب کنید"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}3.   ${gl_bai}DD اسکریپت سیستم را دوباره نصب کنید"
 	  echo -e "${gl_kjlan}4.   ${gl_bai}کارآگاه r فیلمنامه را شروع کنید"
 	  echo -e "${gl_kjlan}5.   ${gl_bai}حالت ورود به سیستم رمز عبور را روشن کنید"
 	  echo -e "${gl_kjlan}6.   ${gl_bai}ابزار بازیابی IPv6"
-	  echo -e "${gl_kjlan}------------------------"
-	  echo -e "${gl_kjlan}0.   ${gl_bai}بازگشت به منوی اصلی"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
+	  echo -e "${gl_hong}0.   ${gl_bai}بازگشت به منوی اصلی"
+	  anon_line
 	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
@@ -6825,7 +6841,7 @@ linux_Oracle() {
 		  3)
 		  clear
 		  echo "نصب مجدد سیستم"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		  anon_line
 		  echo -e "${gl_hong}توجه:${gl_bai}نصب مجدد برای از دست دادن تماس خطرناک است و کسانی که نگران هستند باید با احتیاط از آن استفاده کنند. انتظار می رود نصب مجدد 15 دقیقه طول بکشد ، لطفاً از قبل از داده ها نسخه پشتیبان تهیه کنید."
 		  read -e -p "آیا مطمئناً ادامه خواهید داد؟ (y/n):" choice
 
@@ -6903,7 +6919,7 @@ docker_tato() {
 	local volume_count=$(docker volume ls -q 2>/dev/null | wc -l)
 
 	if command -v docker &> /dev/null; then
-		echo -e "${gl_kjlan}------------------------"
+		anon_line
 		echo -e "${gl_lv}محیط نصب شده است${gl_bai}ظرف:${gl_lv}$container_count${gl_bai}آینه:${gl_lv}$image_count${gl_bai}شبکه:${gl_lv}$network_count${gl_bai}رول:${gl_lv}$volume_count${gl_bai}"
 	fi
 }
@@ -6924,7 +6940,7 @@ local db_output="数据库: ${gl_lv}${db_count}${gl_bai}"
 
 if command -v docker &>/dev/null; then
 	if docker ps --filter "name=nginx" --filter "status=running" | grep -q nginx; then
-		echo -e "${gl_huang}------------------------"
+		anon_line
 		echo -e "${gl_lv}محیط نصب شده است${gl_bai}  $output  $db_output"
 	fi
 fi
@@ -7005,27 +7021,27 @@ linux_ldnmp() {
 	# SEND_STATS "ساختمان وب سایت LDNMP"
 	echo -e "${gl_huang}ساختمان وب سایت LDNMP"
 	ldnmp_tato
-	echo -e "${gl_huang}------------------------"
+	anon_line
 	echo -e "${gl_huang}1.   ${gl_bai}محیط LDNMP را نصب کنید${gl_huang}★${gl_bai}                   ${gl_huang}2.   ${gl_bai}وردپرس را نصب کنید${gl_huang}★${gl_bai}"
 	echo -e "${gl_huang}3.   ${gl_bai}تالار گفتمان دیسکو را نصب کنید${gl_huang}4.   ${gl_bai}دسک تاپ Kadao Cloud را نصب کنید"
 	echo -e "${gl_huang}5.   ${gl_bai}ایستگاه فیلم و تلویزیون Apple CMS را نصب کنید${gl_huang}6.   ${gl_bai}یک شبکه کارت دیجیتال Unicorn نصب کنید"
 	echo -e "${gl_huang}7.   ${gl_bai}وب سایت Flarum Forum را نصب کنید${gl_huang}8.   ${gl_bai}وب سایت وبلاگ سبک Typecho را نصب کنید"
 	echo -e "${gl_huang}9.   ${gl_bai}بستر لینک مشترک Linkstack را نصب کنید${gl_huang}20.  ${gl_bai}سایت پویا را سفارشی کنید"
-	echo -e "${gl_huang}------------------------"
+	anon_line
 	echo -e "${gl_huang}21.  ${gl_bai}فقط nginx را نصب کنید${gl_huang}★${gl_bai}                     ${gl_huang}22.  ${gl_bai}هدایت سایت"
 	echo -e "${gl_huang}23.  ${gl_bai}پورت معکوس Proxy-IP+${gl_huang}★${gl_bai}            ${gl_huang}24.  ${gl_bai}پروکسی معکوس سایت - نام دامنه"
 	echo -e "${gl_huang}25.  ${gl_bai}بستر مدیریت رمز عبور Bitwarden را نصب کنید${gl_huang}26.  ${gl_bai}وب سایت وبلاگ هاله را نصب کنید"
 	echo -e "${gl_huang}27.  ${gl_bai}Generator Word Prompt Word Painting AI را نصب کنید${gl_huang}28.  ${gl_bai}تعادل بار پروکسی معکوس سایت"
 	echo -e "${gl_huang}30.  ${gl_bai}سایت استاتیک را سفارشی کنید"
-	echo -e "${gl_huang}------------------------"
+	anon_line
 	echo -e "${gl_huang}31.  ${gl_bai}مدیریت داده های سایت${gl_huang}★${gl_bai}                    ${gl_huang}32.  ${gl_bai}از کل داده های سایت پشتیبان تهیه کنید"
 	echo -e "${gl_huang}33.  ${gl_bai}پشتیبان گیری از راه دور به موقع${gl_huang}34.  ${gl_bai}کل داده های سایت را بازیابی کنید"
-	echo -e "${gl_huang}------------------------"
+	anon_line
 	echo -e "${gl_huang}35.  ${gl_bai}محافظت از محیط LDNMP${gl_huang}36.  ${gl_bai}محیط LDNMP را بهینه کنید"
 	echo -e "${gl_huang}37.  ${gl_bai}محیط LDNMP را به روز کنید${gl_huang}38.  ${gl_bai}حذف محیط LDNMP"
-	echo -e "${gl_huang}------------------------"
+	anon_line
 	echo -e "${gl_huang}0.   ${gl_bai}بازگشت به منوی اصلی"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 
@@ -7147,7 +7163,7 @@ linux_ldnmp() {
 	  echo "نام کاربری:$dbuse"
 	  echo "رمز عبور:$dbusepasswd"
 	  echo "پیشوند پایگاه داده: MAC_"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
 	  echo "پس از موفقیت نصب ، وارد آدرس پس زمینه شوید"
 	  echo "https://$yuming/vip.php"
 
@@ -7191,10 +7207,10 @@ linux_ldnmp() {
 	  echo ""
 	  echo "URL وب سایت: https: //$yuming"
 	  echo "مسیر ورود به سیستم پس زمینه: /مدیر"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
 	  echo "نام کاربری: مدیر"
 	  echo "رمز عبور: مدیر"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
 	  echo "اگر Red Error0 هنگام ورود به سیستم در گوشه سمت راست بالا ظاهر می شود ، لطفاً از دستور زیر استفاده کنید:"
 	  echo "من همچنین بسیار عصبانی هستم که کارت شماره یونیکورن بسیار مشکل ساز است و چنین مشکلاتی وجود خواهد داشت!"
 	  echo "sed -i 's/ADMIN_HTTPS=false/ADMIN_HTTPS=true/g' /home/web/html/$yuming/dujiaoka/.env"
@@ -7349,7 +7365,7 @@ linux_ldnmp() {
 
 	  clear
 	  echo -e "[${gl_huang}1/6${gl_bai}] کد منبع PHP را بارگذاری کنید"
-	  echo "-------------"
+	  anon_line
 	  echo "در حال حاضر ، فقط بسته های کد منبع زیپ مجاز است. لطفاً بسته های کد منبع را در/صفحه اصلی/وب/html/قرار دهید${yuming}در فهرست"
 	  read -e -p "همچنین می توانید لینک بارگیری را برای بارگیری از راه دور بسته کد منبع وارد کنید. مستقیماً Enter را فشار دهید تا از راه دور بارگیری کنید:" url_download
 
@@ -7362,7 +7378,7 @@ linux_ldnmp() {
 
 	  clear
 	  echo -e "[${gl_huang}2/6${gl_bai}] مسیری که در آن index.php قرار دارد"
-	  echo "-------------"
+	  anon_line
 	  # find "$(realpath .)" -name "index.php" -print
 	  find "$(realpath .)" -name "index.php" -print | xargs -I {} dirname {}
 
@@ -7373,7 +7389,7 @@ linux_ldnmp() {
 
 	  clear
 	  echo -e "[${gl_huang}3/6${gl_bai}] لطفاً نسخه PHP را انتخاب کنید"
-	  echo "-------------"
+	  anon_line
 	  read -e -p "1. آخرین نسخه PHP | 2. PHP7.4:" pho_v
 	  case "$pho_v" in
 		1)
@@ -7392,7 +7408,7 @@ linux_ldnmp() {
 
 	  clear
 	  echo -e "[${gl_huang}4/6${gl_bai}] پسوند مشخص شده را نصب کنید"
-	  echo "-------------"
+	  anon_line
 	  echo "پسوند نصب شده"
 	  docker exec php php -m
 
@@ -7404,7 +7420,7 @@ linux_ldnmp() {
 
 	  clear
 	  echo -e "[${gl_huang}5/6${gl_bai}] پیکربندی سایت را ویرایش کنید"
-	  echo "-------------"
+	  anon_line
 	  echo "برای ادامه هر کلید ، هر کلید را فشار دهید ، و می توانید پیکربندی سایت را با جزئیات ، مانند محتوای شبه استاتیک و غیره تنظیم کنید."
 	  read -n 1 -s -r -p ""
 	  install nano
@@ -7413,7 +7429,7 @@ linux_ldnmp() {
 
 	  clear
 	  echo -e "[${gl_huang}6/6${gl_bai}] مدیریت پایگاه داده"
-	  echo "-------------"
+	  anon_line
 	  read -e -p "1. من یک سایت جدید می سازم. من یک سایت قدیمی می سازم و یک نسخه پشتیبان از پایگاه داده دارم:" use_db
 	  case $use_db in
 		  1)
@@ -7609,7 +7625,7 @@ linux_ldnmp() {
 
 	  clear
 	  echo -e "[${gl_huang}1/2${gl_bai}] کد منبع استاتیک را بارگذاری کنید"
-	  echo "-------------"
+	  anon_line
 	  echo "در حال حاضر ، فقط بسته های کد منبع زیپ مجاز است. لطفاً بسته های کد منبع را در/صفحه اصلی/وب/html/قرار دهید${yuming}در فهرست"
 	  read -e -p "همچنین می توانید لینک بارگیری را برای بارگیری از راه دور بسته کد منبع وارد کنید. مستقیماً Enter را فشار دهید تا از راه دور بارگیری کنید:" url_download
 
@@ -7622,7 +7638,7 @@ linux_ldnmp() {
 
 	  clear
 	  echo -e "[${gl_huang}2/2${gl_bai}] مسیری که در آن index.html واقع شده است"
-	  echo "-------------"
+	  anon_line
 	  # find "$(realpath .)" -name "index.html" -print
 	  find "$(realpath .)" -name "index.html" -print | xargs -I {} dirname {}
 
@@ -7702,8 +7718,8 @@ linux_ldnmp() {
 	  sed -i "s/0.0.0.0/$useip/g" ${useip}_beifen.sh
 	  sed -i "s/123456/$usepasswd/g" ${useip}_beifen.sh
 
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	  echo "1. پشتیبان گیری هفتگی 2. پشتیبان گیری روزانه"
+	  anon_line
+	  echo -e "${gl_kjlan}1.${gl_bai} پشتیبان گیری هفتگی 2. پشتیبان گیری روزانه"
 	  read -e -p "لطفا انتخاب خود را وارد کنید:" dingshi
 
 	  case $dingshi in
@@ -7730,7 +7746,7 @@ linux_ldnmp() {
 	  root_use
 	  send_stats "ترمیم محیط LDNMP"
 	  echo "پشتیبان گیری سایت موجود"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
 	  ls -lt /home/*.gz | awk '{print $NF}'
 	  echo ""
 	  read -e -p  "برای بازیابی آخرین نسخه پشتیبان وارد شوید ، نام فایل پشتیبان را وارد کنید تا نسخه پشتیبان تهیه شده را بازیابی کنید ، 0 را وارد کنید تا از آن خارج شوید:" filename
@@ -7778,23 +7794,23 @@ linux_ldnmp() {
 			  docker_name="fail2ban"
 			  check_docker_app
 			  echo -e "برنامه دفاع وب سایت سرور${check_docker}${gl_lv}${CFmessage}${waf_status}${gl_bai}"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "1. برنامه دفاع را نصب کنید"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "5. مشاهده سابقه رهگیری SSH 6. مشاهده سابقه رهگیری وب سایت"
-			  echo "7. لیست قوانین دفاعی را مشاهده کنید 8. مشاهده نظارت بر زمان واقعی سیاههها"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "11. پیکربندی پارامترهای رهگیری 12. همه IP های مسدود شده را پاک کنید"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "21. حالت Cloudflare 22. بار زیاد در 5 ثانیه سپر"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "31. WAF 32 را روشن کنید. WAF را خاموش کنید"
-			  echo "33. DDOS Defense 34 را روشن کنید. دفاع DDOS را خاموش کنید"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "9. برنامه دفاعی را حذف کنید"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "0. به منوی قبلی برگردید"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			  anon_line
+			  echo -e "${gl_kjlan}1.${gl_bai} برنامه دفاع را نصب کنید"
+			  anon_line
+			  echo -e "${gl_kjlan}5.${gl_bai} مشاهده سابقه رهگیری SSH 6. مشاهده سابقه رهگیری وب سایت"
+			  echo -e "${gl_kjlan}7.${gl_bai} لیست قوانین دفاعی را مشاهده کنید 8. مشاهده نظارت بر زمان واقعی سیاههها"
+			  anon_line
+			  echo -e "${gl_kjlan}11.${gl_bai} پیکربندی پارامترهای رهگیری 12. همه IP های مسدود شده را پاک کنید"
+			  anon_line
+			  echo -e "${gl_kjlan}21.${gl_bai} حالت Cloudflare 22. بار زیاد در 5 ثانیه سپر"
+			  anon_line
+			  echo -e "${gl_kjlan}31.${gl_bai} WAF 32 را روشن کنید. WAF را خاموش کنید"
+			  echo -e "${gl_kjlan}33.${gl_bai} DDOS Defense 34 را روشن کنید. دفاع DDOS را خاموش کنید"
+			  anon_line
+			  echo -e "${gl_kjlan}9.${gl_bai} برنامه دفاعی را حذف کنید"
+			  anon_line
+			  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+			  anon_line
 			  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 			  case $sub_choice in
 				  1)
@@ -7807,40 +7823,40 @@ linux_ldnmp() {
 					  f2b_status
 					  ;;
 				  5)
-					  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+					  anon_line
 					  f2b_sshd
-					  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+					  anon_line
 					  ;;
 				  6)
 
-					  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+					  anon_line
 					  local xxx="fail2ban-nginx-cc"
 					  f2b_status_xxx
-					  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+					  anon_line
 					  local xxx="docker-nginx-418"
 					  f2b_status_xxx
-					  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+					  anon_line
 					  local xxx="docker-nginx-bad-request"
 					  f2b_status_xxx
-					  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+					  anon_line
 					  local xxx="docker-nginx-badbots"
 					  f2b_status_xxx
-					  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+					  anon_line
 					  local xxx="docker-nginx-botsearch"
 					  f2b_status_xxx
-					  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+					  anon_line
 					  local xxx="docker-nginx-deny"
 					  f2b_status_xxx
-					  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+					  anon_line
 					  local xxx="docker-nginx-http-auth"
 					  f2b_status_xxx
-					  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+					  anon_line
 					  local xxx="docker-nginx-unauthorized"
 					  f2b_status_xxx
-					  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+					  anon_line
 					  local xxx="docker-php-url-fopen"
 					  f2b_status_xxx
-					  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+					  anon_line
 					  ;;
 
 				  7)
@@ -7894,12 +7910,12 @@ linux_ldnmp() {
 				  22)
 					  send_stats "بار زیاد در سپر 5 ثانیه"
 					  echo -e "${gl_huang}وب سایت به طور خودکار هر 5 دقیقه یکبار تشخیص می دهد. هنگامی که بار زیاد تشخیص داده می شود ، سپر به طور خودکار روشن می شود و بار کم به مدت 5 ثانیه به طور خودکار خاموش می شود.${gl_bai}"
-					  echo "--------------"
+					  anon_line
 					  echo "پارامترهای CF را دریافت کنید:"
 					  echo -e "به گوشه سمت راست بالای پس زمینه CF بروید ، API Token را در سمت چپ انتخاب کنید و آن را بدست آورید${gl_huang}Global API Key${gl_bai}"
 					  echo -e "برای دریافت به سمت راست پایین صفحه خلاصه نام دامنه پس زمینه CF بروید${gl_huang}شناسه منطقه${gl_bai}"
 					  echo "https://dash.cloudflare.com/login"
-					  echo "--------------"
+					  anon_line
 					  read -e -p "شماره حساب CF را وارد کنید:" cfuser
 					  read -e -p "کلید جهانی API را برای CF وارد کنید:" cftoken
 					  read -e -p "شناسه منطقه نام دامنه را در CF وارد کنید:" cfzonID
@@ -7956,11 +7972,11 @@ linux_ldnmp() {
 			  clear
 			  send_stats "محیط LDNMP را بهینه کنید"
 			  echo "محیط LDNMP را بهینه کنید"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "1. حالت استاندارد 2. حالت عملکرد بالا (توصیه می شود 2H2G یا بالاتر)"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "0. به منوی قبلی برگردید"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			  anon_line
+			  echo -e "${gl_kjlan}1.${gl_bai} حالت استاندارد 2. حالت عملکرد بالا (توصیه می شود 2H2G یا بالاتر)"
+			  anon_line
+			  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+			  anon_line
 			  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 			  case $sub_choice in
 				  1)
@@ -8051,10 +8067,10 @@ linux_ldnmp() {
 		  clear
 		  send_stats "محیط LDNMP را به روز کنید"
 		  echo "محیط LDNMP را به روز کنید"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		  anon_line
 		  ldnmp_v
 		  echo "نسخه جدیدی از قطعات را کشف کنید"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		  anon_line
 		  check_docker_image_update nginx
 		  if [ -n "$update_status" ]; then
 			echo -e "${gl_huang}nginx $update_status${gl_bai}"
@@ -8071,14 +8087,14 @@ linux_ldnmp() {
 		  if [ -n "$update_status" ]; then
 			echo -e "${gl_huang}redis $update_status${gl_bai}"
 		  fi
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		  anon_line
 		  echo
-		  echo "1. به روزرسانی Nginx 2. MySQL 3 را به روز کنید. PHP 4 را به روز کنید. Redis را به روز کنید"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		  echo "5. محیط کامل را به روز کنید"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		  echo "0. به منوی قبلی برگردید"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		  echo -e "${gl_kjlan}1.${gl_bai} به روزرسانی Nginx 2. MySQL 3 را به روز کنید. PHP 4 را به روز کنید. Redis را به روز کنید"
+		  anon_line
+		  echo -e "${gl_kjlan}5.${gl_bai} محیط کامل را به روز کنید"
+		  anon_line
+		  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+		  anon_line
 		  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 		  case $sub_choice in
 			  1)
@@ -8224,50 +8240,50 @@ linux_panel() {
 	  clear
 	  # send_stats "بازار برنامه"
 	  echo -e "بازار کاربرد"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}1.   ${gl_bai}نسخه رسمی پنل باوتا${gl_kjlan}2.   ${gl_bai}نسخه بین المللی Aapanel"
 	  echo -e "${gl_kjlan}3.   ${gl_bai}پانل مدیریت نسل 1 پانل${gl_kjlan}4.   ${gl_bai}پانل بصری nginxproxymanager"
 	  echo -e "${gl_kjlan}5.   ${gl_bai}برنامه لیست پرونده های چند فروشگاهی Alist${gl_kjlan}6.   ${gl_bai}نسخه وب دسک تاپ Ubuntu از راه دور"
 	  echo -e "${gl_kjlan}7.   ${gl_bai}پانل نظارت Nezha Probe VPS${gl_kjlan}8.   ${gl_bai}پانل بارگیری مغناطیسی QB آفلاین BT"
 	  echo -e "${gl_kjlan}9.   ${gl_bai}برنامه سرور پستی Poste.io${gl_kjlan}10.  ${gl_bai}سیستم چت آنلاین چند نفره Rocketchat"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}11.  ${gl_bai}نرم افزار مدیریت پروژه Zendao${gl_kjlan}12.  ${gl_bai}پانل qinglong پانل مدیریت وظیفه به موقع"
-	  echo -e "${gl_kjlan}13.  ${gl_bai}دیسک شبکه CloudReve${gl_huang}★${gl_bai}                     ${gl_kjlan}14.  ${gl_bai}برنامه ساده مدیریت عکس تختخواب"
+	  echo -e "${gl_kjlan}13.  ${gl_bai}دیسک شبکه CloudReve${gl_huang}★${gl_bai}               ${gl_kjlan}14.  ${gl_bai}برنامه ساده مدیریت عکس تختخواب"
 	  echo -e "${gl_kjlan}15.  ${gl_bai}سیستم مدیریت چندرسانه ای Emby${gl_kjlan}16.  ${gl_bai}پانل تست سرعت سرعت"
 	  echo -e "${gl_kjlan}17.  ${gl_bai}Adguardhome Adware${gl_kjlan}18.  ${gl_bai}Office Office Office Office Office"
 	  echo -e "${gl_kjlan}19.  ${gl_bai}پانل فایروال Thunder Pool WAF${gl_kjlan}20.  ${gl_bai}پانل مدیریت کانتینر Portainer"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}21.  ${gl_bai}نسخه وب VScode${gl_kjlan}22.  ${gl_bai}ابزار نظارت بر Uptimekuma"
 	  echo -e "${gl_kjlan}23.  ${gl_bai}یادداشت صفحه وب یادداشت${gl_kjlan}24.  ${gl_bai}Webtop Remote Desktop Edition${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}25.  ${gl_bai}دیسک شبکه NextCloud${gl_kjlan}26.  ${gl_bai}چارچوب مدیریت وظیفه زمان بندی QD-Today"
 	  echo -e "${gl_kjlan}27.  ${gl_bai}پنل مدیریت پشته ظرف Dockge${gl_kjlan}28.  ${gl_bai}ابزار تست سرعت Librespeed"
-	  echo -e "${gl_kjlan}29.  ${gl_bai}سایت جستجوی جمع آوری Searxng${gl_huang}★${gl_bai}                 ${gl_kjlan}30.  ${gl_bai}سیستم آلبوم خصوصی Photoprism"
-	  echo -e "${gl_kjlan}------------------------"
+	  echo -e "${gl_kjlan}29.  ${gl_bai}سایت جستجوی جمع آوری Searxng${gl_huang}★${gl_bai}      ${gl_kjlan}30.  ${gl_bai}سیستم آلبوم خصوصی Photoprism"
+	  anon_line
 	  echo -e "${gl_kjlan}31.  ${gl_bai}مجموعه ابزار stirlingpdf${gl_kjlan}32.  ${gl_bai}نرم افزار نمودار آنلاین Drawio رایگان${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}33.  ${gl_bai}پانل ناوبری آفتاب${gl_kjlan}34.  ${gl_bai}پلت فرم اشتراک فایل Pingvin-Share"
 	  echo -e "${gl_kjlan}35.  ${gl_bai}دایره مینیمالیستی دوستان${gl_kjlan}36.  ${gl_bai}وب سایت جمع آوری چت Lobechatai"
-	  echo -e "${gl_kjlan}37.  ${gl_bai}جعبه ابزار myip${gl_huang}★${gl_bai}                        ${gl_kjlan}38.  ${gl_bai}سطل خانوادگی شیایایا آلیست"
+	  echo -e "${gl_kjlan}37.  ${gl_bai}جعبه ابزار myip${gl_huang}★${gl_bai}                   ${gl_kjlan}38.  ${gl_bai}سطل خانوادگی شیایایا آلیست"
 	  echo -e "${gl_kjlan}39.  ${gl_bai}ابزار ضبط پخش زنده Bililive${gl_kjlan}40.  ${gl_bai}نسخه وب وب سایت ابزار اتصال SSH"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}41.  ${gl_bai}پنل مدیریت ماوس${gl_kjlan}42.  ${gl_bai}ابزار اتصال از راه دور Nexte"
-	  echo -e "${gl_kjlan}43.  ${gl_bai}میز از راه دور Rustdesk (سرور)${gl_huang}★${gl_bai}          ${gl_kjlan}44.  ${gl_bai}میز از راه دور Rustdesk (رله)${gl_huang}★${gl_bai}"
+	  echo -e "${gl_kjlan}43.  ${gl_bai}میز از راه دور Rustdesk (سرور)${gl_huang}★${gl_bai}    ${gl_kjlan}44.  ${gl_bai}میز از راه دور Rustdesk (رله)${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}45.  ${gl_bai}ایستگاه شتاب داکر${gl_kjlan}46.  ${gl_bai}ایستگاه شتاب GitHub${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}47.  ${gl_bai}نظارت بر پرومتئوس${gl_kjlan}48.  ${gl_bai}پرومتئوس (نظارت میزبان)"
 	  echo -e "${gl_kjlan}49.  ${gl_bai}پرومتئوس (نظارت بر کانتینر)${gl_kjlan}50.  ${gl_bai}ابزار نظارت دوباره پر کردن"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}51.  ${gl_bai}پنل مرغ PVE${gl_kjlan}52.  ${gl_bai}پنل مدیریت کانتینر dpanel"
 	  echo -e "${gl_kjlan}53.  ${gl_bai}LLAMA3 CHAT AI MODEL${gl_kjlan}54.  ${gl_bai}پانل مدیریت ساختمان وب سایت میزبان AMH"
-	  echo -e "${gl_kjlan}55.  ${gl_bai}نفوذ اینترانت FRP (سمت سرور)${gl_huang}★${gl_bai}	         ${gl_kjlan}56.  ${gl_bai}نفوذ اینترانت FRP (مشتری)${gl_huang}★${gl_bai}"
+	  echo -e "${gl_kjlan}55.  ${gl_bai}نفوذ اینترانت FRP (سمت سرور)${gl_huang}★${gl_bai}      ${gl_kjlan}56.  ${gl_bai}نفوذ اینترانت FRP (مشتری)${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}57.  ${gl_bai}Deepseek Chat AI مدل بزرگ${gl_kjlan}58.  ${gl_bai}پایگاه دانش مدل بزرگ متفاوت${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}59.  ${gl_bai}مدیریت دارایی مدل بزرگ Newapi${gl_kjlan}60.  ${gl_bai}ماشین سنگر منبع باز Jumpserver"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}61.  ${gl_bai}سرور ترجمه آنلاین${gl_kjlan}62.  ${gl_bai}پایه دانش مدل بزرگ ragflow"
-	  echo -e "${gl_kjlan}63.  ${gl_bai}پلت فرم AI خود میزبان OpenWebui${gl_huang}★${gl_bai}             ${gl_kjlan}64.  ${gl_bai}جعبه ابزار آن"
-	  echo -e "${gl_kjlan}65.  ${gl_bai}پلت فرم گردش کار اتوماسیون N8N${gl_huang}★${gl_bai}               ${gl_kjlan}66.  ${gl_bai}ابزار بارگیری ویدیویی YT-DLP"
-	  echo -e "${gl_kjlan}67.  ${gl_bai}DDNS-GO ابزار مدیریت DNS DNS${gl_huang}★${gl_bai}               ${gl_kjlan}68.  ${gl_bai}بستر مدیریت گواهینامه Allinssl"
-	  echo -e "${gl_kjlan}------------------------"
-	  echo -e "${gl_kjlan}0.   ${gl_bai}بازگشت به منوی اصلی"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  echo -e "${gl_kjlan}63.  ${gl_bai}پلت فرم AI خود میزبان OpenWebui${gl_huang}★${gl_bai}   ${gl_kjlan}64.  ${gl_bai}جعبه ابزار آن"
+	  echo -e "${gl_kjlan}65.  ${gl_bai}پلت فرم گردش کار اتوماسیون N8N${gl_huang}★${gl_bai}    ${gl_kjlan}66.  ${gl_bai}ابزار بارگیری ویدیویی YT-DLP"
+	  echo -e "${gl_kjlan}67.  ${gl_bai}DDNS-GO ابزار مدیریت DNS DNS${gl_huang}★${gl_bai}      ${gl_kjlan}68.  ${gl_bai}بستر مدیریت گواهینامه Allinssl"
+	  anon_line
+	  echo -e "${gl_hong}0.   ${gl_bai}بازگشت به منوی اصلی"
+	  anon_line
 	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
@@ -8458,14 +8474,14 @@ linux_panel() {
 					check_docker_app_ip
 				fi
 				echo ""
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "1. استفاده کنید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "5. دسترسی به نام دامنه را اضافه کنید 6. دسترسی به نام دامنه را حذف کنید"
-				echo "7. اجازه دسترسی به پورت IP+ 8 را داشته باشید."
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "0. به منوی قبلی برگردید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
+				echo -e "${gl_kjlan}1.${gl_bai} استفاده کنید"
+				anon_line
+				echo -e "${gl_kjlan}5.${gl_bai} دسترسی به نام دامنه را اضافه کنید 6. دسترسی به نام دامنه را حذف کنید"
+				echo -e "${gl_kjlan}7.${gl_bai} اجازه دسترسی به پورت IP+ 8 را داشته باشید."
+				anon_line
+				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				anon_line
 				read -e -p "انتخاب خود را وارد کنید:" choice
 
 				case $choice in
@@ -8574,11 +8590,11 @@ linux_panel() {
 					echo "https://$yuming"
 				fi
 
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "1. نصب 2. بروزرسانی 3. حذف نصب کنید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "0. به منوی قبلی برگردید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
+				echo -e "${gl_kjlan}1.${gl_bai} نصب 2. بروزرسانی 3. حذف نصب کنید"
+				anon_line
+				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				anon_line
 				read -e -p "انتخاب خود را وارد کنید:" choice
 
 				case $choice in
@@ -8587,7 +8603,7 @@ linux_panel() {
 						read -e -p "لطفاً نام دامنه ایمیل را به عنوان مثال ، mail.yuming.com تنظیم کنید:" yuming
 						mkdir -p /home/docker
 						echo "$yuming" > /home/docker/mail.txt
-						echo -e "${gl_line}────────────────────────────────${gl_bai}"
+						anon_line
 						ip_address
 						echo "ابتدا این سوابق DNS را تجزیه کنید"
 						echo "A           mail            $ipv4_address"
@@ -8598,7 +8614,7 @@ linux_panel() {
 						echo "TXT         @               v=spf1 mx ~all"
 						echo "TXT         ?               ?"
 						echo ""
-						echo -e "${gl_line}────────────────────────────────${gl_bai}"
+						anon_line
 						echo "برای ادامه ... هر کلید را فشار دهید ..."
 						read -n 1 -s -r -p ""
 
@@ -8616,7 +8632,7 @@ linux_panel() {
 
 						clear
 						echo "poste.io نصب شده است"
-						echo -e "${gl_line}────────────────────────────────${gl_bai}"
+						anon_line
 						echo "با استفاده از آدرس زیر می توانید به Poste.io دسترسی پیدا کنید:"
 						echo "https://$yuming"
 						echo ""
@@ -8637,7 +8653,7 @@ linux_panel() {
 							-d analogic/poste.i
 						clear
 						echo "poste.io نصب شده است"
-						echo -e "${gl_line}────────────────────────────────${gl_bai}"
+						anon_line
 						echo "با استفاده از آدرس زیر می توانید به Poste.io دسترسی پیدا کنید:"
 						echo "https://$yuming"
 						echo ""
@@ -8950,11 +8966,11 @@ linux_panel() {
 				fi
 				echo ""
 
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "1. نصب 2. بروزرسانی 3. تنظیم مجدد رمز عبور 4. حذف نصب کنید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "0. به منوی قبلی برگردید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
+				echo -e "${gl_kjlan}1.${gl_bai} نصب 2. بروزرسانی 3. تنظیم مجدد رمز عبور 4. حذف نصب کنید"
+				anon_line
+				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				anon_line
 				read -e -p "انتخاب خود را وارد کنید:" choice
 
 				case $choice in
@@ -10148,11 +10164,11 @@ linux_work() {
 	  echo -e "این سیستم فضای کاری را در اختیار شما قرار می دهد که می تواند روی پس زمینه اجرا شود ، که می توانید برای انجام کارهای بلند مدت از آن استفاده کنید."
 	  echo -e "حتی اگر SSH را قطع کنید ، وظایف موجود در فضای کاری قطع نمی شود و وظایف موجود در پس زمینه مقیم خواهد شد."
 	  echo -e "${gl_huang}نکته:${gl_bai}پس از ورود به فضای کاری ، از Ctrl+B استفاده کنید و D را به تنهایی فشار دهید تا از فضای کاری خارج شوید!"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo "لیست فضاهای کاری موجود موجود"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  tmux list-sessions
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}1.   ${gl_bai}فضای کاری شماره 1"
 	  echo -e "${gl_kjlan}2.   ${gl_bai}فضای کاری شماره 2"
 	  echo -e "${gl_kjlan}3.   ${gl_bai}فضای کاری شماره 3"
@@ -10163,14 +10179,14 @@ linux_work() {
 	  echo -e "${gl_kjlan}8.   ${gl_bai}فضای کاری شماره 8"
 	  echo -e "${gl_kjlan}9.   ${gl_bai}فضای کاری شماره 9"
 	  echo -e "${gl_kjlan}10.  ${gl_bai}فضای کاری شماره 10"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}21.  ${gl_bai}حالت مقیم SSH${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}22.  ${gl_bai}فضای کاری را ایجاد و وارد کنید"
 	  echo -e "${gl_kjlan}23.  ${gl_bai}دستورات را به فضای کاری پس زمینه تزریق کنید"
 	  echo -e "${gl_kjlan}24.  ${gl_bai}فضای کاری مشخص شده را حذف کنید"
-	  echo -e "${gl_kjlan}------------------------"
-	  echo -e "${gl_kjlan}0.   ${gl_bai}بازگشت به منوی اصلی"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
+	  echo -e "${gl_hong}0.   ${gl_bai}بازگشت به منوی اصلی"
+	  anon_line
 	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
@@ -10258,11 +10274,11 @@ linux_work() {
 			  send_stats "حالت مقیم SSH"
 			  echo -e "حالت مقیم SSH${tmux_sshd_status}"
 			  echo "پس از فعال شدن اتصال SSH ، مستقیماً وارد حالت مقیم شده و به حالت کار قبلی باز می گردد."
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "1. روشن را روشن کنید. خاموش کنید"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "0. به منوی قبلی برگردید"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			  anon_line
+			  echo -e "${gl_kjlan}1.${gl_bai} روشن را روشن کنید. خاموش کنید"
+			  anon_line
+			  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+			  anon_line
 			  read -e -p "لطفا انتخاب خود را وارد کنید:" gongzuoqu_del
 			  case "$gongzuoqu_del" in
 				1)
@@ -10334,36 +10350,36 @@ linux_Settings() {
 	  clear
 	  # SEND_STATS "ابزارهای سیستم"
 	  echo -e "ابزار سیستم"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}1.   ${gl_bai}کلیدهای میانبر راه اندازی اسکریپت را تنظیم کنید${gl_kjlan}2.   ${gl_bai}رمز ورود ورود به سیستم را تغییر دهید"
 	  echo -e "${gl_kjlan}3.   ${gl_bai}حالت ورود به سیستم رمز عبور${gl_kjlan}4.   ${gl_bai}نسخه مشخص شده پایتون را نصب کنید"
 	  echo -e "${gl_kjlan}5.   ${gl_bai}همه بنادر را باز کنید${gl_kjlan}6.   ${gl_bai}پورت اتصال SSH را اصلاح کنید"
 	  echo -e "${gl_kjlan}7.   ${gl_bai}优化DNS地址                        ${gl_kjlan}8.   ${gl_bai}سیستم نصب مجدد یک کلیک${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}9.   ${gl_bai}禁用ROOT账户创建新账户             ${gl_kjlan}10.  ${gl_bai}اولویت IPv4/IPv6 را تغییر دهید"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}11.  ${gl_bai}查看端口占用状态                   ${gl_kjlan}12.  ${gl_bai}اندازه حافظه مجازی را تغییر دهید"
 	  echo -e "${gl_kjlan}13.  ${gl_bai}مدیریت کاربر${gl_kjlan}14.  ${gl_bai}ژنراتور کاربر/رمز عبور"
 	  echo -e "${gl_kjlan}15.  ${gl_bai}تنظیم منطقه زمانی سیستم${gl_kjlan}16.  ${gl_bai}شتاب BBR3 را تنظیم کنید"
 	  echo -e "${gl_kjlan}17.  ${gl_bai}فایروال مدیر پیشرفته${gl_kjlan}18.  ${gl_bai}نام میزبان را تغییر دهید"
 	  echo -e "${gl_kjlan}19.  ${gl_bai}منبع به روزرسانی سیستم سوئیچ${gl_kjlan}20.  ${gl_bai}مدیریت وظیفه زمان بندی"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}21.  ${gl_bai}تجزیه میزبان بومی${gl_kjlan}22.  ${gl_bai}SSH防御程序"
 	  echo -e "${gl_kjlan}23.  ${gl_bai}خاموش کردن خودکار از حد فعلی${gl_kjlan}24.  ${gl_bai}حالت ورود به سیستم کلید خصوصی"
 	  echo -e "${gl_kjlan}25.  ${gl_bai}نظارت بر سیستم TG-BOT و هشدار زودهنگام${gl_kjlan}26.  ${gl_bai}رفع آسیب پذیری های پرخطر Openssh (Xiuyuan)"
 	  echo -e "${gl_kjlan}27.  ${gl_bai}ارتقاء هسته Red Hat Linux${gl_kjlan}28.  ${gl_bai}بهینه سازی پارامترهای هسته در سیستم لینوکس${gl_huang}★${gl_bai}"
-	  echo -e "${gl_kjlan}29.  ${gl_bai}ابزار اسکن ویروس${gl_huang}★${gl_bai}                     ${gl_kjlan}30.  ${gl_bai}مدیر پرونده"
-	  echo -e "${gl_kjlan}------------------------"
+	  echo -e "${gl_kjlan}29.  ${gl_bai}ابزار اسکن ویروس${gl_huang}★${gl_bai}                  ${gl_kjlan}30.  ${gl_bai}مدیر پرونده"
+	  anon_line
 	  echo -e "${gl_kjlan}31.  ${gl_bai}سوئیچ زبان سیستم${gl_kjlan}32.  ${gl_bai}ابزار زیباسازی خط فرمان${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}33.  ${gl_bai}سطل بازیافت سیستم را تنظیم کنید${gl_kjlan}34.  ${gl_bai}تهیه نسخه پشتیبان از سیستم و بازیابی"
 	  echo -e "${gl_kjlan}35.  ${gl_bai}ابزار اتصال از راه دور SSH${gl_kjlan}36.  ${gl_bai}ابزار مدیریت پارتیشن دیسک سخت"
 	  echo -e "${gl_kjlan}37.  ${gl_bai}تاریخ خط فرمان${gl_kjlan}38.  ${gl_bai}ابزار همگام سازی از راه دور RSYNC"
-	  echo -e "${gl_kjlan}------------------------"
+	  anon_line
 	  echo -e "${gl_kjlan}41.  ${gl_bai}صفحه پیام${gl_kjlan}66.  ${gl_bai}بهینه سازی سیستم یک مرحله ای${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}99.  ${gl_bai}سرور را مجدداً راه اندازی کنید${gl_kjlan}100. ${gl_bai}حریم خصوصی و امنیت"
-	  echo -e "${gl_kjlan}101. ${gl_bai}استفاده پیشرفته از فرمان k${gl_huang}★${gl_bai}                    ${gl_kjlan}102. ${gl_bai}حذف اسکریپت شیر ​​فناوری"
-	  echo -e "${gl_kjlan}------------------------"
-	  echo -e "${gl_kjlan}0.   ${gl_bai}بازگشت به منوی اصلی"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  echo -e "${gl_kjlan}101. ${gl_bai}استفاده پیشرفته از فرمان k${gl_huang}★${gl_bai}        ${gl_kjlan}102. ${gl_bai}حذف اسکریپت شیر ​​فناوری"
+	  anon_line
+	  echo -e "${gl_hong}0.   ${gl_bai}بازگشت به منوی اصلی"
+	  anon_line
 	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
@@ -10401,14 +10417,14 @@ linux_Settings() {
 			send_stats "مدیریت نسخه PY"
 			echo "مدیریت نسخه پایتون"
 			echo "مقدمه ویدیویی: https://www.bilibili.com/video/bv1pm42157ck؟t=0.1"
-			echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			anon_line
 			echo "این ویژگی یکپارچه هر نسخه ای را که به طور رسمی توسط پایتون پشتیبانی می شود نصب می کند!"
 			local VERSION=$(python3 -V 2>&1 | awk '{print $2}')
 			echo -e "شماره نسخه پیتون فعلی:${gl_huang}$VERSION${gl_bai}"
-			echo "------------"
+			anon_line
 			echo "نسخه توصیه شده: 3.12 3.11 3.10 3.9 3.8 2.7"
 			echo "پرس و جو نسخه های بیشتر: https://www.python.org/downloads/"
-			echo "------------"
+			anon_line
 			read -e -p "شماره نسخه Python را که می خواهید نصب کنید وارد کنید (0 را برای خروج وارد کنید):" py_new_v
 
 
@@ -10502,7 +10518,7 @@ EOF
 				# شماره پورت SSH فعلی را چاپ کنید
 				echo -e "شماره پورت SSH فعلی:${gl_huang}$current_port ${gl_bai}"
 
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
 				echo "اعداد با شماره پورت از 1 تا 65535. (برای خروج 0 را وارد کنید)"
 
 				# کاربر را وادار به وارد کردن شماره پورت SSH جدید کنید
@@ -10566,7 +10582,7 @@ EOF
 			while true; do
 				clear
 				echo "اولویت V4/V6 را تنظیم کنید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
 				local ipv6_disabled=$(sysctl -n net.ipv6.conf.all.disable_ipv6)
 
 				if [ "$ipv6_disabled" -eq 1 ]; then
@@ -10575,11 +10591,11 @@ EOF
 					echo -e "تنظیمات اولویت شبکه فعلی:${gl_huang}IPv6${gl_bai}اولویت"
 				fi
 				echo ""
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "1. اولویت IPv4 2. اولویت IPv6 3. ابزار تعمیر IPv6"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "0. به منوی قبلی برگردید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
+				echo -e "${gl_kjlan}1.${gl_bai} اولویت IPv4 2. اولویت IPv6 3. ابزار تعمیر IPv6"
+				anon_line
+				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				anon_line
 				read -e -p "یک شبکه ترجیحی را انتخاب کنید:" choice
 
 				case $choice in
@@ -10625,11 +10641,11 @@ EOF
 				local swap_info=$(free -m | awk 'NR==3{used=$3; total=$2; if (total == 0) {percentage=0} else {percentage=used*100/total}; printf "%dM/%dM (%d%%)", used, total, percentage}')
 
 				echo -e "حافظه مجازی فعلی:${gl_huang}$swap_info${gl_bai}"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "1. 1024m 2 را اختصاص دهید. 2048m 3 را اختصاص دهید. 4096m را اختصاص دهید. اندازه سفارشی"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "0. به منوی قبلی برگردید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
+				echo -e "${gl_kjlan}1.${gl_bai} 1024m 2 را اختصاص دهید. 2048m 3 را اختصاص دهید. 4096m را اختصاص دهید. اندازه سفارشی"
+				anon_line
+				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				anon_line
 				read -e -p "لطفا انتخاب خود را وارد کنید:" choice
 
 				case "$choice" in
@@ -10667,7 +10683,7 @@ EOF
 				root_use
 				send_stats "مدیریت کاربر"
 				echo "لیست کاربری"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
 				printf "%-24s %-34s %-20s %-10s\n" "用户名" "用户权限" "用户组" "sudo权限"
 				while IFS=: read -r username _ userid groupid _ _ homedir shell; do
 					local groups=$(groups "$username" | cut -d : -f 2)
@@ -10678,15 +10694,15 @@ EOF
 
 				  echo ""
 				  echo "عملیات حساب"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "1. یک حساب عادی ایجاد کنید. یک حساب حق بیمه ایجاد کنید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "3. بالاترین مجوزها را بدهید 4. بالاترین مجوزها را لغو کنید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "5. حساب را حذف کنید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "0. به منوی قبلی برگردید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
+				  echo -e "${gl_kjlan}1.${gl_bai} یک حساب عادی ایجاد کنید. یک حساب حق بیمه ایجاد کنید"
+				  anon_line
+				  echo -e "${gl_kjlan}3.${gl_bai} بالاترین مجوزها را بدهید 4. بالاترین مجوزها را لغو کنید"
+				  anon_line
+				  echo -e "${gl_kjlan}5.${gl_bai} حساب را حذف کنید"
+				  anon_line
+				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				  anon_line
 				  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 				  case $sub_choice in
@@ -10743,7 +10759,7 @@ EOF
 			clear
 			send_stats "تولید کننده اطلاعات کاربر"
 			echo "نام کاربری تصادفی"
-			echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			anon_line
 			for i in {1..5}; do
 				username="user$(< /dev/urandom tr -dc _a-z0-9 | head -c6)"
 				echo "نام کاربری تصادفی$i: $username"
@@ -10751,7 +10767,7 @@ EOF
 
 			echo ""
 			echo "نام تصادفی"
-			echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			anon_line
 			local first_names=("John" "Jane" "Michael" "Emily" "David" "Sophia" "William" "Olivia" "James" "Emma" "Ava" "Liam" "Mia" "Noah" "Isabella")
 			local last_names=("Smith" "Johnson" "Brown" "Davis" "Wilson" "Miller" "Jones" "Garcia" "Martinez" "Williams" "Lee" "Gonzalez" "Rodriguez" "Hernandez")
 
@@ -10765,7 +10781,7 @@ EOF
 
 			echo ""
 			echo "uuid تصادفی"
-			echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			anon_line
 			for i in {1..5}; do
 				uuid=$(cat /proc/sys/kernel/random/uuid)
 				echo "uuid تصادفی$i: $uuid"
@@ -10773,7 +10789,7 @@ EOF
 
 			echo ""
 			echo "رمز عبور تصادفی 16 بیتی"
-			echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			anon_line
 			for i in {1..5}; do
 				local password=$(< /dev/urandom tr -dc _A-Z-a-z-0-9 | head -c16)
 				echo "رمز عبور تصادفی$i: $password"
@@ -10781,7 +10797,7 @@ EOF
 
 			echo ""
 			echo "رمز عبور تصادفی 32 بیتی"
-			echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			anon_line
 			for i in {1..5}; do
 				local password=$(< /dev/urandom tr -dc _A-Z-a-z-0-9 | head -c32)
 				echo "رمز عبور تصادفی$i: $password"
@@ -10809,28 +10825,28 @@ EOF
 
 				echo ""
 				echo "سوئیچینگ منطقه زمانی"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
 				echo "آسیا"
-				echo "1. زمان شانگهای در چین 2. زمان هنگ کنگ در چین"
+				echo -e "${gl_kjlan}1.${gl_bai} زمان شانگهای در چین 2. زمان هنگ کنگ در چین"
 				echo "3 زمان توکیو در ژاپن 4. زمان سئول در کره جنوبی"
-				echo "5. زمان سنگاپور 6. زمان کلکته در هند"
-				echo "7. زمان دبی در امارات 8. زمان سیدنی در استرالیا"
-				echo "9. زمان در بانکوک ، تایلند"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				echo -e "${gl_kjlan}5.${gl_bai} زمان سنگاپور 6. زمان کلکته در هند"
+				echo -e "${gl_kjlan}7.${gl_bai} زمان دبی در امارات 8. زمان سیدنی در استرالیا"
+				echo -e "${gl_kjlan}9.${gl_bai} زمان در بانکوک ، تایلند"
+				anon_line
 				echo "اروپا"
-				echo "11. زمان لندن در انگلستان 12. زمان پاریس در فرانسه"
-				echo "13. برلین زمان ، آلمان 14. زمان مسکو ، روسیه"
-				echo "15. زمان اوترخت در هلند 16. زمان مادرید در اسپانیا"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				echo -e "${gl_kjlan}11.${gl_bai} زمان لندن در انگلستان 12. زمان پاریس در فرانسه"
+				echo -e "${gl_kjlan}13.${gl_bai} برلین زمان ، آلمان 14. زمان مسکو ، روسیه"
+				echo -e "${gl_kjlan}15.${gl_bai} زمان اوترخت در هلند 16. زمان مادرید در اسپانیا"
+				anon_line
 				echo "آمریکا"
-				echo "21. زمان غربی 22. زمان شرقی"
-				echo "23. زمان کانادا 24. زمان مکزیک"
-				echo "25. زمان برزیل 26. زمان آرژانتین"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "31. UTC زمان استاندارد جهانی"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "0. به منوی قبلی برگردید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				echo -e "${gl_kjlan}21.${gl_bai} زمان غربی 22. زمان شرقی"
+				echo -e "${gl_kjlan}23.${gl_bai} زمان کانادا 24. زمان مکزیک"
+				echo -e "${gl_kjlan}25.${gl_bai} زمان برزیل 26. زمان آرژانتین"
+				anon_line
+				echo -e "${gl_kjlan}31.${gl_bai} UTC زمان استاندارد جهانی"
+				anon_line
+				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				anon_line
 				read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 
@@ -10880,7 +10896,7 @@ EOF
 			  clear
 			  local current_hostname=$(uname -n)
 			  echo -e "نام میزبان فعلی:${gl_huang}$current_hostname${gl_bai}"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			  anon_line
 			  read -e -p "لطفاً نام میزبان جدید را وارد کنید (0 را برای خروج وارد کنید):" new_hostname
 			  if [ -n "$new_hostname" ] && [ "$new_hostname" != "0" ]; then
 				  if [ -f /etc/alpine-release ]; then
@@ -10922,11 +10938,11 @@ EOF
 		  clear
 		  echo "منطقه منبع بروزرسانی را انتخاب کنید"
 		  echo "برای تغییر منبع به روزرسانی سیستم به LinuxMirrors متصل شوید"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		  echo "1. سرزمین اصلی چین [پیش فرض] 2. سرزمین اصلی چین [شبکه آموزش] 3 مناطق خارج از کشور"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		  echo "0. به منوی قبلی برگردید"
-		  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		  anon_line
+		  echo -e "${gl_kjlan}1.${gl_bai} سرزمین اصلی چین [پیش فرض] 2. سرزمین اصلی چین [شبکه آموزش] 3 مناطق خارج از کشور"
+		  anon_line
+		  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+		  anon_line
 		  read -e -p "انتخاب خود را وارد کنید:" choice
 
 		  case $choice in
@@ -10960,20 +10976,20 @@ EOF
 				  crontab -l
 				  echo ""
 				  echo "عمل کردن"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "1. اضافه کردن وظایف زمان بندی 2. کارهای زمان بندی را حذف کنید."
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "0. به منوی قبلی برگردید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
+				  echo -e "${gl_kjlan}1.${gl_bai} اضافه کردن وظایف زمان بندی 2. کارهای زمان بندی را حذف کنید."
+				  anon_line
+				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				  anon_line
 				  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 				  case $sub_choice in
 					  1)
 						  read -e -p "لطفاً دستور اجرای کار جدید را وارد کنید:" newquest
-						  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-						  echo "1. وظایف ماهانه 2. وظایف هفتگی"
+						  anon_line
+						  echo -e "${gl_kjlan}1.${gl_bai} وظایف ماهانه 2. وظایف هفتگی"
 						  echo "3 وظایف روزانه 4. وظایف ساعتی"
-						  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+						  anon_line
 						  read -e -p "لطفا انتخاب خود را وارد کنید:" dingshi
 
 						  case $dingshi in
@@ -11026,11 +11042,11 @@ EOF
 				  cat /etc/hosts
 				  echo ""
 				  echo "عمل کردن"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "1. یک تجزیه جدید را اضافه کنید. آدرس تجزیه را حذف کنید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "0. به منوی قبلی برگردید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
+				  echo -e "${gl_kjlan}1.${gl_bai} یک تجزیه جدید را اضافه کنید. آدرس تجزیه را حذف کنید"
+				  anon_line
+				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				  anon_line
 				  read -e -p "لطفا انتخاب خود را وارد کنید:" host_dns
 
 				  case $host_dns in
@@ -11067,16 +11083,16 @@ EOF
 				echo -e "برنامه دفاعی SSH$check_docker"
 				echo "Fail2ban ابزاری SSH برای جلوگیری از نیروی بی رحمانه است"
 				echo "معرفی رسمی وب سایت:${gh_proxy}github.com/fail2ban/fail2ban"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "1. برنامه دفاع را نصب کنید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "2. مشاهده سوابق رهگیری SSH"
-				echo "3. نظارت بر ورود به سیستم در زمان واقعی"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "9. برنامه دفاعی را حذف کنید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "0. به منوی قبلی برگردید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
+				echo -e "${gl_kjlan}1.${gl_bai} برنامه دفاع را نصب کنید"
+				anon_line
+				echo -e "${gl_kjlan}2.${gl_bai} مشاهده سوابق رهگیری SSH"
+				echo -e "${gl_kjlan}3.${gl_bai} نظارت بر ورود به سیستم در زمان واقعی"
+				anon_line
+				echo -e "${gl_kjlan}9.${gl_bai} برنامه دفاعی را حذف کنید"
+				anon_line
+				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				anon_line
 				read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 				case $sub_choice in
 					1)
@@ -11088,9 +11104,9 @@ EOF
 						break_end
 						;;
 					2)
-						echo -e "${gl_line}────────────────────────────────${gl_bai}"
+						anon_line
 						f2b_sshd
-						echo -e "${gl_line}────────────────────────────────${gl_bai}"
+						anon_line
 						break_end
 						;;
 					3)
@@ -11118,7 +11134,7 @@ EOF
 				clear
 				echo "عملکرد خاموش محدودیت فعلی"
 				echo "مقدمه ویدیویی: https://www.bilibili.com/video/bv1mc411j7qd؟t=0.1"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
 				echo "استفاده فعلی ترافیک ، راه اندازی مجدد محاسبه ترافیک سرور پاک می شود!"
 				output_status
 				echo "$output"
@@ -11135,13 +11151,13 @@ EOF
 				fi
 
 				echo
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
 				echo "این سیستم تشخیص می دهد که آیا ترافیک واقعی هر دقیقه به آستانه می رسد و سرور پس از رسیدن به طور خودکار خاموش می شود!"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "1. عملکرد خاموش کردن محدودیت فعلی را روشن کنید. عملکرد خاموش کردن محدودیت فعلی را غیرفعال کنید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				echo "0. به منوی قبلی برگردید"
-				echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				anon_line
+				echo -e "${gl_kjlan}1.${gl_bai} عملکرد خاموش کردن محدودیت فعلی را روشن کنید. عملکرد خاموش کردن محدودیت فعلی را غیرفعال کنید"
+				anon_line
+				echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				anon_line
 				read -e -p "لطفا انتخاب خود را وارد کنید:" Limiting
 
 				case "$Limiting" in
@@ -11191,13 +11207,13 @@ EOF
 				  clear
 			  	  echo "حالت ورود به سیستم کلید خصوصی"
 			  	  echo "مقدمه ویدیویی: https://www.bilibili.com/video/bv1q4421x78n؟t=209.4"
-			  	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			  	  anon_line
 			  	  echo "یک جفت کلیدی تولید می شود ، یک روش امن تر برای ورود به سیستم SSH"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "1. یک کلید جدید را تولید کنید. یک کلید موجود را وارد کنید 3. کلید بومی را مشاهده کنید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo "0. به منوی قبلی برگردید"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
+				  echo -e "${gl_kjlan}1.${gl_bai} یک کلید جدید را تولید کنید. یک کلید موجود را وارد کنید 3. کلید بومی را مشاهده کنید"
+				  anon_line
+				  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+				  anon_line
 				  read -e -p "لطفا انتخاب خود را وارد کنید:" host_dns
 
 				  case $host_dns in
@@ -11215,13 +11231,13 @@ EOF
 						  ;;
 					  3)
 						send_stats "کلید مخفی محلی را مشاهده کنید"
-						echo -e "${gl_line}────────────────────────────────${gl_bai}"
+						anon_line
 						echo "اطلاعات کلیدی عمومی"
 						cat ~/.ssh/authorized_keys
-						echo -e "${gl_line}────────────────────────────────${gl_bai}"
+						anon_line
 						echo "اطلاعات کلید خصوصی"
 						cat ~/.ssh/sshkey
-						echo -e "${gl_line}────────────────────────────────${gl_bai}"
+						anon_line
 						break_end
 
 						  ;;
@@ -11238,7 +11254,7 @@ EOF
 			  send_stats "هشدار تلگرام"
 			  echo "نظارت بر TG-BOT و عملکرد هشدار زودهنگام"
 			  echo "مقدمه ویدیویی: https://youtu.be/vll-eb3z_ty"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			  anon_line
 			  echo "برای دریافت هشدارهای اولیه برای تحقق نظارت بر زمان واقعی و هشدار زودهنگام CPU ، حافظه ، هارد دیسک ، ترافیک و ورود به سیستم SSH ، باید API TG Robot و ID کاربر را پیکربندی کنید."
 			  echo "پس از رسیدن به آستانه ، کاربر به کاربر ارسال می شود"
 			  echo -e "${gl_hui}- در مورد ترافیک ، راه اندازی مجدد سرور دوباره محاسبه می شود-${gl_bai}"
@@ -11365,10 +11381,10 @@ EOF
 			  root_use
 			  send_stats "تنظیم یک مرحله"
 			  echo "بهینه سازی سیستم یک مرحله ای"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			  anon_line
 			  echo "موارد زیر اداره و بهینه می شود"
-			  echo "1. سیستم را به جدیدترین به روز کنید"
-			  echo "2. پرونده های ناخواسته سیستم را تمیز کنید"
+			  echo -e "${gl_kjlan}1.${gl_bai} سیستم را به جدیدترین به روز کنید"
+			  echo -e "${gl_kjlan}2.${gl_bai} پرونده های ناخواسته سیستم را تمیز کنید"
 			  echo -e "3. حافظه مجازی را تنظیم کنید${gl_huang}1G${gl_bai}"
 			  echo -e "4. شماره پورت SSH را روی آن تنظیم کنید${gl_huang}5522${gl_bai}"
 			  echo -e "5. همه درگاه ها را باز کنید"
@@ -11377,41 +11393,41 @@ EOF
 			  echo -e "8. به طور خودکار آدرس DNS را بهینه کنید${gl_huang}خارج از کشور: 1.1.1.1 8.8.8.8 داخلی: 223.5.5.5${gl_bai}"
 			  echo -e "9. ابزارهای اساسی را نصب کنید${gl_huang}docker wget sudo tar unzip socat btop nano vim${gl_bai}"
 			  echo -e "10. بهینه سازی پارامتر هسته در سیستم لینوکس را تغییر دهید${gl_huang}حالت بهینه سازی متعادل${gl_bai}"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			  anon_line
 			  read -e -p "آیا مطمئناً تعمیر و نگهداری یک کلیک دارید؟ (y/n):" choice
 
 			  case "$choice" in
 				[Yy])
 				  clear
 				  send_stats "شروع تنظیم یک مرحله ای"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
 				  linux_update
 				  echo -e "[${gl_lv}OK${gl_bai}] 1/10. سیستم را به آخرین به روز کنید"
 
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
 				  linux_clean
 				  echo -e "[${gl_lv}OK${gl_bai}] 2/10. پرونده های ناخواسته سیستم را تمیز کنید"
 
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
 				  add_swap 1024
 				  echo -e "[${gl_lv}OK${gl_bai}] 3/10. حافظه مجازی را تنظیم کنید${gl_huang}1G${gl_bai}"
 
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
 				  local new_port=5522
 				  new_ssh_port
 				  echo -e "[${gl_lv}OK${gl_bai}] 4/10. شماره پورت SSH را روی تنظیم کنید${gl_huang}5522${gl_bai}"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
 				  echo -e "[${gl_lv}OK${gl_bai}] 5/10. همه بنادر را باز کنید"
 
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
 				  bbr_on
 				  echo -e "[${gl_lv}OK${gl_bai}] 6/10. باز${gl_huang}BBR${gl_bai}تسریع کردن"
 
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
 				  set_timedate Asia/Shanghai
 				  echo -e "[${gl_lv}OK${gl_bai}] 7/10. منطقه زمانی را تنظیم کنید${gl_huang}وابسته به شانگهای${gl_bai}"
 
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
 				  local country=$(curl -s ipinfo.io/country)
 				  if [ "$country" = "CN" ]; then
 					 local dns1_ipv4="223.5.5.5"
@@ -11428,12 +11444,12 @@ EOF
 				  set_dns
 				  echo -e "[${gl_lv}OK${gl_bai}] 8/10. به طور خودکار آدرس DNS را بهینه کنید${gl_huang}${gl_bai}"
 
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
 				  install_docker
 				  install wget sudo tar unzip socat btop nano vim
 				  echo -e "[${gl_lv}OK${gl_bai}] 9/10. ابزارهای اساسی را نصب کنید${gl_huang}docker wget sudo tar unzip socat btop nano vim${gl_bai}"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-				  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+				  anon_line
+				  anon_line
 				  optimize_balanced
 				  echo -e "[${gl_lv}OK${gl_bai}] 10/10. بهینه سازی پارامترهای هسته برای سیستم لینوکس"
 				  echo -e "${gl_lv}تنظیم سیستم یک مرحله ای به پایان رسیده است${gl_bai}"
@@ -11470,14 +11486,14 @@ EOF
 			  echo "حریم خصوصی و امنیت"
 			  echo "اسکریپت داده هایی را در مورد توابع کاربر جمع آوری می کند ، تجربه اسکریپت را بهینه می کند و عملکردهای سرگرم کننده و مفید تری ایجاد می کند."
 			  echo "شماره نسخه اسکریپت ، زمان استفاده ، نسخه سیستم ، معماری CPU ، کشور دستگاه و نام عملکرد مورد استفاده را جمع آوری می کند."
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			  anon_line
 			  echo -e "وضعیت فعلی:$status_message"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "1. مجموعه را روشن کنید"
-			  echo "2. مجموعه را ببندید"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-			  echo "0. به منوی قبلی برگردید"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			  anon_line
+			  echo -e "${gl_kjlan}1.${gl_bai} مجموعه را روشن کنید"
+			  echo -e "${gl_kjlan}2.${gl_bai} مجموعه را ببندید"
+			  anon_line
+			  echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+			  anon_line
 			  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 			  case $sub_choice in
 				  1)
@@ -11510,7 +11526,7 @@ EOF
 			  clear
 			  send_stats "حذف اسکریپت شیر ​​فناوری"
 			  echo "حذف اسکریپت شیر ​​فناوری"
-			  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+			  anon_line
 			  echo "اسکریپت kejilion را کاملاً حذف کرده و بر عملکردهای دیگر شما تأثیر نمی گذارد"
 			  read -e -p "آیا مطمئناً ادامه خواهید داد؟ (y/n):" choice
 
@@ -11561,23 +11577,23 @@ linux_file() {
 	while true; do
 		clear
 		echo "مدیر پرونده"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
 		echo "مسیر فعلی"
 		pwd
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
 		ls --color=auto -x
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "1. دایرکتوری را وارد کنید 2. دایرکتوری را ایجاد کنید. مجوزهای فهرست را تغییر دهید."
-		echo "5. فهرست را حذف کنید 6. به فهرست منو قبلی برگردید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "11. یک پرونده 12 ایجاد کنید. یک پرونده را ویرایش کنید."
-		echo "15. پرونده را حذف کنید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "21. دایرکتوری پرونده فشرده 22. فهرست پرونده unzip 23. فهرست پرونده های پرونده 24. کپی کردن دایرکتوری پرونده"
-		echo "25. پرونده را به سرور دیگری منتقل کنید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
-		echo "0. به منوی قبلی برگردید"
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
+		echo -e "${gl_kjlan}1.${gl_bai} دایرکتوری را وارد کنید 2. دایرکتوری را ایجاد کنید. مجوزهای فهرست را تغییر دهید."
+		echo -e "${gl_kjlan}5.${gl_bai} فهرست را حذف کنید 6. به فهرست منو قبلی برگردید"
+		anon_line
+		echo -e "${gl_kjlan}11.${gl_bai} یک پرونده 12 ایجاد کنید. یک پرونده را ویرایش کنید."
+		echo -e "${gl_kjlan}15.${gl_bai} پرونده را حذف کنید"
+		anon_line
+		echo -e "${gl_kjlan}21.${gl_bai} دایرکتوری پرونده فشرده 22. فهرست پرونده unzip 23. فهرست پرونده های پرونده 24. کپی کردن دایرکتوری پرونده"
+		echo -e "${gl_kjlan}25.${gl_bai} پرونده را به سرور دیگری منتقل کنید"
+		anon_line
+		echo -e "${gl_hong}0.${gl_bai} به منوی قبلی برگردید"
+		anon_line
 		read -e -p "لطفا انتخاب خود را وارد کنید:" Limiting
 
 		case "$Limiting" in
@@ -11814,18 +11830,18 @@ while true; do
 	  echo "کنترل خوشه سرور"
 	  cat ~/cluster/servers.py
 	  echo
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
 	  echo -e "${gl_kjlan}مدیریت لیست سرور${gl_bai}"
 	  echo -e "${gl_kjlan}1.  ${gl_bai}یک سرور اضافه کنید${gl_kjlan}2.  ${gl_bai}سرور را حذف کنید${gl_kjlan}3.  ${gl_bai}ویرایش سرور"
 	  echo -e "${gl_kjlan}4.  ${gl_bai}خوشه${gl_kjlan}5.  ${gl_bai}بازگرداندن خوشه"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
 	  echo -e "${gl_kjlan}وظایف را در دسته ها انجام دهید${gl_bai}"
 	  echo -e "${gl_kjlan}11. ${gl_bai}اسکریپت شیر ​​فنی را نصب کنید${gl_kjlan}12. ${gl_bai}سیستم را به روز کنید${gl_kjlan}13. ${gl_bai}سیستم را تمیز کنید"
 	  echo -e "${gl_kjlan}14. ${gl_bai}داکر را نصب کنید${gl_kjlan}15. ${gl_bai}BBR3 را نصب کنید${gl_kjlan}16. ${gl_bai}حافظه مجازی 1G را تنظیم کنید"
 	  echo -e "${gl_kjlan}17. ${gl_bai}منطقه زمانی را به شانگهای تنظیم کنید${gl_kjlan}18. ${gl_bai}همه بنادر را باز کنید${gl_kjlan}51. ${gl_bai}دستورات سفارشی"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	  echo -e "${gl_kjlan}0.  ${gl_bai}بازگشت به منوی اصلی"
-	  echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	  anon_line
+	  echo -e "${gl_hong}0.  ${gl_bai}بازگشت به منوی اصلی"
+	  anon_line
 	  read -e -p "لطفا انتخاب خود را وارد کنید:" sub_choice
 
 	  case $sub_choice in
@@ -11914,13 +11930,13 @@ done
 kejilion_Affiliates() {
 clear
 echo "关于 anon-tool"
-echo -e "${gl_line}────────────────────────────────${gl_bai}"
+anon_line
 echo -e "${gl_kjlan}项目地址: ${gl_bai}https://github.com/sincalaway/anon-tool"
 echo -e "${gl_kjlan}一键运行: ${gl_bai}bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool.sh)"
-echo -e "${gl_line}────────────────────────────────${gl_bai}"
+anon_line
 echo "本项目基于 kejilion/sh (https://github.com/kejilion/sh) 修改，"
 echo "遵循 Apache License 2.0 发布，原作者版权归 kejilion 所有。"
-echo -e "${gl_line}────────────────────────────────${gl_bai}"
+anon_line
 echo ""
 }
 
@@ -11959,9 +11975,9 @@ cd ~
 while true; do
 	clear
 	echo "گزارش به روزرسانی"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	echo "همه گزارش ها:${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool_log.txt"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
 	curl -s ${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool_log.txt | tail -n 30
 	local sh_v_new=$(curl -s ${gh_proxy}raw.githubusercontent.com/sincalaway/anon-tool/main/anon-tool.sh | grep -o 'sh_v="[0-9.]*"' | cut -d '"' -f 2)
 
@@ -11978,15 +11994,15 @@ while true; do
 	local existing_cron=$(crontab -l 2>/dev/null | grep -F "$cron_job")
 
 	if [ -n "$existing_cron" ]; then
-		echo -e "${gl_line}────────────────────────────────${gl_bai}"
+		anon_line
 		echo -e "${gl_lv}به روزرسانی خودکار فعال است و اسکریپت هر روز به طور خودکار ساعت 2 صبح به روز می شود!${gl_bai}"
 	fi
 
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "1. به روز کنید اکنون 2. بروزرسانی خودکار را روشن کنید. به روزرسانی خودکار را خاموش کنید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
-	echo "0. به منوی اصلی برگردید"
-	echo -e "${gl_line}────────────────────────────────${gl_bai}"
+	anon_line
+	echo -e "${gl_kjlan}1.${gl_bai} به روز کنید اکنون 2. بروزرسانی خودکار را روشن کنید. به روزرسانی خودکار را خاموش کنید"
+	anon_line
+	echo -e "${gl_hong}0.${gl_bai} به منوی اصلی برگردید"
+	anon_line
 	read -e -p "لطفا انتخاب خود را وارد کنید:" choice
 	case "$choice" in
 		1)
@@ -12112,7 +12128,7 @@ done
 
 k_info() {
 send_stats "k مورد استفاده مرجع فرمان"
-echo "-------------------"
+anon_line
 echo "مقدمه ویدیویی: https://www.bilibili.com/video/bv1ib421e7it؟t=0.1"
 echo "موارد زیر مورد استفاده مرجع فرمان K است:"
 echo "شروع اسکریپت k"

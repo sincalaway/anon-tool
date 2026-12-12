@@ -572,7 +572,95 @@ def apply_v3(t: str) -> str:
     t = t.replace(DUFS_RUM_OLD, DUFS_RUM_NEW)
     return t
 
+SUBMENU_HELPERS = r"""
+# anon-tool: 二级菜单统一样式（标题条 / 细分隔线 / 彩色提示符）
+ANON_W=$(tput cols 2>/dev/null); [[ "$ANON_W" =~ ^[0-9]+$ ]] || ANON_W=80
+(( ANON_W > 72 )) && ANON_W=72; (( ANON_W < 32 )) && ANON_W=32
+printf -v ANON_SEP '%*s' "$ANON_W" ''; ANON_SEP=${ANON_SEP// /─}
+ANON_PS=$'\001\033[1;38;5;81m\002» \001\033[0m\002'
+anon_line() { echo -e "${gl_line}${ANON_SEP}${gl_bai}"; }
+anon_title() {
+	local s plain w pad bar=$'\033[48;5;24m\033[1;38;5;231m'
+	s=$(printf '%b' "$*")
+	plain=$(printf '%s' "$s" | sed 's/\x1b\[[0-9;]*m//g')
+	w=$(printf '%s' "$plain" | wc -L 2>/dev/null); [[ "$w" =~ ^[0-9]+$ ]] || w=${#plain}
+	pad=$(( ANON_W - w - 3 )); (( pad < 1 )) && pad=1
+	s=${s//$'\033[0m'/$'\033[0m'$bar}
+	printf '%s ▍%s%*s\033[0m\n' "$bar" "$s" "$pad" ''
+}
+"""
+
+_SEP_RE = re.compile(r'^([ \t]*)echo (?:-e )?"(?:\$\{gl_[a-z]+\})?(?:-{10,}|─{10,})(?:\$\{gl_[a-z]+\})?"[ \t]*$')
+_PROMPT_RE = re.compile(r'read -e -p "((?:请)?输入你的选择: )"')
+_TITLE_RE = re.compile(r'^([ \t]*)echo (?:-e )?"([^"\\]{1,60})"[ \t]*$')
+
+def _color_nums(m):
+    ind, body = m.group(1), m.group(2)
+    def rep(mm):
+        col = "${gl_hong}" if mm.group(2) == "0." else "${gl_kjlan}"
+        return mm.group(1) + col + mm.group(2) + "${gl_bai}"
+    body = re.sub(r'(^|\s{2,}|\| ?)(\d{1,3}\.)(?=\s)', rep, body)
+    return f'{ind}echo -e "{body}"'
+
+def _realign2(l):
+    # two-column item lines: right column starts at display col 40 (rebranding shifted some)
+    m = re.match(r'^([ \t]*echo -e ")(\$\{gl_kjlan\}\d{1,3}\..*?)(\s+)(\$\{gl_kjlan\}\d{1,3}\..*)("[ \t]*)$', l)
+    if not m or len(re.findall(r'\$\{gl_kjlan\}\d{1,3}\.', l)) != 2:
+        return l
+    left = m.group(2)
+    if re.search(r'\$\{(?!gl_\w+\}|color\d+\})', left) or "\\" in left:
+        return l
+    w = _dw(re.sub(r'\$\{(gl_\w+|color\d+)\}', '', left))
+    return m.group(1) + left + " " * max(2, 40 - w) + m.group(4) + m.group(5)
+
+def apply_submenu_ui(t: str) -> str:
+    if "\nkejilion_sh() {" not in t or "anon_title() {" in t:
+        return t
+    # helpers right after the palette
+    t = t.replace("gl_line='\\033[38;5;239m'\n", "gl_line='\\033[38;5;239m'\n" + SUBMENU_HELPERS, 1)
+    L = t.split("\n")
+    main_s = next((i for i, l in enumerate(L) if l.startswith("kejilion_sh() {")), -1)
+    main_e = next((i for i in range(main_s + 1, len(L)) if L[i] == "}"), -1) if main_s >= 0 else -1
+    # titles: first echo after the `clear` that precedes a choice prompt
+    for i, l in enumerate(L):
+        if not _PROMPT_RE.search(l) or main_s <= i <= main_e:
+            continue
+        j = i
+        while j > max(0, i - 150) and L[j].strip() != "clear":
+            j -= 1
+        if L[j].strip() != "clear":
+            continue
+        k, hops = j + 1, 0
+        while k < i and hops < 8 and not L[k].lstrip().startswith("echo "):
+            k += 1; hops += 1
+        m = _TITLE_RE.match(L[k]) if k < i else None
+        if not m:
+            continue
+        s = m.group(2)
+        if re.match(r'(\$\{gl_\w+\})?\d{1,3}\.', s) or "──" in s or "--" in s or "==" in s:
+            continue
+        if k > 0 and L[k - 1].lstrip().startswith("anon_title "):
+            continue
+        L[k] = f'{m.group(1)}anon_title "{s}"'
+    out = []
+    for i, l in enumerate(L):
+        if main_s <= i <= main_e:
+            out.append(l); continue
+        m = _SEP_RE.match(l)
+        if m:
+            out.append(m.group(1) + "anon_line"); continue
+        m = re.match(r'^([ \t]*)echo "(\d{1,3}\. [^"\\`]*)"[ \t]*$', l)
+        if m:
+            l = _color_nums(m)
+        elif re.match(r'^[ \t]*echo -e "', l):
+            l = l.replace("${gl_kjlan}0.", "${gl_hong}0.")
+            l = _realign2(l)
+        l = _PROMPT_RE.sub(lambda mm: 'read -e -p "${ANON_PS}' + mm.group(1) + '"', l)
+        out.append(l)
+    return "\n".join(out)
+
 def transform_sh(t: str) -> str:
+
     # 1. self-hosted files -> own repo (main branch only; commit-pinned refs stay upstream)
     t = t.replace("raw.githubusercontent.com/kejilion/sh/refs/heads/main/", RAW)
     t = t.replace("raw.githubusercontent.com/kejilion/sh/main/", RAW)
@@ -633,6 +721,8 @@ def transform_sh(t: str) -> str:
     t = apply_v2(t)
     # 14. AllinSSL restart policy, Dufs login
     t = apply_v3(t)
+    # 15. submenus: title bars, adaptive thin lines, colored numbers, » prompt
+    t = apply_submenu_ui(t)
     return t
 
 def main():

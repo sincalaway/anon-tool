@@ -88,6 +88,23 @@ oci_socks_load || fail "load legacy config"
 [ "$OCI_SOCKS_USER" = money ] && [ "${OCI_SOCKS_IPS[1]}" = 10.0.0.6 ] || fail "legacy fields"
 [ -e "$tmp/pwned" ] && fail "config executed code"
 
+# 部署完成后自动出节点：设置密码（两次确认）→ 自动探测公网IP → 输出链接，密码不落盘
+chpasswd() { cat > "$tmp/chpasswd.in"; }
+oci_socks_set_pass socks 0 <<< $'p@ss:1\nwrong\np@ss:1\np@ss:1' >/dev/null || fail "set_pass retry"
+[ "$OCI_SOCKS_PASS" = 'p@ss:1' ] && [ "$(cat "$tmp/chpasswd.in")" = 'socks:p@ss:1' ] || fail "set_pass value"
+oci_socks_set_pass socks 1 <<< '' >/dev/null && [ -z "$OCI_SOCKS_PASS" ] || fail "keep old password"
+OCI_SOCKS_PASS='p@ss:1'
+OCI_SOCKS_CONF="$tmp/auto.conf"; OCI_SOCKS_IFACE=ens3; OCI_SOCKS_USER=socks; OCI_SOCKS_PORT=1080
+OCI_SOCKS_IPS=(10.0.0.13 10.0.0.124); OCI_SOCKS_ALLOW=all; OCI_SOCKS_PUBLIC=""; oci_socks_save
+oci_socks_probe() { case "$1" in 10.0.0.13) echo 129.1.1.1 ;; 10.0.0.124) echo 129.2.2.2 ;; esac; }
+out=$(oci_socks_links auto </dev/null) || fail "auto links"
+grep -qx 'socks5://socks:p%40ss%3A1@129.1.1.1:1080#OCI-SOCKS-1' <<< "$out" || fail "auto socks5 link 1"
+grep -qx 'socks5://socks:p%40ss%3A1@129.2.2.2:1080#OCI-SOCKS-2' <<< "$out" || fail "auto socks5 link 2"
+grep -q "^socks://$(printf 'socks:p@ss:1' | base64 -w0)@129.1.1.1:1080" <<< "$out" || fail "v2rayN link"
+grep -q 'p@ss' "$OCI_SOCKS_CONF" && fail "password written to config"
+grep -qx 'OCI_SOCKS_PUBLIC="10.0.0.13=129.1.1.1 10.0.0.124=129.2.2.2"' "$OCI_SOCKS_CONF" || fail "public map saved"
+unset -f chpasswd oci_socks_probe
+
 # 4. 生成 Dante 配置（有 danted 时做真实校验）
 # 127.0.0.x 在任何机器上都可绑定，便于 danted -V 真实校验
 OCI_SOCKS_DANTE_CONF="$tmp/danted.conf"; OCI_SOCKS_IPS=(127.0.0.2 127.0.0.3); OCI_SOCKS_PORT=1080; OCI_SOCKS_USER=socks

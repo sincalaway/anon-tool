@@ -18170,7 +18170,7 @@ EOF
 }
 
 oci_socks_ensure_user() {
-	local u
+	local u existed=0
 	read -e -p "${ANON_PS}SOCKS5 用户名 [默认: ${OCI_SOCKS_USER:-socks}]: " u
 	u=${u:-${OCI_SOCKS_USER:-socks}}
 	[[ "$u" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || { echo -e "${gl_hong}用户名只能用小写字母、数字、_ 和 -${gl_bai}"; return 1; }
@@ -18178,14 +18178,40 @@ oci_socks_ensure_user() {
 		if [ "$(id -u "$u")" -lt 1000 ] && ! grep -q "^$u:.*nologin" /etc/passwd; then
 			echo -e "${gl_hong}$u 是系统账号，请换一个用户名${gl_bai}"; return 1
 		fi
-		echo -e "${gl_huang}用户 $u 已存在，将沿用${gl_bai}"
+		echo -e "${gl_huang}用户 $u 已存在，将沿用${gl_bai}"; existed=1
 	else
 		useradd -r -M -s /usr/sbin/nologin "$u" || return 1
 		echo -e "${gl_lv}已创建仅用于代理的用户: $u（不能登录SSH）${gl_bai}"
 	fi
 	OCI_SOCKS_USER="$u"
-	echo "请为 $u 设置代理密码："
-	passwd "$u"
+	oci_socks_set_pass "$u" "$existed"
+}
+
+# 读取并设置代理密码；密码只留在内存 OCI_SOCKS_PASS 里用于生成链接，不写入磁盘
+oci_socks_set_pass() {
+	local u="$1" allow_keep="$2" p1 p2 tries=0
+	OCI_SOCKS_PASS=""
+	while :; do
+		if [ "$allow_keep" = 1 ]; then
+			read -r -s -p "设置 $u 的代理密码（不回显，回车沿用原密码）: " p1; echo
+			[ -z "$p1" ] && { echo "沿用原密码"; return 0; }
+		else
+			read -r -s -p "设置 $u 的代理密码（不回显）: " p1; echo
+		fi
+		read -r -s -p "再输入一次: " p2; echo
+		if [ -z "$p1" ]; then
+			echo -e "${gl_hong}密码不能为空${gl_bai}"
+		elif [ "$p1" != "$p2" ]; then
+			echo -e "${gl_hong}两次输入不一致${gl_bai}"
+		else
+			printf '%s:%s\n' "$u" "$p1" | chpasswd || return 1
+			OCI_SOCKS_PASS="$p1"
+			echo -e "${gl_lv}密码已设置${gl_bai}"
+			return 0
+		fi
+		tries=$((tries + 1))
+		[ "$tries" -ge 3 ] && return 1
+	done
 }
 
 oci_socks_write_dante() {
@@ -18370,16 +18396,17 @@ oci_socks_urlencode() {
 }
 
 oci_socks_links() {
+	local mode="${1:-}"
 	oci_socks_load || { echo -e "${gl_hong}请先安装部署${gl_bai}"; return 1; }
-	local ip pub pass enc b64 i=0 name pubs=() input
+	local ip pub pass enc b64 i=0 name pubs=() input=""
 	for ip in "${OCI_SOCKS_IPS[@]}"; do
 		pub=$(printf '%s\n' $OCI_SOCKS_PUBLIC | awk -F= -v k="$ip" '$1==k {print $2; exit}')
 		pubs+=("$pub")
 	done
 	local missing=0
 	for pub in "${pubs[@]}"; do [ -n "$pub" ] || missing=1; done
-	if [ "$missing" = 1 ]; then
-		echo "部分公网IP未知，正在自动探测..."
+	if [ "$missing" = 1 ] || [ "$mode" = auto ]; then
+		echo "正在探测各私网IP的公网出口..."
 		pubs=()
 		for ip in "${OCI_SOCKS_IPS[@]}"; do pubs+=("$(oci_socks_probe "$ip")"); done
 	fi
@@ -18387,13 +18414,20 @@ oci_socks_links() {
 	for ((i = 0; i < ${#OCI_SOCKS_IPS[@]}; i++)); do
 		echo "  ${OCI_SOCKS_IPS[i]} → ${pubs[i]:-未知}"
 	done
-	read -e -p "${ANON_PS}如需手动指定公网IP，按上面顺序输入（空格或逗号分隔，回车沿用）: " input
+	local unknown=0
+	for pub in "${pubs[@]}"; do [ -n "$pub" ] || unknown=1; done
+	if [ "$mode" != auto ] || [ "$unknown" = 1 ]; then
+		read -e -p "${ANON_PS}如需手动指定公网IP，按上面顺序输入（空格或逗号分隔，回车沿用）: " input
+	fi
 	if [ -n "$input" ]; then
 		read -r -a pubs <<< "$(oci_socks_split "$input")"
 		[ ${#pubs[@]} -eq ${#OCI_SOCKS_IPS[@]} ] || { echo -e "${gl_hong}数量不一致${gl_bai}"; return 1; }
 	fi
-	read -r -s -p "请输入代理密码（不回显，仅用于生成链接，不会保存）: " pass; echo
-	[ -n "$pass" ] || { echo "未输入密码"; return 1; }
+	pass="${OCI_SOCKS_PASS:-}"
+	if [ -z "$pass" ]; then
+		read -r -s -p "请输入代理密码（不回显，仅用于生成链接，不会保存）: " pass; echo
+		[ -n "$pass" ] || { echo "未输入密码"; return 1; }
+	fi
 	enc=$(oci_socks_urlencode "$pass")
 	b64=$(printf '%s:%s' "$OCI_SOCKS_USER" "$pass" | base64 -w0)
 	anon_line
@@ -18475,8 +18509,10 @@ oci_socks_install() {
 	read -e -p "${ANON_PS}现在设置系统防火墙放行？(Y/N): " c
 	[[ "$c" =~ ^[Yy]$ ]] && oci_socks_firewall_menu
 	echo
-	read -e -p "${ANON_PS}现在测试各IP出口？(Y/N): " c
-	[[ "$c" =~ ^[Yy]$ ]] && oci_socks_test
+	echo -e "${gl_lv}部署完成，自动生成节点：${gl_bai}"
+	oci_socks_links auto
+	OCI_SOCKS_PASS=""
+	echo "之后可随时用选项 7 重新生成链接，选项 4 检测出口。"
 	return 0
 }
 
@@ -18507,8 +18543,12 @@ oci_socks_reconfigure() {
 oci_socks_passwd() {
 	oci_socks_load || { echo -e "${gl_hong}请先安装部署${gl_bai}"; return 1; }
 	id "$OCI_SOCKS_USER" >/dev/null 2>&1 || { echo -e "${gl_hong}用户 $OCI_SOCKS_USER 不存在${gl_bai}"; return 1; }
-	echo "修改代理用户 $OCI_SOCKS_USER 的密码："
-	passwd "$OCI_SOCKS_USER"
+	oci_socks_set_pass "$OCI_SOCKS_USER" 0 || return 1
+	local c
+	read -e -p "${ANON_PS}用新密码重新生成节点链接？(Y/N): " c
+	[[ "$c" =~ ^[Yy]$ ]] && oci_socks_links auto
+	OCI_SOCKS_PASS=""
+	return 0
 }
 
 oci_socks_uninstall() {

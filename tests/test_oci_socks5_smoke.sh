@@ -38,6 +38,8 @@ grep -qE '(^|[^_A-Z])OCI_SOCKS_' "$main_wo_block" && fail "OCI_SOCKS_ variables 
 grep -qE '^[[:space:]]*set -e' "$tmp/block.sh" && fail "module must not enable set -e"
 grep -qE '(^|[;&|[:space:]])install -m' "$tmp/block.sh" && fail "module must not call coreutils install (shadowed by script function)"
 grep -qE '^[[:space:]]*umask ' "$tmp/block.sh" && fail "module must not change the shell umask globally"
+# 主脚本的 systemctl()/restart()/status()/enable() 是只传两个参数的包装，模块必须走 oci_socks_systemctl
+grep -vE '^[[:space:]]*#' "$tmp/block.sh" | sed -E 's/oci_socks_systemctl [a-z-]+//g' | grep -E '(^|[;&|[:space:](])(systemctl|restart|status|enable)[[:space:]]' | grep -vE 'command systemctl|ufw status' && fail "module calls a shadowed systemctl/restart/status/enable"
 
 # 3. 加载模块（用桩函数替代主脚本依赖）并测试纯函数
 gl_hong=''; gl_lv=''; gl_huang=''; gl_bai=''; gl_kjlan=''; gl_hui=''; ANON_PS='> '
@@ -48,6 +50,11 @@ set +u
 source "$tmp/block.sh"
 set -u
 
+mkdir -p "$tmp/bin"; printf '#!/bin/sh\necho "$#:$*"\n' > "$tmp/bin/systemctl"; chmod +x "$tmp/bin/systemctl"
+systemctl() { /bin/false; }   # 模拟主脚本的两参数包装
+[ "$(PATH="$tmp/bin:$PATH" oci_socks_systemctl is-active --quiet danted)" = "3:is-active --quiet danted" ] || fail "systemctl wrapper args"
+[ "$(PATH="$tmp/bin:$PATH" oci_socks_systemctl daemon-reload)" = "1:daemon-reload" ] || fail "daemon-reload args"
+unset -f systemctl
 for ip in 10.0.0.2 192.168.1.255 0.0.0.0; do oci_socks_is_ipv4 "$ip" || fail "ipv4 rejected $ip"; done
 for ip in 256.0.0.1 10.0.0 a.b.c.d "10.0.0.1 "; do oci_socks_is_ipv4 "$ip" && fail "ipv4 accepted $ip"; done
 oci_socks_is_port 1080 || fail "port 1080"
@@ -101,8 +108,8 @@ grep -qE '^[[:space:]]+user: socks$' "$OCI_SOCKS_DANTE_CONF" || fail "user restr
 cat > "$tmp/menu.sh" <<'EOS'
 gl_hong=''; gl_lv=''; gl_huang=''; gl_bai=''; gl_kjlan=''; gl_hui=''; ANON_PS='> '
 anon_line(){ :; }; anon_title(){ :; }; anon_items(){ :; }; send_stats(){ :; }; root_use(){ :; }
-clear(){ echo CLEAR; }; break_end(){ :; }; systemctl(){ return 1; }
-source "$1"; oci_socks_menu
+clear(){ echo CLEAR; }; break_end(){ :; }
+source "$1"; oci_socks_systemctl(){ return 1; }; oci_socks_menu
 EOS
 n=$(timeout 3 bash "$tmp/menu.sh" "$tmp/block.sh" </dev/null | grep -c CLEAR) || fail "menu loops on EOF"
 [ "$n" -le 1 ] || fail "menu redraws on EOF ($n)"

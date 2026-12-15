@@ -18131,6 +18131,11 @@ oci_socks_write_netplan() {
 	echo -e "${gl_lv}已写入 $OCI_SOCKS_NETPLAN（重启后自动生效，IP 已临时添加无需立即应用）${gl_bai}"
 }
 
+# 主脚本的 systemctl() 包装只传两个参数（daemon-reload、is-active --quiet 等会出错），这里直接调用系统命令
+oci_socks_systemctl() {
+	command systemctl "$@"
+}
+
 oci_socks_apt() {
 	DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get -o Dpkg::Use-Pty=0 -o Dpkg::Progress-Fancy=0 "$@" </dev/null
 }
@@ -18161,7 +18166,7 @@ Wants=network-online.target
 Restart=on-failure
 RestartSec=5
 EOF
-	systemctl daemon-reload
+	oci_socks_systemctl daemon-reload
 }
 
 oci_socks_ensure_user() {
@@ -18228,10 +18233,10 @@ EOF
 }
 
 oci_socks_restart() {
-	systemctl enable danted >/dev/null 2>&1
-	systemctl restart danted
+	oci_socks_systemctl enable danted >/dev/null 2>&1
+	oci_socks_systemctl restart danted
 	sleep 1
-	if systemctl is-active --quiet danted; then
+	if oci_socks_systemctl is-active --quiet danted; then
 		echo -e "${gl_lv}Dante 已运行${gl_bai}"
 	else
 		echo -e "${gl_hong}Dante 启动失败，最近日志：${gl_bai}"
@@ -18420,7 +18425,7 @@ oci_socks_links() {
 }
 
 oci_socks_status() {
-	if systemctl is-active --quiet danted 2>/dev/null; then
+	if oci_socks_systemctl is-active --quiet danted 2>/dev/null; then
 		echo -e "服务状态: ${gl_lv}运行中${gl_bai}"
 	else
 		echo -e "服务状态: ${gl_hong}未运行${gl_bai}"
@@ -18448,7 +18453,7 @@ oci_socks_install() {
 	local c
 	read -e -p "${ANON_PS}控制台已完成？(Y/N): " c
 	[[ "$c" =~ ^[Yy]$ ]] || { echo "已取消"; return 0; }
-	if [ -f "$OCI_SOCKS_DANTE_CONF" ] && ! grep -q "anon-tool: 甲骨文多IP SOCKS5" "$OCI_SOCKS_DANTE_CONF" && systemctl is-active --quiet danted 2>/dev/null; then
+	if [ -f "$OCI_SOCKS_DANTE_CONF" ] && ! grep -q "anon-tool: 甲骨文多IP SOCKS5" "$OCI_SOCKS_DANTE_CONF" && oci_socks_systemctl is-active --quiet danted 2>/dev/null; then
 		echo -e "${gl_huang}检测到其他方式部署的 Dante 正在运行，继续会接管它（原配置会备份）。${gl_bai}"
 		read -e -p "${ANON_PS}继续？(Y/N): " c
 		[[ "$c" =~ ^[Yy]$ ]] || return 0
@@ -18511,7 +18516,7 @@ oci_socks_uninstall() {
 	read -e -p "${ANON_PS}确定卸载 socks5一键部署？(Y/N): " c
 	[[ "$c" =~ ^[Yy]$ ]] || return 0
 	oci_socks_load >/dev/null 2>&1   # 先读配置，再删文件
-	systemctl disable --now danted >/dev/null 2>&1
+	oci_socks_systemctl disable --now danted >/dev/null 2>&1
 	oci_socks_fw_remove
 	command -v iptables >/dev/null 2>&1 && save_iptables_rules
 	read -e -p "${ANON_PS}同时移除系统里的辅助私网IP？(Y/N): " c
@@ -18534,7 +18539,7 @@ oci_socks_uninstall() {
 	oci_socks_apt purge -y dante-server >/dev/null 2>&1
 	rm -f "$OCI_SOCKS_DROPIN" "$OCI_SOCKS_CONF" "$OCI_SOCKS_LEGACY_CONF"
 	grep -q "anon-tool: 甲骨文多IP SOCKS5" "$OCI_SOCKS_DANTE_CONF" 2>/dev/null && rm -f "$OCI_SOCKS_DANTE_CONF"
-	systemctl daemon-reload
+	oci_socks_systemctl daemon-reload
 	send_stats "socks5一键部署 卸载"
 	echo -e "${gl_lv}已卸载${gl_bai}"
 }
@@ -18546,7 +18551,7 @@ oci_socks_menu() {
 		clear
 		send_stats "socks5一键部署"
 		anon_title "socks5一键部署（甲骨文多IP出口 · Dante）"
-		if systemctl is-active --quiet danted 2>/dev/null && oci_socks_load; then
+		if oci_socks_systemctl is-active --quiet danted 2>/dev/null && oci_socks_load; then
 			echo -e "状态: ${gl_lv}运行中${gl_bai}  端口 ${OCI_SOCKS_PORT}  出口 ${#OCI_SOCKS_IPS[@]} 个"
 		else
 			echo -e "状态: ${gl_hui}未部署或未运行${gl_bai}"

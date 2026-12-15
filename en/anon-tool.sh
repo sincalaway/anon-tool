@@ -17,6 +17,17 @@ ANON_COLS=$(tput cols 2>/dev/null); [[ "$ANON_COLS" =~ ^[0-9]+$ ]] || ANON_COLS=
 if (( ANON_COLS >= 76 )); then ANON_W=68; elif (( ANON_COLS >= 50 )); then ANON_W=48; else ANON_W=36; fi
 printf -v ANON_SEP '%*s' "$ANON_W" ''; ANON_SEP=${ANON_SEP// /─}
 ANON_PS=$'\001\033[1;38;5;81m\002» \001\033[0m\002'
+# 终端防卡死：关闭 XON/XOFF 流控（误按 Ctrl+S 会冻结输出，表现为"按任意键/回车都没反应、只能 Ctrl+C"），
+# 并在外部脚本前后恢复终端、丢弃残留按键。stty 设置作用于整个终端，子脚本（第三方一键脚本）同样生效。
+anon_tty_reset() {
+	[ -t 0 ] || return 0
+	stty sane -ixon 2>/dev/null
+	[ "${1:-}" = "keep" ] && return 0
+	local junk
+	while read -r -s -t 0.05 -n 256 junk 2>/dev/null; do :; done
+	return 0
+}
+[ -t 0 ] && stty -ixon 2>/dev/null
 ANON_BGS=(24 22 54 94 30 89 58 130 60 124 25 64)
 anon_line() { echo -e "${gl_line}${ANON_SEP}${gl_bai}"; }
 anon_dw() {
@@ -2149,6 +2160,7 @@ break_end() {
 		  echo -e "${gl_hong}操作失败，请检查上方错误${gl_bai}"
 	  fi
 	  echo "按任意键继续..."
+	  anon_tty_reset
 	  read -n 1 -s -r -p "" || exit 0
 	  echo ""
 	  clear
@@ -18142,10 +18154,7 @@ oci_socks_apt() {
 
 # 外部命令把终端改成非规范/非阻塞模式时恢复，并丢弃残留按键
 oci_socks_tty_reset() {
-	[ -t 0 ] || return 0
-	stty sane 2>/dev/null
-	local junk
-	while read -r -s -t 0.05 -n 256 junk 2>/dev/null; do :; done
+	anon_tty_reset 2>/dev/null
 	return 0
 }
 
@@ -37398,11 +37407,11 @@ node_script_action() {
 	  anon_line
 	  read -e -p "${ANON_PS}请输入你的选择: " node_choice
 	  case $node_choice in
-		1) clear ; send_stats "${name}安装" ; install $dep ; eval "$install_cmd" ;;
+		1) clear ; send_stats "${name}安装" ; install $dep ; anon_tty_reset ; eval "$install_cmd" ; anon_tty_reset keep ;;
 		2) clear
 		   read -e -p "${ANON_PS}确定卸载 ${name} 吗？(y/N): " node_confirm
 		   case "$node_confirm" in
-			 [Yy]) send_stats "${name}卸载" ; install $dep ; eval "$uninstall_cmd" ;;
+			 [Yy]) send_stats "${name}卸载" ; install $dep ; anon_tty_reset ; eval "$uninstall_cmd" ; anon_tty_reset keep ;;
 			 *) echo "已取消" ;;
 		   esac
 		   ;;

@@ -97,4 +97,14 @@ grep -qx 'external: 127.0.0.2' "$OCI_SOCKS_DANTE_CONF" || fail "external line"
 grep -qx 'external.rotation: same-same' "$OCI_SOCKS_DANTE_CONF" || fail "rotation"
 grep -qE '^[[:space:]]+user: socks$' "$OCI_SOCKS_DANTE_CONF" || fail "user restriction"
 
+# 5. 子菜单读到 EOF 时应退出，不能空转刷屏
+cat > "$tmp/menu.sh" <<'EOS'
+gl_hong=''; gl_lv=''; gl_huang=''; gl_bai=''; gl_kjlan=''; gl_hui=''; ANON_PS='> '
+anon_line(){ :; }; anon_title(){ :; }; anon_items(){ :; }; send_stats(){ :; }; root_use(){ :; }
+clear(){ echo CLEAR; }; break_end(){ :; }; systemctl(){ return 1; }
+source "$1"; oci_socks_menu
+EOS
+n=$(timeout 3 bash "$tmp/menu.sh" "$tmp/block.sh" </dev/null | grep -c CLEAR) || fail "menu loops on EOF"
+[ "$n" -le 1 ] || fail "menu redraws on EOF ($n)"
+
 echo "PASS: socks5一键部署 module smoke test"

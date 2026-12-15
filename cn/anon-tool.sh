@@ -18171,9 +18171,23 @@ oci_socks_write_netplan() {
 	echo -e "${gl_lv}已写入 $OCI_SOCKS_NETPLAN（重启后自动生效，IP 已临时添加无需立即应用）${gl_bai}"
 }
 
+oci_socks_apt() {
+	DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get -o Dpkg::Use-Pty=0 -o Dpkg::Progress-Fancy=0 "$@" </dev/null
+}
+
+# 外部命令把终端改成非规范/非阻塞模式时恢复，并丢弃残留按键
+oci_socks_tty_reset() {
+	[ -t 0 ] || return 0
+	stty sane 2>/dev/null
+	local junk
+	while read -r -s -t 0.05 -n 256 junk 2>/dev/null; do :; done
+	return 0
+}
+
 oci_socks_install_pkg() {
 	if ! command -v danted >/dev/null 2>&1; then
-		apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get install -y dante-server || return 1
+		# </dev/null：apt/dpkg 不碰终端输入，避免装完后菜单读不到键盘
+		oci_socks_apt update -y && oci_socks_apt install -y dante-server || return 1
 	fi
 	command -v curl >/dev/null 2>&1 || install curl
 	# 等网络就绪再启动，启动失败自动重试（辅助IP晚于服务启动时常见）
@@ -18557,7 +18571,7 @@ oci_socks_uninstall() {
 		read -e -p "${ANON_PS}删除代理用户 $OCI_SOCKS_USER？(Y/N): " c
 		[[ "$c" =~ ^[Yy]$ ]] && userdel "$OCI_SOCKS_USER" 2>/dev/null && echo "已删除用户"
 	fi
-	DEBIAN_FRONTEND=noninteractive apt-get purge -y dante-server >/dev/null 2>&1
+	oci_socks_apt purge -y dante-server >/dev/null 2>&1
 	rm -f "$OCI_SOCKS_DROPIN" "$OCI_SOCKS_CONF" "$OCI_SOCKS_LEGACY_CONF"
 	grep -q "anon-tool: 甲骨文多IP SOCKS5" "$OCI_SOCKS_DANTE_CONF" 2>/dev/null && rm -f "$OCI_SOCKS_DANTE_CONF"
 	systemctl daemon-reload
@@ -18584,7 +18598,11 @@ oci_socks_menu() {
 		anon_line
 		anon_items "${gl_hong}0." "返回上一级"
 		anon_line
-		read -e -p "${ANON_PS}请输入你的选择: " sub
+		oci_socks_tty_reset
+		# 读不到输入（EOF/终端异常）时退出本菜单，避免空转刷屏
+		if ! read -e -p "${ANON_PS}请输入你的选择: " sub; then
+			echo; return 0
+		fi
 		case "$sub" in
 			1) clear; oci_socks_install ;;
 			2) clear; oci_socks_status ;;

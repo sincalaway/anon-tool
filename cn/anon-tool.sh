@@ -18068,6 +18068,15 @@ EOF
 	return 0
 }
 
+oci_socks_split() {
+	# 把逗号、中文逗号、顿号、分号统一成空格，方便粘贴
+	local s="$*"
+	local -a parts
+	s=${s//,/ }; s=${s//，/ }; s=${s//、/ }; s=${s//;/ }; s=${s//；/ }
+	read -r -a parts <<< "$s"
+	echo "${parts[*]}"
+}
+
 oci_socks_select_ips() {
 	local ip all primary
 	primary=$(oci_socks_primary_ip)
@@ -18078,16 +18087,27 @@ oci_socks_select_ips() {
 		if [ "$ip" = "$primary" ]; then echo "  - $ip（主IP）"; else echo "  - $ip"; fi
 	done < <(oci_socks_iface_ips)
 	anon_line
-	echo "请输入要作为出口的私网IP（空格分隔，可包含主IP；控制台新加但系统里还没有的辅助IP也直接填）"
-	read -e -p "${ANON_PS}私网IP: " all
-	OCI_SOCKS_IPS=()
-	for ip in $all; do
-		if ! oci_socks_is_ipv4 "$ip"; then
-			echo -e "${gl_hong}无效IP: $ip${gl_bai}"; return 1
+	echo "请输入要作为出口的私网IP（空格或逗号分隔，可包含主IP；控制台新加但系统里还没有的辅助IP也直接填）"
+	local bad tries=0
+	while :; do
+		read -e -p "${ANON_PS}私网IP: " all
+		all=$(oci_socks_split "$all")
+		OCI_SOCKS_IPS=(); bad=""
+		for ip in $all; do
+			if ! oci_socks_is_ipv4 "$ip"; then bad="$bad $ip"; continue; fi
+			[[ " ${OCI_SOCKS_IPS[*]} " == *" $ip "* ]] || OCI_SOCKS_IPS+=("$ip")
+		done
+		if [ -n "$bad" ]; then
+			echo -e "${gl_hong}无效IP:${bad}${gl_bai}"
+		elif [ ${#OCI_SOCKS_IPS[@]} -lt 1 ]; then
+			echo -e "${gl_hong}至少需要一个IP${gl_bai}"
+		else
+			return 0
 		fi
-		[[ " ${OCI_SOCKS_IPS[*]} " == *" $ip "* ]] || OCI_SOCKS_IPS+=("$ip")
+		tries=$((tries + 1))
+		[ "$tries" -ge 3 ] && return 1
+		echo "请重新输入，例如：10.0.0.13 10.0.0.124 10.0.0.120"
 	done
-	[ ${#OCI_SOCKS_IPS[@]} -ge 1 ] || { echo -e "${gl_hong}至少需要一个IP${gl_bai}"; return 1; }
 }
 
 oci_socks_read_port() {
@@ -18297,7 +18317,8 @@ oci_socks_firewall_menu() {
 	read -e -p "${ANON_PS}请选择: " c
 	case "$c" in
 		1)
-			read -e -p "${ANON_PS}允许访问的客户端IP或网段（空格分隔）: " ips
+			read -e -p "${ANON_PS}允许访问的客户端IP或网段（空格或逗号分隔）: " ips
+			ips=$(oci_socks_split "$ips")
 			for ip in $ips; do
 				oci_socks_is_ipv4 "${ip%/*}" || { echo -e "${gl_hong}无效: $ip${gl_bai}"; return 1; }
 			done
@@ -18387,9 +18408,9 @@ oci_socks_links() {
 	for ((i = 0; i < ${#OCI_SOCKS_IPS[@]}; i++)); do
 		echo "  ${OCI_SOCKS_IPS[i]} → ${pubs[i]:-未知}"
 	done
-	read -e -p "${ANON_PS}如需手动指定公网IP，按上面顺序输入（空格分隔，回车沿用）: " input
+	read -e -p "${ANON_PS}如需手动指定公网IP，按上面顺序输入（空格或逗号分隔，回车沿用）: " input
 	if [ -n "$input" ]; then
-		read -r -a pubs <<< "$input"
+		read -r -a pubs <<< "$(oci_socks_split "$input")"
 		[ ${#pubs[@]} -eq ${#OCI_SOCKS_IPS[@]} ] || { echo -e "${gl_hong}数量不一致${gl_bai}"; return 1; }
 	fi
 	read -r -s -p "请输入代理密码（不回显，仅用于生成链接，不会保存）: " pass; echo

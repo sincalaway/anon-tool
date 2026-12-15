@@ -54,6 +54,16 @@ oci_socks_is_port 1080 || fail "port 1080"
 for p in 0 65536 abc; do oci_socks_is_port "$p" && fail "port accepted $p"; done
 [ "$(oci_socks_urlencode 'p@ss:w/d#中 x')" = 'p%40ss%3Aw%2Fd%23%E4%B8%AD%20x' ] || fail "urlencode"
 
+# 输入兼容逗号/中文逗号/顿号/分号；选 IP 时输错可重输
+[ "$(oci_socks_split '10.0.0.13,10.0.0.124，10.0.0.120、10.0.0.5; 10.0.0.6')" = "10.0.0.13 10.0.0.124 10.0.0.120 10.0.0.5 10.0.0.6" ] || fail "split"
+[ "$(oci_socks_split '*')" = '*' ] || fail "split globbed"
+oci_socks_primary_ip() { echo 10.0.0.193; }; oci_socks_iface_ips() { echo 10.0.0.193; }; OCI_SOCKS_IFACE=ens3
+oci_socks_select_ips >/dev/null <<< '10.0.0.13,10.0.0.124,10.0.0.120' || fail "comma ip input"
+[ "${OCI_SOCKS_IPS[*]}" = "10.0.0.13 10.0.0.124 10.0.0.120" ] || fail "comma ip parse"
+oci_socks_select_ips >/dev/null <<< $'10.0.0.999\n10.0.0.13 10.0.0.13' || fail "retry after invalid ip"
+[ "${OCI_SOCKS_IPS[*]}" = "10.0.0.13" ] || fail "retry/dedupe"
+oci_socks_select_ips >/dev/null <<< $'x\ny\nz' && fail "should give up after 3 tries"
+
 # 配置读写往返，权限 600，不执行配置中的命令
 OCI_SOCKS_CONF="$tmp/new.conf"; OCI_SOCKS_LEGACY_CONF="$tmp/legacy.conf"
 OCI_SOCKS_IFACE=ens3; OCI_SOCKS_USER=socks; OCI_SOCKS_PORT=2080

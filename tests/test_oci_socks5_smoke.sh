@@ -1,0 +1,90 @@
+#!/bin/bash
+# socks5一键部署（菜单 9 → 8）冒烟测试：语法、菜单接线、命名冲突、配置读写、Dante 配置校验
+# 用法：bash tests/test_oci_socks5_smoke.sh   （设置 DANTED=/path/to/danted 可额外校验生成的 Dante 配置）
+set -euo pipefail
+
+project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+scripts=(anon-tool.sh cn/anon-tool.sh en/anon-tool.sh jp/anon-tool.sh kr/anon-tool.sh tw/anon-tool.sh)
+start_marker='^# ==================== anon-tool: socks5一键部署'
+end_marker='^# ==================== anon-tool: 甲骨文多IP SOCKS5 出口 结束'
+tmp="$(mktemp -d)"
+trap 'rm -rf -- "$tmp"' EXIT
+
+fail() { echo "FAIL: $*" >&2; exit 1; }
+
+extract_block() { awk -v s="$start_marker" -v e="$end_marker" '$0 ~ s {p=1} p {print} $0 ~ e {exit}' "$1"; }
+
+# 1. 语法 + 菜单接线 + 各语言版本模块一致
+extract_block "$project_root/anon-tool.sh" > "$tmp/block.sh"
+[ -s "$tmp/block.sh" ] || fail "module block not found"
+for f in "${scripts[@]}"; do
+	path="$project_root/$f"
+	bash -n "$path" || fail "syntax $f"
+	grep -qF '"${gl_kjlan}8." "socks5一键部署 ${gl_huang}★${gl_bai}"' "$path" || fail "menu item missing in $f"
+	grep -qE '^[[:space:]]+oci_socks_menu$' "$path" || fail "menu dispatch missing in $f"
+	extract_block "$path" | cmp -s - "$tmp/block.sh" || fail "module differs in $f"
+	# 每个 oci_socks_ 函数只定义一次
+	dup=$(grep -oE '^oci_socks_[a-z_]+\(\)' "$path" | sort | uniq -d)
+	[ -z "$dup" ] || fail "duplicate functions in $f: $dup"
+done
+
+# 2. 模块里定义的函数名不得与主脚本其他函数重名；不得覆盖主脚本已有的全局变量
+main_wo_block="$tmp/main.sh"
+awk -v s="$start_marker" -v e="$end_marker" '$0 ~ s {skip=1} !skip {print} $0 ~ e {skip=0}' "$project_root/anon-tool.sh" > "$main_wo_block"
+while read -r fn; do
+	grep -qE "^[[:space:]]*(function[[:space:]]+)?${fn}[[:space:]]*\(\)" "$main_wo_block" && fail "function name collision: $fn"
+done < <(grep -oE '^[a-z_]+\(\)' "$tmp/block.sh" | tr -d '()')
+grep -qE '(^|[^_A-Z])OCI_SOCKS_' "$main_wo_block" && fail "OCI_SOCKS_ variables used outside module"
+grep -qE '^[[:space:]]*set -e' "$tmp/block.sh" && fail "module must not enable set -e"
+grep -qE '(^|[;&|[:space:]])install -m' "$tmp/block.sh" && fail "module must not call coreutils install (shadowed by script function)"
+grep -qE '^[[:space:]]*umask ' "$tmp/block.sh" && fail "module must not change the shell umask globally"
+
+# 3. 加载模块（用桩函数替代主脚本依赖）并测试纯函数
+gl_hong=''; gl_lv=''; gl_huang=''; gl_bai=''; gl_kjlan=''; gl_hui=''; ANON_PS='> '
+anon_line() { :; }; anon_title() { :; }; anon_items() { :; }
+send_stats() { :; }; install() { :; }; save_iptables_rules() { :; }; root_use() { :; }
+set +u
+# shellcheck disable=SC1090
+source "$tmp/block.sh"
+set -u
+
+for ip in 10.0.0.2 192.168.1.255 0.0.0.0; do oci_socks_is_ipv4 "$ip" || fail "ipv4 rejected $ip"; done
+for ip in 256.0.0.1 10.0.0 a.b.c.d "10.0.0.1 "; do oci_socks_is_ipv4 "$ip" && fail "ipv4 accepted $ip"; done
+oci_socks_is_port 1080 || fail "port 1080"
+for p in 0 65536 abc; do oci_socks_is_port "$p" && fail "port accepted $p"; done
+[ "$(oci_socks_urlencode 'p@ss:w/d#中 x')" = 'p%40ss%3Aw%2Fd%23%E4%B8%AD%20x' ] || fail "urlencode"
+
+# 配置读写往返，权限 600，不执行配置中的命令
+OCI_SOCKS_CONF="$tmp/new.conf"; OCI_SOCKS_LEGACY_CONF="$tmp/legacy.conf"
+OCI_SOCKS_IFACE=ens3; OCI_SOCKS_USER=socks; OCI_SOCKS_PORT=2080
+OCI_SOCKS_IPS=(10.0.0.2 10.0.0.3); OCI_SOCKS_ALLOW="1.2.3.4 5.6.7.0/24"; OCI_SOCKS_PUBLIC="10.0.0.2=1.1.1.1"
+oci_socks_save
+[ "$(stat -c %a "$OCI_SOCKS_CONF")" = 600 ] || fail "config mode"
+OCI_SOCKS_IPS=(); OCI_SOCKS_PORT=""; OCI_SOCKS_ALLOW=""
+oci_socks_load || fail "load new config"
+[ "${OCI_SOCKS_IPS[*]}" = "10.0.0.2 10.0.0.3" ] && [ "$OCI_SOCKS_PORT" = 2080 ] && [ "$OCI_SOCKS_ALLOW" = "1.2.3.4 5.6.7.0/24" ] || fail "config roundtrip"
+
+# 兼容原独立脚本的旧配置格式
+rm -f "$OCI_SOCKS_CONF"
+printf 'IFACE=ens3\nSOCKS_USER=money\nPORT=1080\nPRIVATE_IPS="10.0.0.5 10.0.0.6"\nX=$(touch %s/pwned)\n' "$tmp" > "$OCI_SOCKS_LEGACY_CONF"
+oci_socks_load || fail "load legacy config"
+[ "$OCI_SOCKS_USER" = money ] && [ "${OCI_SOCKS_IPS[1]}" = 10.0.0.6 ] || fail "legacy fields"
+[ -e "$tmp/pwned" ] && fail "config executed code"
+
+# 4. 生成 Dante 配置（有 danted 时做真实校验）
+# 127.0.0.x 在任何机器上都可绑定，便于 danted -V 真实校验
+OCI_SOCKS_DANTE_CONF="$tmp/danted.conf"; OCI_SOCKS_IPS=(127.0.0.2 127.0.0.3); OCI_SOCKS_PORT=1080; OCI_SOCKS_USER=socks
+if [ -n "${DANTED:-}" ] && [ -x "$DANTED" ]; then
+	danted() { "$DANTED" "$@"; }
+	oci_socks_write_dante >/dev/null || fail "dante config rejected by danted"
+else
+	danted() { return 0; }
+	oci_socks_write_dante >/dev/null || fail "write dante config"
+	echo "SKIP: danted not available, config syntax not verified by Dante"
+fi
+grep -qx 'internal: 127.0.0.3 port = 1080' "$OCI_SOCKS_DANTE_CONF" || fail "internal line"
+grep -qx 'external: 127.0.0.2' "$OCI_SOCKS_DANTE_CONF" || fail "external line"
+grep -qx 'external.rotation: same-same' "$OCI_SOCKS_DANTE_CONF" || fail "rotation"
+grep -qE '^[[:space:]]+user: socks$' "$OCI_SOCKS_DANTE_CONF" || fail "user restriction"
+
+echo "PASS: socks5一键部署 module smoke test"

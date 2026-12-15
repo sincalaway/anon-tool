@@ -17974,6 +17974,614 @@ oracle_open_firewall() {
 	echo "源 CIDR 0.0.0.0/0，IP 协议 所有协议；需要 IPv6 再加一条 ::/0"
 }
 
+# ==================== anon-tool: socks5一键部署（甲骨文多IP出口 · Dante） ====================
+# 每个辅助私网IP独立监听，从哪个IP进就从哪个IP出（external.rotation same-same）。
+# 所有函数与文件均使用 oci_socks_ / anon-oci-socks 前缀，避免与脚本内其他功能冲突。
+OCI_SOCKS_CONF="/etc/anon-oci-socks5.conf"
+OCI_SOCKS_LEGACY_CONF="/etc/oci-dante-socks5.conf"
+OCI_SOCKS_DANTE_CONF="/etc/danted.conf"
+OCI_SOCKS_NETPLAN="/etc/netplan/60-anon-oci-secondary-ips.yaml"
+OCI_SOCKS_DROPIN="/etc/systemd/system/danted.service.d/anon-oci-socks.conf"
+OCI_SOCKS_TAG="anon-oci-socks"
+
+oci_socks_is_ipv4() {
+	local ip="$1" IFS=. part
+	[[ "$ip" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || return 1
+	for part in $ip; do
+		[ "$part" -le 255 ] 2>/dev/null || return 1
+	done
+	return 0
+}
+
+oci_socks_is_port() {
+	[[ "$1" =~ ^[0-9]+$ ]] && [ "$1" -ge 1 ] && [ "$1" -le 65535 ]
+}
+
+oci_socks_supported() {
+	if ! command -v apt-get >/dev/null 2>&1 || ! command -v netplan >/dev/null 2>&1; then
+		echo -e "${gl_hong}该功能仅支持 Ubuntu（apt + netplan），例如甲骨文 Ubuntu 22.04 / 24.04 镜像。${gl_bai}"
+		echo "Oracle Linux / CentOS 镜像请在控制台为实例添加辅助IP后，手动配置 NetworkManager。"
+		return 1
+	fi
+	return 0
+}
+
+oci_socks_detect_iface() {
+	OCI_SOCKS_IFACE=$(ip -4 route show default 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="dev"){print $(i+1); exit}}')
+	if [ -z "$OCI_SOCKS_IFACE" ]; then
+		read -e -p "${ANON_PS}未检测到默认网卡，请手动输入（如 ens3）: " OCI_SOCKS_IFACE
+	fi
+	ip link show dev "$OCI_SOCKS_IFACE" >/dev/null 2>&1 || { echo -e "${gl_hong}网卡 $OCI_SOCKS_IFACE 不存在${gl_bai}"; return 1; }
+}
+
+# 主IP（DHCP 获得）的子网前缀，辅助IP沿用同一前缀
+oci_socks_prefix() {
+	local p
+	p=$(ip -4 -o addr show dev "$OCI_SOCKS_IFACE" 2>/dev/null | awk '/dynamic/ {split($4,a,"/"); print a[2]; exit}')
+	[ -z "$p" ] && p=$(ip -4 -o addr show dev "$OCI_SOCKS_IFACE" 2>/dev/null | awk '{split($4,a,"/"); print a[2]; exit}')
+	echo "${p:-24}"
+}
+
+oci_socks_primary_ip() {
+	ip -4 -o addr show dev "$OCI_SOCKS_IFACE" 2>/dev/null | awk '/dynamic/ {split($4,a,"/"); print a[1]; exit}'
+}
+
+oci_socks_iface_ips() {
+	ip -4 -o addr show dev "$OCI_SOCKS_IFACE" 2>/dev/null | awk '{split($4,a,"/"); print a[1]}'
+}
+
+oci_socks_load() {
+	local f="$OCI_SOCKS_CONF"
+	[ -f "$f" ] || f="$OCI_SOCKS_LEGACY_CONF"
+	[ -f "$f" ] || return 1
+	# 只读取已知键，不直接 source，避免执行配置里的任意命令
+	local key val
+	OCI_SOCKS_IFACE=""; OCI_SOCKS_USER=""; OCI_SOCKS_PORT=""; OCI_SOCKS_ALLOW=""; OCI_SOCKS_PUBLIC=""
+	OCI_SOCKS_IPS=()
+	while IFS='=' read -r key val; do
+		val="${val%\"}"; val="${val#\"}"
+		case "$key" in
+			IFACE|OCI_SOCKS_IFACE) OCI_SOCKS_IFACE="$val" ;;
+			SOCKS_USER|OCI_SOCKS_USER) OCI_SOCKS_USER="$val" ;;
+			PORT|OCI_SOCKS_PORT) OCI_SOCKS_PORT="$val" ;;
+			PRIVATE_IPS|OCI_SOCKS_IPS) read -r -a OCI_SOCKS_IPS <<< "$val" ;;
+			OCI_SOCKS_ALLOW) OCI_SOCKS_ALLOW="$val" ;;
+			OCI_SOCKS_PUBLIC) OCI_SOCKS_PUBLIC="$val" ;;
+		esac
+	done < "$f"
+	[ -n "$OCI_SOCKS_USER" ] && [ ${#OCI_SOCKS_IPS[@]} -gt 0 ] || return 1
+	OCI_SOCKS_PORT=${OCI_SOCKS_PORT:-1080}
+	return 0
+}
+
+oci_socks_save() {
+	( umask 077; cat > "$OCI_SOCKS_CONF" ) <<EOF
+OCI_SOCKS_IFACE="$OCI_SOCKS_IFACE"
+OCI_SOCKS_USER="$OCI_SOCKS_USER"
+OCI_SOCKS_PORT="$OCI_SOCKS_PORT"
+OCI_SOCKS_IPS="${OCI_SOCKS_IPS[*]}"
+OCI_SOCKS_ALLOW="$OCI_SOCKS_ALLOW"
+OCI_SOCKS_PUBLIC="$OCI_SOCKS_PUBLIC"
+EOF
+	chmod 600 "$OCI_SOCKS_CONF"
+	[ -f "$OCI_SOCKS_LEGACY_CONF" ] && rm -f "$OCI_SOCKS_LEGACY_CONF"
+	return 0
+}
+
+oci_socks_select_ips() {
+	local ip all primary
+	primary=$(oci_socks_primary_ip)
+	echo -e "${gl_huang}网卡 ${gl_lv}$OCI_SOCKS_IFACE${gl_huang} 当前的IPv4：${gl_bai}"
+	anon_line
+	while read -r ip; do
+		[ -z "$ip" ] && continue
+		if [ "$ip" = "$primary" ]; then echo "  - $ip（主IP）"; else echo "  - $ip"; fi
+	done < <(oci_socks_iface_ips)
+	anon_line
+	echo "请输入要作为出口的私网IP（空格分隔，可包含主IP；控制台新加但系统里还没有的辅助IP也直接填）"
+	read -e -p "${ANON_PS}私网IP: " all
+	OCI_SOCKS_IPS=()
+	for ip in $all; do
+		if ! oci_socks_is_ipv4 "$ip"; then
+			echo -e "${gl_hong}无效IP: $ip${gl_bai}"; return 1
+		fi
+		[[ " ${OCI_SOCKS_IPS[*]} " == *" $ip "* ]] || OCI_SOCKS_IPS+=("$ip")
+	done
+	[ ${#OCI_SOCKS_IPS[@]} -ge 1 ] || { echo -e "${gl_hong}至少需要一个IP${gl_bai}"; return 1; }
+}
+
+oci_socks_read_port() {
+	local def="${1:-1080}" p
+	read -e -p "${ANON_PS}SOCKS5 端口 [默认: $def]: " p
+	p=${p:-$def}
+	oci_socks_is_port "$p" || { echo -e "${gl_hong}端口无效${gl_bai}"; return 1; }
+	# 端口被其他程序（如节点脚本）占用时拒绝，自身 danted 占用除外
+	if ss -Hltnp 2>/dev/null | awk -v p=":$p" '$4 ~ p"$"' | grep -v '"danted"' | grep -q .; then
+		echo -e "${gl_hong}端口 $p 已被其他程序占用：${gl_bai}"
+		ss -Hltnp 2>/dev/null | awk -v p=":$p" '$4 ~ p"$"'
+		return 1
+	fi
+	OCI_SOCKS_PORT="$p"
+}
+
+oci_socks_add_ips() {
+	local ip prefix
+	prefix=$(oci_socks_prefix)
+	for ip in "${OCI_SOCKS_IPS[@]}"; do
+		if oci_socks_iface_ips | grep -qx "$ip"; then
+			echo -e "  ${gl_lv}已存在: $ip${gl_bai}"
+		elif ip addr add "${ip}/${prefix}" dev "$OCI_SOCKS_IFACE" 2>/dev/null; then
+			echo -e "  ${gl_lv}已添加: ${ip}/${prefix}${gl_bai}"
+		else
+			echo -e "  ${gl_hong}添加失败: $ip${gl_bai}"; return 1
+		fi
+	done
+}
+
+# 只把辅助IP写入独立的 netplan 文件（主IP仍由 DHCP 管理），重启后保持
+oci_socks_write_netplan() {
+	local ip primary prefix secondary=()
+	primary=$(oci_socks_primary_ip)
+	prefix=$(oci_socks_prefix)
+	for ip in "${OCI_SOCKS_IPS[@]}"; do
+		[ "$ip" = "$primary" ] || secondary+=("$ip")
+	done
+	if [ ${#secondary[@]} -eq 0 ]; then
+		rm -f "$OCI_SOCKS_NETPLAN"
+		echo "没有辅助IP，无需写入 netplan"
+		return 0
+	fi
+	[ -f "$OCI_SOCKS_NETPLAN" ] && cp -a "$OCI_SOCKS_NETPLAN" "${OCI_SOCKS_NETPLAN}.bak"
+	{
+		echo "# anon-tool: 甲骨文辅助私网IP（由 anon 菜单 9 → 8 管理，请勿手动修改）"
+		echo "network:"
+		echo "  version: 2"
+		echo "  ethernets:"
+		echo "    $OCI_SOCKS_IFACE:"
+		echo "      addresses:"
+		for ip in "${secondary[@]}"; do echo "        - ${ip}/${prefix}"; done
+	} > "$OCI_SOCKS_NETPLAN"
+	chmod 600 "$OCI_SOCKS_NETPLAN"
+	if ! netplan generate; then
+		echo -e "${gl_hong}netplan 配置校验失败，已撤销${gl_bai}"
+		if [ -f "${OCI_SOCKS_NETPLAN}.bak" ]; then mv -f "${OCI_SOCKS_NETPLAN}.bak" "$OCI_SOCKS_NETPLAN"; else rm -f "$OCI_SOCKS_NETPLAN"; fi
+		return 1
+	fi
+	rm -f "${OCI_SOCKS_NETPLAN}.bak"
+	echo -e "${gl_lv}已写入 $OCI_SOCKS_NETPLAN（重启后自动生效，IP 已临时添加无需立即应用）${gl_bai}"
+}
+
+oci_socks_install_pkg() {
+	if ! command -v danted >/dev/null 2>&1; then
+		apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get install -y dante-server || return 1
+	fi
+	command -v curl >/dev/null 2>&1 || install curl
+	# 等网络就绪再启动，启动失败自动重试（辅助IP晚于服务启动时常见）
+	mkdir -p "$(dirname "$OCI_SOCKS_DROPIN")"
+	cat > "$OCI_SOCKS_DROPIN" <<'EOF'
+[Unit]
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Restart=on-failure
+RestartSec=5
+EOF
+	systemctl daemon-reload
+}
+
+oci_socks_ensure_user() {
+	local u
+	read -e -p "${ANON_PS}SOCKS5 用户名 [默认: ${OCI_SOCKS_USER:-socks}]: " u
+	u=${u:-${OCI_SOCKS_USER:-socks}}
+	[[ "$u" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || { echo -e "${gl_hong}用户名只能用小写字母、数字、_ 和 -${gl_bai}"; return 1; }
+	if id "$u" >/dev/null 2>&1; then
+		if [ "$(id -u "$u")" -lt 1000 ] && ! grep -q "^$u:.*nologin" /etc/passwd; then
+			echo -e "${gl_hong}$u 是系统账号，请换一个用户名${gl_bai}"; return 1
+		fi
+		echo -e "${gl_huang}用户 $u 已存在，将沿用${gl_bai}"
+	else
+		useradd -r -M -s /usr/sbin/nologin "$u" || return 1
+		echo -e "${gl_lv}已创建仅用于代理的用户: $u（不能登录SSH）${gl_bai}"
+	fi
+	OCI_SOCKS_USER="$u"
+	echo "请为 $u 设置代理密码："
+	passwd "$u"
+}
+
+oci_socks_write_dante() {
+	local ip tmp
+	tmp=$(mktemp /tmp/anon-danted.XXXXXX) || return 1
+	{
+		echo "# anon-tool: 甲骨文多IP SOCKS5（由 anon 菜单 9 → 8 生成）"
+		echo "logoutput: syslog"
+		for ip in "${OCI_SOCKS_IPS[@]}"; do echo "internal: $ip port = $OCI_SOCKS_PORT"; done
+		for ip in "${OCI_SOCKS_IPS[@]}"; do echo "external: $ip"; done
+		cat <<EOF
+external.rotation: same-same
+user.privileged: root
+user.unprivileged: nobody
+clientmethod: none
+socksmethod: username
+
+client pass {
+	from: 0.0.0.0/0 to: 0.0.0.0/0
+	log: error
+}
+
+socks pass {
+	from: 0.0.0.0/0 to: 0.0.0.0/0
+	command: connect
+	protocol: tcp
+	socksmethod: username
+	user: $OCI_SOCKS_USER
+	log: error
+}
+EOF
+	} > "$tmp"
+	if ! danted -V -f "$tmp" >/dev/null 2>&1; then
+		echo -e "${gl_hong}Dante 配置校验失败：${gl_bai}"
+		danted -V -f "$tmp"
+		rm -f "$tmp"
+		return 1
+	fi
+	if [ -f "$OCI_SOCKS_DANTE_CONF" ] && ! grep -q "anon-tool: 甲骨文多IP SOCKS5" "$OCI_SOCKS_DANTE_CONF"; then
+		cp -a "$OCI_SOCKS_DANTE_CONF" "${OCI_SOCKS_DANTE_CONF}.anon-bak-$(date +%Y%m%d%H%M%S)"
+		echo -e "${gl_huang}已备份原有 $OCI_SOCKS_DANTE_CONF${gl_bai}"
+	fi
+	# 注意：脚本里 install 是装软件包的函数，这里不用 install 命令复制文件
+	cat "$tmp" > "$OCI_SOCKS_DANTE_CONF" && chmod 644 "$OCI_SOCKS_DANTE_CONF" && rm -f "$tmp"
+}
+
+oci_socks_restart() {
+	systemctl enable danted >/dev/null 2>&1
+	systemctl restart danted
+	sleep 1
+	if systemctl is-active --quiet danted; then
+		echo -e "${gl_lv}Dante 已运行${gl_bai}"
+	else
+		echo -e "${gl_hong}Dante 启动失败，最近日志：${gl_bai}"
+		journalctl -u danted -n 15 --no-pager 2>/dev/null
+		return 1
+	fi
+}
+
+# ---------- 系统防火墙：带注释的 iptables 规则，可精确删除；ufw 已启用时同步 ----------
+oci_socks_fw_remove() {
+	local rule n
+	if command -v iptables >/dev/null 2>&1; then
+		while rule=$(iptables -S INPUT 2>/dev/null | grep -- "--comment $OCI_SOCKS_TAG" | head -n1) && [ -n "$rule" ]; do
+			# shellcheck disable=SC2086
+			iptables ${rule/-A INPUT/-D INPUT} 2>/dev/null || break
+		done
+	fi
+	if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active"; then
+		while n=$(ufw status numbered 2>/dev/null | grep "$OCI_SOCKS_TAG" | head -n1 | sed -E 's/^\[ *([0-9]+)\].*/\1/') && [ -n "$n" ]; do
+			ufw --force delete "$n" >/dev/null 2>&1 || break
+		done
+	fi
+}
+
+oci_socks_fw_apply() {
+	local ip
+	install iptables || return 1
+	oci_socks_fw_remove
+	local ufw_on=0
+	command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active" && ufw_on=1
+	if [ -z "$OCI_SOCKS_ALLOW" ] || [ "$OCI_SOCKS_ALLOW" = "none" ]; then
+		:
+	elif [ "$OCI_SOCKS_ALLOW" = "all" ]; then
+		iptables -I INPUT 1 -p tcp --dport "$OCI_SOCKS_PORT" -m comment --comment "$OCI_SOCKS_TAG" -j ACCEPT || return 1
+		[ "$ufw_on" = 1 ] && ufw allow "$OCI_SOCKS_PORT"/tcp comment "$OCI_SOCKS_TAG" >/dev/null
+	else
+		# 先插 DROP，再把放行规则插到它前面
+		iptables -I INPUT 1 -p tcp --dport "$OCI_SOCKS_PORT" -m comment --comment "$OCI_SOCKS_TAG" -j DROP || return 1
+		for ip in $OCI_SOCKS_ALLOW; do
+			iptables -I INPUT 1 -s "$ip" -p tcp --dport "$OCI_SOCKS_PORT" -m comment --comment "$OCI_SOCKS_TAG" -j ACCEPT || return 1
+			[ "$ufw_on" = 1 ] && ufw allow from "$ip" to any port "$OCI_SOCKS_PORT" proto tcp comment "$OCI_SOCKS_TAG" >/dev/null
+		done
+	fi
+	save_iptables_rules
+}
+
+oci_socks_firewall_menu() {
+	oci_socks_load || { echo -e "${gl_hong}请先安装部署${gl_bai}"; return 1; }
+	echo -e "当前端口: ${gl_kjlan}$OCI_SOCKS_PORT${gl_bai}   当前策略: ${gl_kjlan}${OCI_SOCKS_ALLOW:-未设置}${gl_bai}"
+	anon_line
+	echo "1. 只允许指定IP访问（推荐）"
+	echo "2. 允许所有IP访问"
+	echo "3. 删除本功能添加的放行规则"
+	echo "0. 返回"
+	anon_line
+	local c ips ip
+	read -e -p "${ANON_PS}请选择: " c
+	case "$c" in
+		1)
+			read -e -p "${ANON_PS}允许访问的客户端IP或网段（空格分隔）: " ips
+			for ip in $ips; do
+				oci_socks_is_ipv4 "${ip%/*}" || { echo -e "${gl_hong}无效: $ip${gl_bai}"; return 1; }
+			done
+			[ -n "$ips" ] || { echo "未输入"; return 1; }
+			OCI_SOCKS_ALLOW="$ips" ;;
+		2) OCI_SOCKS_ALLOW="all" ;;
+		3) OCI_SOCKS_ALLOW="none" ;;
+		*) return 0 ;;
+	esac
+	oci_socks_fw_apply || return 1
+	oci_socks_save
+	echo -e "${gl_lv}已更新系统防火墙${gl_bai}"
+	iptables -S INPUT 2>/dev/null | grep -- "$OCI_SOCKS_TAG"
+	echo -e "${gl_huang}别忘了：甲骨文控制台的安全列表/网络安全组也要放行 TCP $OCI_SOCKS_PORT${gl_bai}"
+}
+
+# ---------- 出口测试：记录 私网IP=公网IP，生成链接时直接复用 ----------
+oci_socks_probe() {
+	local src="$1" url r
+	for url in https://api.ipify.org https://ifconfig.me/ip https://ip.sb; do
+		r=$(curl -4 -s --interface "$src" --max-time 8 "$url" 2>/dev/null | tr -d '[:space:]')
+		oci_socks_is_ipv4 "$r" && { echo "$r"; return 0; }
+	done
+	return 1
+}
+
+oci_socks_test() {
+	local ips=() src pub map="" listen
+	OCI_SOCKS_PORT=""
+	if oci_socks_load; then
+		ips=("${OCI_SOCKS_IPS[@]}")
+	else
+		oci_socks_detect_iface || return 1
+		mapfile -t ips < <(oci_socks_iface_ips)
+	fi
+	[ ${#ips[@]} -gt 0 ] || { echo "没有可测试的IP"; return 1; }
+	command -v curl >/dev/null 2>&1 || install curl
+	printf "%-18s %-18s %-8s %s\n" "私网IP" "公网出口" "出口" "SOCKS监听"
+	anon_line
+	for src in "${ips[@]}"; do
+		listen="-"
+		if [ -n "${OCI_SOCKS_PORT:-}" ]; then
+			if ss -Hltn 2>/dev/null | awk '{print $4}' | grep -qx "$src:$OCI_SOCKS_PORT"; then listen="${gl_lv}正常${gl_bai}"; else listen="${gl_hong}未监听${gl_bai}"; fi
+		fi
+		if pub=$(oci_socks_probe "$src"); then
+			printf "%-18s %-18s ${gl_lv}%-8s${gl_bai} %b\n" "$src" "$pub" "成功" "$listen"
+			map+="$src=$pub "
+		else
+			printf "%-18s %-18s ${gl_hong}%-8s${gl_bai} %b\n" "$src" "-" "失败" "$listen"
+		fi
+	done
+	anon_line
+	if [ -f "$OCI_SOCKS_CONF" ] || [ -f "$OCI_SOCKS_LEGACY_CONF" ]; then
+		OCI_SOCKS_PUBLIC="${map% }"
+		oci_socks_save
+	fi
+	echo "出口失败通常是：控制台没给该私网IP绑定公网IP，或系统里没有这个IP。"
+}
+
+oci_socks_urlencode() {
+	local LC_ALL=C s="$1" out="" c i
+	for ((i = 0; i < ${#s}; i++)); do
+		c="${s:i:1}"
+		case "$c" in
+			[a-zA-Z0-9.~_-]) out+="$c" ;;
+			*) out+=$(printf '%%%02X' "'$c") ;;
+		esac
+	done
+	printf '%s' "$out"
+}
+
+oci_socks_links() {
+	oci_socks_load || { echo -e "${gl_hong}请先安装部署${gl_bai}"; return 1; }
+	local ip pub pass enc b64 i=0 name pubs=() input
+	for ip in "${OCI_SOCKS_IPS[@]}"; do
+		pub=$(printf '%s\n' $OCI_SOCKS_PUBLIC | awk -F= -v k="$ip" '$1==k {print $2; exit}')
+		pubs+=("$pub")
+	done
+	local missing=0
+	for pub in "${pubs[@]}"; do [ -n "$pub" ] || missing=1; done
+	if [ "$missing" = 1 ]; then
+		echo "部分公网IP未知，正在自动探测..."
+		pubs=()
+		for ip in "${OCI_SOCKS_IPS[@]}"; do pubs+=("$(oci_socks_probe "$ip")"); done
+	fi
+	echo "私网IP → 公网IP："
+	for ((i = 0; i < ${#OCI_SOCKS_IPS[@]}; i++)); do
+		echo "  ${OCI_SOCKS_IPS[i]} → ${pubs[i]:-未知}"
+	done
+	read -e -p "${ANON_PS}如需手动指定公网IP，按上面顺序输入（空格分隔，回车沿用）: " input
+	if [ -n "$input" ]; then
+		read -r -a pubs <<< "$input"
+		[ ${#pubs[@]} -eq ${#OCI_SOCKS_IPS[@]} ] || { echo -e "${gl_hong}数量不一致${gl_bai}"; return 1; }
+	fi
+	read -r -s -p "请输入代理密码（不回显，仅用于生成链接，不会保存）: " pass; echo
+	[ -n "$pass" ] || { echo "未输入密码"; return 1; }
+	enc=$(oci_socks_urlencode "$pass")
+	b64=$(printf '%s:%s' "$OCI_SOCKS_USER" "$pass" | base64 -w0)
+	anon_line
+	echo -e "${gl_huang}通用 socks5:// 链接${gl_bai}"
+	for ((i = 0; i < ${#pubs[@]}; i++)); do
+		[ -n "${pubs[i]}" ] || continue
+		echo "socks5://$(oci_socks_urlencode "$OCI_SOCKS_USER"):${enc}@${pubs[i]}:${OCI_SOCKS_PORT}#OCI-SOCKS-$((i+1))"
+	done
+	echo
+	echo -e "${gl_huang}v2rayN / NekoBox 导入格式${gl_bai}"
+	for ((i = 0; i < ${#pubs[@]}; i++)); do
+		[ -n "${pubs[i]}" ] || continue
+		echo "socks://${b64}@${pubs[i]}:${OCI_SOCKS_PORT}#OCI-SOCKS-$((i+1))"
+	done
+	echo
+	echo -e "${gl_huang}Clash / Mihomo 配置片段${gl_bai}"
+	echo "proxies:"
+	for ((i = 0; i < ${#pubs[@]}; i++)); do
+		[ -n "${pubs[i]}" ] || continue
+		name="OCI-SOCKS-$((i+1))"
+		echo "  - {name: \"$name\", type: socks5, server: ${pubs[i]}, port: ${OCI_SOCKS_PORT}, username: \"${OCI_SOCKS_USER}\", password: \"${pass//\"/\\\"}\", udp: false}"
+	done
+	anon_line
+	echo -e "${gl_huang}链接含密码，请勿公开分享。仅支持 TCP（无 UDP）。${gl_bai}"
+	OCI_SOCKS_PUBLIC=""
+	for ((i = 0; i < ${#pubs[@]}; i++)); do [ -n "${pubs[i]}" ] && OCI_SOCKS_PUBLIC+="${OCI_SOCKS_IPS[i]}=${pubs[i]} "; done
+	OCI_SOCKS_PUBLIC="${OCI_SOCKS_PUBLIC% }"
+	oci_socks_save
+}
+
+oci_socks_status() {
+	if systemctl is-active --quiet danted 2>/dev/null; then
+		echo -e "服务状态: ${gl_lv}运行中${gl_bai}"
+	else
+		echo -e "服务状态: ${gl_hong}未运行${gl_bai}"
+	fi
+	if oci_socks_load; then
+		echo "网卡    : $OCI_SOCKS_IFACE"
+		echo "用户    : $OCI_SOCKS_USER"
+		echo "端口    : $OCI_SOCKS_PORT"
+		echo "出口IP  : ${OCI_SOCKS_IPS[*]}"
+		echo "访问策略: ${OCI_SOCKS_ALLOW:-未设置（由系统防火墙现有规则决定）}"
+		[ -n "$OCI_SOCKS_PUBLIC" ] && echo "公网映射: $OCI_SOCKS_PUBLIC"
+		if [ -n "$OCI_SOCKS_ALLOW" ] && [ "$OCI_SOCKS_ALLOW" != "none" ] && ! iptables -S INPUT 2>/dev/null | grep -q -- "$OCI_SOCKS_TAG"; then
+			echo -e "${gl_huang}放行规则已不在（可能被「解除甲骨文系统防火墙」清空），可在防火墙设置里重新应用${gl_bai}"
+		fi
+	else
+		echo -e "${gl_huang}尚未部署${gl_bai}"
+	fi
+	anon_line
+	ss -Hltnp 2>/dev/null | grep '"danted"' || echo "无 danted 监听"
+}
+
+oci_socks_install() {
+	oci_socks_supported || return 1
+	echo -e "${gl_huang}请先在甲骨文控制台：实例 → 挂接的 VNIC → IPv4 地址 → 分配辅助私网IP，并给每个辅助IP绑定预留公网IP。${gl_bai}"
+	local c
+	read -e -p "${ANON_PS}控制台已完成？(Y/N): " c
+	[[ "$c" =~ ^[Yy]$ ]] || { echo "已取消"; return 0; }
+	if [ -f "$OCI_SOCKS_DANTE_CONF" ] && ! grep -q "anon-tool: 甲骨文多IP SOCKS5" "$OCI_SOCKS_DANTE_CONF" && systemctl is-active --quiet danted 2>/dev/null; then
+		echo -e "${gl_huang}检测到其他方式部署的 Dante 正在运行，继续会接管它（原配置会备份）。${gl_bai}"
+		read -e -p "${ANON_PS}继续？(Y/N): " c
+		[[ "$c" =~ ^[Yy]$ ]] || return 0
+	fi
+	oci_socks_load >/dev/null 2>&1
+	oci_socks_detect_iface || return 1
+	oci_socks_select_ips || return 1
+	oci_socks_read_port "${OCI_SOCKS_PORT:-1080}" || return 1
+	echo -e "${gl_kjlan}[1/6] 添加私网IP${gl_bai}"; oci_socks_add_ips || return 1
+	echo -e "${gl_kjlan}[2/6] 写入 netplan（重启保持）${gl_bai}"; oci_socks_write_netplan || return 1
+	echo -e "${gl_kjlan}[3/6] 安装 Dante${gl_bai}"; oci_socks_install_pkg || return 1
+	echo -e "${gl_kjlan}[4/6] 代理用户${gl_bai}"; oci_socks_ensure_user || return 1
+	echo -e "${gl_kjlan}[5/6] 生成配置${gl_bai}"; oci_socks_write_dante || return 1
+	echo -e "${gl_kjlan}[6/6] 启动服务${gl_bai}"; oci_socks_restart || return 1
+	OCI_SOCKS_PUBLIC=""
+	oci_socks_save
+	send_stats "socks5一键部署 安装"
+	echo
+	read -e -p "${ANON_PS}现在设置系统防火墙放行？(Y/N): " c
+	[[ "$c" =~ ^[Yy]$ ]] && oci_socks_firewall_menu
+	echo
+	read -e -p "${ANON_PS}现在测试各IP出口？(Y/N): " c
+	[[ "$c" =~ ^[Yy]$ ]] && oci_socks_test
+	return 0
+}
+
+oci_socks_reconfigure() {
+	oci_socks_supported || return 1
+	oci_socks_load || { echo "尚未部署，进入安装流程"; oci_socks_install; return $?; }
+	echo "当前: 端口 $OCI_SOCKS_PORT  出口IP ${OCI_SOCKS_IPS[*]}"
+	local old_ips=("${OCI_SOCKS_IPS[@]}")
+	oci_socks_detect_iface || return 1
+	oci_socks_read_port "$OCI_SOCKS_PORT" || return 1
+	local c
+	read -e -p "${ANON_PS}同时修改出口IP列表？(Y/N): " c
+	if [[ "$c" =~ ^[Yy]$ ]]; then
+		oci_socks_select_ips || return 1
+		oci_socks_add_ips || return 1
+		oci_socks_write_netplan || return 1
+	else
+		OCI_SOCKS_IPS=("${old_ips[@]}")
+	fi
+	oci_socks_write_dante || return 1
+	oci_socks_restart || return 1
+	[ -n "$OCI_SOCKS_ALLOW" ] && [ "$OCI_SOCKS_ALLOW" != "none" ] && oci_socks_fw_apply
+	OCI_SOCKS_PUBLIC=""
+	oci_socks_save
+	echo -e "${gl_lv}已更新${gl_bai}"
+}
+
+oci_socks_passwd() {
+	oci_socks_load || { echo -e "${gl_hong}请先安装部署${gl_bai}"; return 1; }
+	id "$OCI_SOCKS_USER" >/dev/null 2>&1 || { echo -e "${gl_hong}用户 $OCI_SOCKS_USER 不存在${gl_bai}"; return 1; }
+	echo "修改代理用户 $OCI_SOCKS_USER 的密码："
+	passwd "$OCI_SOCKS_USER"
+}
+
+oci_socks_uninstall() {
+	local c ip primary
+	read -e -p "${ANON_PS}确定卸载 socks5一键部署？(Y/N): " c
+	[[ "$c" =~ ^[Yy]$ ]] || return 0
+	oci_socks_load >/dev/null 2>&1   # 先读配置，再删文件
+	systemctl disable --now danted >/dev/null 2>&1
+	oci_socks_fw_remove
+	command -v iptables >/dev/null 2>&1 && save_iptables_rules
+	read -e -p "${ANON_PS}同时移除系统里的辅助私网IP？(Y/N): " c
+	if [[ "$c" =~ ^[Yy]$ ]]; then
+		[ -n "$OCI_SOCKS_IFACE" ] || oci_socks_detect_iface
+		primary=$(oci_socks_primary_ip)
+		for ip in "${OCI_SOCKS_IPS[@]}"; do
+			[ "$ip" = "$primary" ] && continue
+			ip addr del "${ip}/$(oci_socks_prefix)" dev "$OCI_SOCKS_IFACE" 2>/dev/null && echo "已移除 $ip"
+		done
+		if [ -f "$OCI_SOCKS_NETPLAN" ]; then
+			rm -f "$OCI_SOCKS_NETPLAN"
+			netplan generate >/dev/null 2>&1
+		fi
+	fi
+	if [ -n "$OCI_SOCKS_USER" ] && id "$OCI_SOCKS_USER" >/dev/null 2>&1; then
+		read -e -p "${ANON_PS}删除代理用户 $OCI_SOCKS_USER？(Y/N): " c
+		[[ "$c" =~ ^[Yy]$ ]] && userdel "$OCI_SOCKS_USER" 2>/dev/null && echo "已删除用户"
+	fi
+	DEBIAN_FRONTEND=noninteractive apt-get purge -y dante-server >/dev/null 2>&1
+	rm -f "$OCI_SOCKS_DROPIN" "$OCI_SOCKS_CONF" "$OCI_SOCKS_LEGACY_CONF"
+	grep -q "anon-tool: 甲骨文多IP SOCKS5" "$OCI_SOCKS_DANTE_CONF" 2>/dev/null && rm -f "$OCI_SOCKS_DANTE_CONF"
+	systemctl daemon-reload
+	send_stats "socks5一键部署 卸载"
+	echo -e "${gl_lv}已卸载${gl_bai}"
+}
+
+oci_socks_menu() {
+	root_use
+	local sub
+	while true; do
+		clear
+		send_stats "socks5一键部署"
+		anon_title "socks5一键部署（甲骨文多IP出口 · Dante）"
+		if systemctl is-active --quiet danted 2>/dev/null && oci_socks_load; then
+			echo -e "状态: ${gl_lv}运行中${gl_bai}  端口 ${OCI_SOCKS_PORT}  出口 ${#OCI_SOCKS_IPS[@]} 个"
+		else
+			echo -e "状态: ${gl_hui}未部署或未运行${gl_bai}"
+		fi
+		anon_line
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装/部署" "${gl_kjlan}2." "查看状态" "${gl_kjlan}3." "重新配置（端口/IP）" \
+			"${gl_kjlan}4." "测试所有出口IP" "${gl_kjlan}5." "修改代理密码" "${gl_kjlan}6." "系统防火墙放行" \
+			"${gl_kjlan}7." "生成客户端导入链接" "${gl_kjlan}8." "卸载"
+		anon_line
+		anon_items "${gl_hong}0." "返回上一级"
+		anon_line
+		read -e -p "${ANON_PS}请输入你的选择: " sub
+		case "$sub" in
+			1) clear; oci_socks_install ;;
+			2) clear; oci_socks_status ;;
+			3) clear; oci_socks_reconfigure ;;
+			4) clear; oci_socks_test ;;
+			5) clear; oci_socks_passwd ;;
+			6) clear; oci_socks_firewall_menu ;;
+			7) clear; oci_socks_links ;;
+			8) clear; oci_socks_uninstall ;;
+			0) return 0 ;;
+			*) echo "无效的输入!"; sleep 1; continue ;;
+		esac
+		break_end $?
+	done
+}
+# ==================== anon-tool: 甲骨文多IP SOCKS5 出口 结束 ====================
+
+
 linux_Oracle() {
 
 
@@ -17984,7 +18592,7 @@ linux_Oracle() {
 	  anon_line
 	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装闲置机器活跃脚本" "${gl_kjlan}2." "卸载闲置机器活跃脚本"
 	  anon_line
-	  anon_items "${gl_kjlan}3." "DD重装系统脚本" "${gl_kjlan}4." "R探长开机脚本" "${gl_kjlan}5." "开启ROOT密码登录模式" "${gl_kjlan}6." "IPV6恢复工具" "${gl_kjlan}7." "解除甲骨文系统防火墙 ${gl_huang}★${gl_bai}"
+	  anon_items "${gl_kjlan}3." "DD重装系统脚本" "${gl_kjlan}4." "R探长开机脚本" "${gl_kjlan}5." "开启ROOT密码登录模式" "${gl_kjlan}6." "IPV6恢复工具" "${gl_kjlan}7." "解除甲骨文系统防火墙 ${gl_huang}★${gl_bai}" "${gl_kjlan}8." "socks5一键部署 ${gl_huang}★${gl_bai}"
 	  anon_line
 	  anon_items "${gl_hong}0." "返回主菜单"
 	  anon_line
@@ -17994,6 +18602,10 @@ linux_Oracle() {
 		  7)
 			  clear
 			  oracle_open_firewall
+			  ;;
+		  8)
+			  oci_socks_menu
+			  continue
 			  ;;
 		  1)
 			  clear

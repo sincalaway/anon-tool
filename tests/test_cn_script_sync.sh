@@ -10,17 +10,19 @@ normalize_script() {
 	sed -e 's/\r$//' \
 		-e 's/^canshu="default"$/canshu="REGION"/' \
 		-e 's/^canshu="CN"$/canshu="REGION"/' \
+		-e 's#main/cn/anon-tool\.sh#main/anon-tool.sh#g' \
+		-e 's#\$2=="cn/anon-tool\.sh"#$2=="anon-tool.sh"#g' \
 		"${source_path}" >"${target_path}"
 }
 
-normalize_script "${project_root}/kejilion.sh" "${temporary_dir}/root.sh"
-normalize_script "${project_root}/cn/kejilion.sh" "${temporary_dir}/cn.sh"
+normalize_script "${project_root}/anon-tool.sh" "${temporary_dir}/root.sh"
+normalize_script "${project_root}/cn/anon-tool.sh" "${temporary_dir}/cn.sh"
 
 bash -n "${temporary_dir}/root.sh"
 bash -n "${temporary_dir}/cn.sh"
 
 if ! cmp -s "${temporary_dir}/root.sh" "${temporary_dir}/cn.sh"; then
-	echo "FAIL: cn/kejilion.sh must match kejilion.sh except for canshu region value" >&2
+	echo "FAIL: cn/anon-tool.sh must match anon-tool.sh except for canshu region value" >&2
 	diff -u "${temporary_dir}/root.sh" "${temporary_dir}/cn.sh" || true
 	exit 1
 fi

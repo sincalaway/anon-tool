@@ -4,8 +4,8 @@ set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 fail=0
 for f in "$ROOT/anon-tool.sh" "$ROOT/cn/anon-tool.sh"; do
-	grep -q '"${gl_kjlan}76." "宝塔无面板受控端"' "$f" || { echo "FAIL: $f 菜单缺少 76"; fail=1; }
-	grep -q '^	  76|btagent|bt-agent)$' "$f" || { echo "FAIL: $f 缺少 76 分支"; fail=1; }
+	[ "$(grep -c 'm19. .*宝塔无面板受控端安装脚本' "$f")" -eq 3 ] || { echo "FAIL: $f 主菜单「其他」三种布局都应有 19"; fail=1; }
+	grep -q '^  19) bt_agent_menu ;;$' "$f" || { echo "FAIL: $f 缺少主菜单 19 分支"; fail=1; }
 	eval "$(sed -n '/^bt_agent_parse_monitor_input() {/,/^}/p' "$f")"
 	check() {
 		local got; got=$(bt_agent_parse_monitor_input "$1" | paste -sd' ')

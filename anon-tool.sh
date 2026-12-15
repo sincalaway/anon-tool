@@ -1,5 +1,5 @@
 #!/bin/bash
-sh_v="4.5.27"
+sh_v="4.5.28"
 
 
 gl_hui='\033[38;5;245m'
@@ -26992,14 +26992,14 @@ bt_agent_uninstall_side() {
 bt_agent_menu() {
 	while true; do
 		clear
-		anon_title "宝塔官方无面板受控端"
+		anon_title "宝塔无面板受控端安装脚本"
 		echo -e "云安全监控被控端: $(bt_agent_monitor_status)"
 		echo -e "云控微控端(旧版):  $(bt_agent_side_status)"
 		echo -e "${gl_hui}提示：宝塔 11「节点管理」用 SSH/API 添加节点，受控机无需安装这些。${gl_bai}"
 		anon_line
 		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装云安全监控被控端" "${gl_kjlan}2." "卸载云安全监控被控端" "${gl_kjlan}3." "安装云控微控端(旧版)" "${gl_kjlan}4." "卸载云控微控端(旧版)"
 		anon_line
-		anon_items "${gl_hong}0." "返回上一级"
+		anon_items "${gl_hong}0." "返回主菜单"
 		anon_line
 		local c
 		read -e -p "${ANON_PS}请输入你的选择: " c || return 0
@@ -27055,7 +27055,7 @@ while true; do
 	  anon_line
 	  anon_items "${gl_kjlan}61." "${color61}在线翻译服务器" "${gl_kjlan}62." "${color62}RAGFlow大模型知识库" "${gl_kjlan}63." "${color63}OpenWebUI自托管AI平台 ${gl_huang}★${gl_bai}" "${gl_kjlan}64." "${color64}it-tools工具箱" "${gl_kjlan}65." "${color65}n8n自动化工作流平台 ${gl_huang}★${gl_bai}" "${gl_kjlan}66." "${color66}yt-dlp视频下载工具" "${gl_kjlan}67." "${color67}ddns-go动态DNS管理工具 ${gl_huang}★${gl_bai}" "${gl_kjlan}68." "${color68}AllinSSL证书管理平台" "${gl_kjlan}69." "${color69}SFTPGo文件传输工具" "${gl_kjlan}70." "${color70}AstrBot聊天机器人框架"
 	  anon_line
-	  anon_items "${gl_kjlan}71." "${color71}Navidrome私有音乐服务器" "${gl_kjlan}72." "${color72}bitwarden密码管理器 ${gl_huang}★${gl_bai}" "${gl_kjlan}73." "${color73}LibreTV私有影视" "${gl_kjlan}74." "${color74}MoonTV私有影视" "${gl_kjlan}75." "${color75}Melody音乐精灵" "${gl_kjlan}76." "宝塔无面板受控端" "${gl_kjlan}78." "${color78}PandaWiki智能文档管理系统" "${gl_kjlan}79." "${color79}Beszel服务器监控" "${gl_kjlan}80." "${color80}linkwarden书签管理"
+	  anon_items "${gl_kjlan}71." "${color71}Navidrome私有音乐服务器" "${gl_kjlan}72." "${color72}bitwarden密码管理器 ${gl_huang}★${gl_bai}" "${gl_kjlan}73." "${color73}LibreTV私有影视" "${gl_kjlan}74." "${color74}MoonTV私有影视" "${gl_kjlan}75." "${color75}Melody音乐精灵" "${gl_kjlan}78." "${color78}PandaWiki智能文档管理系统" "${gl_kjlan}79." "${color79}Beszel服务器监控" "${gl_kjlan}80." "${color80}linkwarden书签管理"
 	  anon_line
 	  anon_items "${gl_kjlan}81." "${color81}JitsiMeet视频会议" "${gl_kjlan}82." "${color82}gpt-load高性能AI透明代理" "${gl_kjlan}83." "${color83}komari服务器监控工具" "${gl_kjlan}84." "${color84}Wallos个人财务管理工具" "${gl_kjlan}85." "${color85}immich图片视频管理器" "${gl_kjlan}86." "${color86}jellyfin媒体管理系统" "${gl_kjlan}87." "${color87}SyncTV一起看片神器" "${gl_kjlan}88." "${color88}Owncast自托管直播平台" "${gl_kjlan}89." "${color89}FileCodeBox文件快递" "${gl_kjlan}90." "${color90}matrix去中心化聊天协议"
 	  anon_line
@@ -37745,7 +37745,7 @@ if (( _cols >= 76 )); then
 	echo
 	echo -e "${_pad}\033[48;5;94m\033[1;38;5;231m ▍其他                                                              \033[0m"
 	echo -e "${_pad}\033[1;38;5;221m9.  \033[0m甲骨文云脚本合集  \033[1;38;5;221m16. \033[0m游戏开服脚本合集  \033[1;38;5;221m15. \033[0m关于本项目"
-	echo -e "${_pad}\033[1;38;5;221m99. \033[0m卸载 anon-tool"
+	echo -e "${_pad}\033[1;38;5;221m99. \033[0m卸载 anon-tool    \033[1;38;5;221m19. \033[0m宝塔无面板受控端安装脚本"
 	echo
 	echo -e "${_pad}${gl_line}────────────────────────────────────────────────────────────────────${gl_bai}"
 	echo -e "${_pad}\033[1;38;5;114m00. \033[0m脚本更新          \033[1;38;5;203m0.  \033[0m退出脚本"
@@ -37782,7 +37782,8 @@ elif (( _cols >= 50 )); then
 	echo
 	echo -e "${_pad}\033[48;5;94m\033[1;38;5;231m ▍其他                                          \033[0m"
 	echo -e "${_pad}\033[1;38;5;221m9.  \033[0m甲骨文云脚本合集  \033[1;38;5;221m16. \033[0m游戏开服脚本合集"
-	echo -e "${_pad}\033[1;38;5;221m15. \033[0m关于本项目        \033[1;38;5;221m99. \033[0m卸载 anon-tool"
+	echo -e "${_pad}\033[1;38;5;221m15. \033[0m关于本项目        \033[1;38;5;221m19. \033[0m宝塔无面板受控端安装脚本"
+	echo -e "${_pad}\033[1;38;5;221m99. \033[0m卸载 anon-tool"
 	echo
 	echo -e "${_pad}${gl_line}────────────────────────────────────────────────${gl_bai}"
 	echo -e "${_pad}\033[1;38;5;114m00. \033[0m脚本更新          \033[1;38;5;203m0.  \033[0m退出脚本"
@@ -37828,6 +37829,7 @@ else
 	echo -e "${_pad}\033[48;5;94m\033[1;38;5;231m ▍其他                              \033[0m"
 	echo -e "${_pad}\033[1;38;5;221m9.  \033[0m甲骨文云脚本合集"
 	echo -e "${_pad}\033[1;38;5;221m16. \033[0m游戏开服脚本合集"
+	echo -e "${_pad}\033[1;38;5;221m19. \033[0m宝塔无面板受控端安装脚本"
 	echo -e "${_pad}\033[1;38;5;221m15. \033[0m关于本项目"
 	echo -e "${_pad}\033[1;38;5;221m99. \033[0m卸载 anon-tool"
 	echo
@@ -37857,6 +37859,7 @@ case $choice in
   15) kejilion_Affiliates ;;
   16) games_server_tools ;;
   18) proxy_node_tools ;;
+  19) bt_agent_menu ;;
   17) linux_panel kpanel ;;
   99) anon_uninstall_menu ;;
   00) kejilion_update ;;

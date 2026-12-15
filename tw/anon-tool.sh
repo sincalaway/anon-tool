@@ -26826,6 +26826,154 @@ resolve_app_config() {
 	return 1
 }
 
+# ---- 宝塔官方无面板受控端（堡塔云安全监控被控端 / 堡塔云控微控端）----
+bt_agent_monitor_status() {
+	if pgrep -f 'BT-MonitorAgent' >/dev/null 2>&1; then
+		echo -e "${gl_lv}运行中${gl_bai}"
+	elif [ -d /www/server/btmonitoragent ]; then
+		echo -e "${gl_huang}已安装，未运行${gl_bai}"
+	else
+		echo -e "${gl_hui}未安装${gl_bai}"
+	fi
+}
+
+bt_agent_side_status() {
+	if [ -f /etc/init.d/baota_side ]; then
+		if pgrep -f 'baota_client' >/dev/null 2>&1; then
+			echo -e "${gl_lv}运行中${gl_bai}"
+		else
+			echo -e "${gl_huang}已安装，未运行${gl_bai}"
+		fi
+	else
+		echo -e "${gl_hui}未安装${gl_bai}"
+	fi
+}
+
+# 从主控端给出的命令或「地址 密钥」中解析出主控地址与密钥
+# 输出两行：地址、密钥；解析失败返回 1
+bt_agent_parse_monitor_input() {
+	local input="$1" url key rest
+	url=$(printf '%s\n' "$input" | grep -oE 'https?://[^[:space:]"'"'"']+' | grep -v 'download\.bt\.cn' | head -n 1)
+	[ -n "$url" ] || return 1
+	rest=${input#*"$url"}
+	key=$(printf '%s\n' "$rest" | tr -d "\"'" | awk '{print $1}')
+	url=${url%/}
+	[[ "$url" =~ ^https?://[A-Za-z0-9._:-]+(:[0-9]+)?(/.*)?$ ]] || return 1
+	[[ -z "$key" || "$key" =~ ^[A-Za-z0-9_-]+$ ]] || return 1
+	printf '%s\n%s\n' "$url" "$key"
+}
+
+bt_agent_fetch() {
+	# $1 URL  $2 保存路径
+	if command -v curl >/dev/null 2>&1; then
+		curl -fsSL --connect-timeout 10 -m 120 -o "$2" "$1"
+	else
+		wget -q -T 10 -O "$2" "$1"
+	fi && [ -s "$2" ]
+}
+
+bt_agent_install_monitor() {
+	clear
+	anon_title "安装堡塔云安全监控被控端"
+	echo "先在主控端（云安全监控）点「添加监控主机」，复制 Linux 被控端安装命令。"
+	echo "可直接粘贴整条命令，也可只输入：主控地址 密钥（例如 https://1.2.3.4:806 2bf13044c5e1eafc）"
+	echo -e "${gl_huang}注意：主控生成的安装命令仅当天有效；受控机需能访问主控端口。${gl_bai}"
+	anon_line
+	local input parsed url key
+	read -e -p "${ANON_PS}请粘贴: " input || return 0
+	[ -n "$input" ] || { echo "已取消"; return 0; }
+	if ! parsed=$(bt_agent_parse_monitor_input "$input"); then
+		echo -e "${gl_hong}没识别出主控地址，请确认包含 https://IP:端口${gl_bai}"
+		return 1
+	fi
+	url=$(sed -n 1p <<<"$parsed"); key=$(sed -n 2p <<<"$parsed")
+	echo "主控地址: $url"
+	echo "密钥: ${key:-（无）}"
+	install curl
+	local sh=/tmp/btmonitoragent.sh
+	bt_agent_fetch https://download.bt.cn/install/btmonitoragent.sh "$sh" || { echo -e "${gl_hong}下载官方脚本失败${gl_bai}"; return 1; }
+	anon_tty_reset
+	if [ -n "$key" ]; then bash "$sh" "$url" "$key"; else bash "$sh" "$url"; fi
+	local rc=$?
+	anon_tty_reset keep
+	return $rc
+}
+
+bt_agent_uninstall_monitor() {
+	read -e -p "${ANON_PS}确定卸载堡塔云安全监控被控端吗？(y/N): " c || return 0
+	[[ "$c" =~ ^[Yy]$ ]] || { echo "已取消"; return 0; }
+	local sh=/tmp/btmonitoragent.sh
+	bt_agent_fetch https://download.bt.cn/install/btmonitoragent.sh "$sh" || { echo -e "${gl_hong}下载官方脚本失败${gl_bai}"; return 1; }
+	anon_tty_reset
+	bash "$sh" uninstall
+	local rc=$?
+	anon_tty_reset keep
+	return $rc
+}
+
+bt_agent_install_side() {
+	clear
+	anon_title "安装堡塔云控微控端（旧版云控）"
+	echo "用于旧版「堡塔云控」通过微控端关联未装面板的服务器，只能上报系统基础数据。"
+	echo -e "${gl_huang}安装时会编译 Python 3.7，耗时较长（几分钟到十几分钟）；新系统上可能编译失败。${gl_bai}"
+	echo -e "${gl_huang}宝塔 11 面板的「节点管理」不需要它，用 SSH 或 API 方式直接添加即可。${gl_bai}"
+	anon_line
+	read -e -p "${ANON_PS}继续安装吗？(y/N): " c || return 0
+	[[ "$c" =~ ^[Yy]$ ]] || { echo "已取消"; return 0; }
+	install curl
+	local sh=/tmp/bt-install-side.sh
+	bt_agent_fetch http://download.bt.cn/install/coll/install-side.sh "$sh" || { echo -e "${gl_hong}下载官方脚本失败${gl_bai}"; return 1; }
+	anon_tty_reset
+	bash "$sh"
+	local rc=$?
+	anon_tty_reset keep
+	local port_file=/www/server/coll/client-side/data/port.pl
+	if [ -s "$port_file" ]; then
+		echo -e "${gl_lv}微控端端口: $(cat "$port_file")，请在安全组/防火墙放行该端口${gl_bai}"
+		ls /www/server/coll/client-side/data/ 2>/dev/null
+	fi
+	return $rc
+}
+
+bt_agent_uninstall_side() {
+	read -e -p "${ANON_PS}确定卸载堡塔云控微控端吗？(y/N): " c || return 0
+	[[ "$c" =~ ^[Yy]$ ]] || { echo "已取消"; return 0; }
+	[ -x /etc/init.d/baota_side ] && /etc/init.d/baota_side stop
+	if command -v update-rc.d >/dev/null 2>&1; then
+		update-rc.d -f baota_side remove >/dev/null 2>&1
+	elif command -v chkconfig >/dev/null 2>&1; then
+		chkconfig --del baota_side >/dev/null 2>&1
+	fi
+	pkill -f baota_client 2>/dev/null
+	rm -rf /www/server/coll/client-side /etc/init.d/baota_side /usr/bin/baota_side
+	echo -e "${gl_lv}微控端已卸载（Python 环境 /www/server/coll/pyenv 保留，可手动删除）${gl_bai}"
+}
+
+bt_agent_menu() {
+	while true; do
+		clear
+		anon_title "宝塔官方无面板受控端"
+		echo -e "云安全监控被控端: $(bt_agent_monitor_status)"
+		echo -e "云控微控端(旧版):  $(bt_agent_side_status)"
+		echo -e "${gl_hui}提示：宝塔 11「节点管理」用 SSH/API 添加节点，受控机无需安装这些。${gl_bai}"
+		anon_line
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装云安全监控被控端" "${gl_kjlan}2." "卸载云安全监控被控端" "${gl_kjlan}3." "安装云控微控端(旧版)" "${gl_kjlan}4." "卸载云控微控端(旧版)"
+		anon_line
+		anon_items "${gl_hong}0." "返回上一级"
+		anon_line
+		local c
+		read -e -p "${ANON_PS}请输入你的选择: " c || return 0
+		case "$c" in
+			1) send_stats "宝塔云监控被控端安装"; bt_agent_install_monitor; break_end $? ;;
+			2) send_stats "宝塔云监控被控端卸载"; bt_agent_uninstall_monitor; break_end $? ;;
+			3) send_stats "宝塔云控微控端安装"; bt_agent_install_side; break_end $? ;;
+			4) send_stats "宝塔云控微控端卸载"; bt_agent_uninstall_side; break_end $? ;;
+			0) return 0 ;;
+			*) echo "无效的输入!"; break_end ;;
+		esac
+	done
+}
+
 linux_panel() {
 
 local sub_choice="$1"
@@ -26867,7 +27015,7 @@ while true; do
 	  anon_line
 	  anon_items "${gl_kjlan}61." "${color61}在线翻译服务器" "${gl_kjlan}62." "${color62}RAGFlow大模型知识库" "${gl_kjlan}63." "${color63}OpenWebUI自托管AI平台 ${gl_huang}★${gl_bai}" "${gl_kjlan}64." "${color64}it-tools工具箱" "${gl_kjlan}65." "${color65}n8n自动化工作流平台 ${gl_huang}★${gl_bai}" "${gl_kjlan}66." "${color66}yt-dlp视频下载工具" "${gl_kjlan}67." "${color67}ddns-go动态DNS管理工具 ${gl_huang}★${gl_bai}" "${gl_kjlan}68." "${color68}AllinSSL证书管理平台" "${gl_kjlan}69." "${color69}SFTPGo文件传输工具" "${gl_kjlan}70." "${color70}AstrBot聊天机器人框架"
 	  anon_line
-	  anon_items "${gl_kjlan}71." "${color71}Navidrome私有音乐服务器" "${gl_kjlan}72." "${color72}bitwarden密码管理器 ${gl_huang}★${gl_bai}" "${gl_kjlan}73." "${color73}LibreTV私有影视" "${gl_kjlan}74." "${color74}MoonTV私有影视" "${gl_kjlan}75." "${color75}Melody音乐精灵" "${gl_kjlan}78." "${color78}PandaWiki智能文档管理系统" "${gl_kjlan}79." "${color79}Beszel服务器监控" "${gl_kjlan}80." "${color80}linkwarden书签管理"
+	  anon_items "${gl_kjlan}71." "${color71}Navidrome私有音乐服务器" "${gl_kjlan}72." "${color72}bitwarden密码管理器 ${gl_huang}★${gl_bai}" "${gl_kjlan}73." "${color73}LibreTV私有影视" "${gl_kjlan}74." "${color74}MoonTV私有影视" "${gl_kjlan}75." "${color75}Melody音乐精灵" "${gl_kjlan}76." "宝塔无面板受控端" "${gl_kjlan}78." "${color78}PandaWiki智能文档管理系统" "${gl_kjlan}79." "${color79}Beszel服务器监控" "${gl_kjlan}80." "${color80}linkwarden书签管理"
 	  anon_line
 	  anon_items "${gl_kjlan}81." "${color81}JitsiMeet视频会议" "${gl_kjlan}82." "${color82}gpt-load高性能AI透明代理" "${gl_kjlan}83." "${color83}komari服务器监控工具" "${gl_kjlan}84." "${color84}Wallos个人财务管理工具" "${gl_kjlan}85." "${color85}immich图片视频管理器" "${gl_kjlan}86." "${color86}jellyfin媒体管理系统" "${gl_kjlan}87." "${color87}SyncTV一起看片神器" "${gl_kjlan}88." "${color88}Owncast自托管直播平台" "${gl_kjlan}89." "${color89}FileCodeBox文件快递" "${gl_kjlan}90." "${color90}matrix去中心化聊天协议"
 	  anon_line
@@ -29131,6 +29279,12 @@ while true; do
 
 
 
+
+	  76|btagent|bt-agent)
+		bt_agent_menu
+		sub_choice=""
+		continue
+		  ;;
 
 	  78|PandaWiki)
 

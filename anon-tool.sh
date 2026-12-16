@@ -1,5 +1,5 @@
 #!/bin/bash
-sh_v="4.5.29"
+sh_v="4.5.30"
 
 
 gl_hui='\033[38;5;245m'
@@ -9404,6 +9404,106 @@ ldnmp_wp() {
 
 
 
+# 哪吒监控专用反代：在通用反代配置上追加 Agent gRPC 和 WebSocket 路由，让 Agent 也能走 443
+anon_nezha_proxy_detect() {
+	local p="${1:-}"
+	[ "$p" = 8008 ] && return 0
+	command -v docker >/dev/null 2>&1 || return 1
+	docker ps --format '{{.Names}} {{.Image}}' 2>/dev/null | grep -qiE 'nezha'
+}
+
+anon_nezha_proxy_ask() {
+	anon_nezha_proxy=0
+	anon_nezha_keep_direct=0
+	local ans def="n" hint="y/N"
+	if anon_nezha_proxy_detect "$port"; then def="y"; hint="Y/n"; fi
+	read -e -p "${ANON_PS}是否为哪吒监控面板？启用哪吒专用反代（Agent 可走 443 gRPC）($hint): " ans || return 0
+	ans=${ans:-$def}
+	case "$ans" in
+		[Yy]*) anon_nezha_proxy=1 ;;
+		*) return 0 ;;
+	esac
+	read -e -p "${ANON_PS}是否保留 IP:${port} 直连（已接入的 Agent 暂时不用改）？(y/N): " ans || return 0
+	case "$ans" in [Yy]*) anon_nezha_keep_direct=1 ;; esac
+}
+
+# 用法: anon_nezha_proxy_patch_conf <配置文件> <upstream 名>
+anon_nezha_proxy_patch_conf() {
+	local conf="$1" upstream="$2"
+	[ -f "$conf" ] && [ -n "$upstream" ] || return 1
+	python3 -I - "$conf" "$upstream" <<'ANON_NEZHA_PATCH'
+import sys, re
+path, up = sys.argv[1], sys.argv[2]
+text = open(path, encoding='utf-8').read()
+if 'proto.NezhaService' in text:
+    sys.exit(0)
+# 哪吒 v2.6+ 校验 Origin 与 Host（含端口）一致，必须原样转发 Host
+text = re.sub(r'(proxy_set_header\s+Host\s+)\$host;', r'\1$http_host;', text)
+block = '''    set $anon_nz_realip $remote_addr;
+    if ($http_cf_connecting_ip) {
+        set $anon_nz_realip $http_cf_connecting_ip;
+    }
+
+    # 哪吒 Agent gRPC
+    location ^~ /proto.NezhaService/ {
+        grpc_set_header Host $host;
+        grpc_set_header nz-realip $anon_nz_realip;
+        grpc_read_timeout 600s;
+        grpc_send_timeout 600s;
+        grpc_socket_keepalive on;
+        client_max_body_size 10m;
+        grpc_buffer_size 4m;
+        grpc_pass grpc://UPSTREAM_grpc;
+    }
+
+    # 哪吒 WebSocket（实时数据 / 终端 / 文件）
+    location ~* ^/api/v1/ws/(server|terminal|file)(.*)$ {
+        proxy_set_header Host $http_host;
+        proxy_set_header nz-realip $anon_nz_realip;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_http_version 1.1;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+        proxy_pass http://UPSTREAM;
+    }
+
+'''.replace('UPSTREAM', up)
+# gRPC 用独立 upstream，避免与 HTTP/1.1 共用 keepalive 连接池导致首个请求 502
+ups = re.search(r'^upstream\s+' + re.escape(up) + r'\s*\{(.*?)^\}', text, re.M | re.S)
+if not ups:
+    sys.exit(1)
+servers = re.findall(r'^\s*server\s+[^;]+;', ups.group(1), re.M)
+if not servers:
+    sys.exit(1)
+grpc_up = 'upstream ' + up + '_grpc {\n' + '\n'.join('    ' + x.strip() for x in servers) + '\n    keepalive 64;\n}\n\n'
+text = text[:ups.end()] + '\n\n' + grpc_up.rstrip('\n') + text[ups.end():]
+m = re.search(r'^[ \t]*location / \{', text, re.M)
+if not m:
+    sys.exit(1)
+text = text[:m.start()] + block + text[m.start():]
+# 网页请求同样带上真实 IP，长连接超时放宽
+loc = re.search(r'^[ \t]*location / \{.*?^[ \t]*\}', text, re.M | re.S)
+body = loc.group(0)
+body = body.replace('proxy_read_timeout    360s;', 'proxy_read_timeout    3600s;\n        proxy_send_timeout    3600s;\n        proxy_set_header nz-realip $anon_nz_realip;', 1)
+text = text[:loc.start()] + body + text[loc.end():]
+open(path, 'w', encoding='utf-8').write(text)
+ANON_NEZHA_PATCH
+}
+
+anon_nezha_proxy_tips() {
+	echo ""
+	echo -e "${gl_huang}哪吒专用反代已启用，接下来：${gl_bai}"
+	echo "1. 哪吒面板 → 系统设置：「Agent 对接地址」填 ${yuming}:${access_port:-443}，并勾选 TLS；「真实 IP 请求头」填 nz-realip"
+	echo "2. Agent 安装命令里 NZ_SERVER=${yuming}:${access_port:-443}  NZ_TLS=true"
+	echo "3. 使用 Cloudflare：小黄云开启，SSL/TLS 选「完全」或「完全(严格)」（灵活模式下 gRPC 不可用），网络 → gRPC 打开"
+	if [ "${anon_nezha_keep_direct:-0}" = 1 ]; then
+		echo "4. 已保留 IP:${port} 直连；所有 Agent 改为域名后，记得在防火墙关闭 ${port}"
+	else
+		echo "4. IP:${port} 直连已关闭，原来直连 IP 的 Agent 需要按第 2 步改成域名"
+	fi
+}
+
 ldnmp_Proxy() {
 	clear
 	webname="反向代理-IP+端口"
@@ -9427,6 +9527,10 @@ ldnmp_Proxy() {
 
 	if [ -z "$port" ]; then
 		read -e -p "${ANON_PS}请输入你的反代端口: " port
+		anon_nezha_proxy_ask
+	else
+		anon_nezha_proxy="${ANON_NEZHA_PROXY:-0}"
+		anon_nezha_keep_direct="${ANON_NEZHA_KEEP_DIRECT:-0}"
 	fi
 	kpanel_web_progress 25 "正在准备 kejilion.sh Nginx 环境"
 	nginx_install_status || return $?
@@ -9436,7 +9540,10 @@ ldnmp_Proxy() {
 	install_ssltls
 	certs_status || return $?
 
-	kpanel_app_write_proxy
+	kpanel_app_write_proxy || { anon_nezha_proxy=0; return 1; }
+	[ "${anon_nezha_proxy:-0}" = 1 ] && anon_nezha_proxy_tips
+	anon_nezha_proxy=0
+	return 0
 }
 
 kpanel_app_write_proxy() {
@@ -9462,6 +9569,9 @@ kpanel_app_write_proxy() {
 
 	sed -i "s/# 动态添加/$upstream_servers/g" "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" || return $?
 	sed -i '/remote_addr/d' "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" || return $?
+	if [ "${anon_nezha_proxy:-0}" = 1 ]; then
+		anon_nezha_proxy_patch_conf "${KJ_WEB_STAGED_CONFIG:-/home/web/conf.d/$yuming.conf}" "backend_$backend" || return 1
+	fi
 
 	update_nginx_listen_port "$yuming" "$access_port" || return $?
 
@@ -9477,7 +9587,7 @@ kpanel_app_write_proxy() {
 # Interactive CLI callers keep the historical block after successful creation.
 kpanel_proxy_cli() {
 	ldnmp_Proxy "$@" || return $?
-	if [ "${KJ_WEB_PROXY_KEEP_DIRECT:-0}" = 1 ]; then return 0; fi
+	if [ "${KJ_WEB_PROXY_KEEP_DIRECT:-0}" = 1 ] || [ "${anon_nezha_keep_direct:-0}" = 1 ]; then anon_nezha_keep_direct=0; return 0; fi
 	find_container_by_host_port "$port"
 	if [ -z "$docker_name" ]; then
 		close_port "$port" || return $?
@@ -15007,7 +15117,7 @@ docker_ssh_migration() {
 		docker inspect "$container" | jq -e '.[0].Config.Labels["com.docker.compose.project"]' >/dev/null 2>&1
 	}
 
-	list_backups() {
+	docker_migration_list_backups() {
 		local BACKUP_ROOT="/tmp"
 		echo -e "${gl_kjlan}当前备份列表:${gl_bai}"
 		ls -1dt ${BACKUP_ROOT}/docker_backup_* 2>/dev/null || echo "无备份"
@@ -15273,7 +15383,7 @@ docker_ssh_migration() {
 	# ----------------------------
 	# 删除备份
 	# ----------------------------
-	delete_backup() {
+	docker_migration_delete_backup() {
 		send_stats "Docker备份文件删除"
 		read -e -p  "${ANON_PS}请输入要删除的备份目录: " BACKUP_DIR
 		[[ ! -d "$BACKUP_DIR" ]] && { echo -e "${gl_hong}备份目录不存在${gl_bai}"; return; }
@@ -15291,7 +15401,7 @@ docker_ssh_migration() {
 			anon_line
 			echo -e "Docker备份/迁移/还原工具"
 			anon_line
-			list_backups
+			docker_migration_list_backups
 			echo -e ""
 			anon_line
 			echo -e "1. 备份docker项目"
@@ -15307,7 +15417,7 @@ docker_ssh_migration() {
 				1) backup_docker ;;
 				2) migrate_docker ;;
 				3) restore_docker ;;
-				4) delete_backup ;;
+				4) docker_migration_delete_backup ;;
 				5) kpanel_backup_center_dispatch menu docker ;;
 				0) return ;;
 				*) echo -e "${gl_hong}无效选项${gl_bai}" ;;
@@ -20673,6 +20783,9 @@ linux_ldnmp() {
 
 	  23)
 	  ldnmp_Proxy "${KJ_WEB_DOMAIN:-}" "${KJ_WEB_PROXY_HOST:-}" "${KJ_WEB_PROXY_PORT:-}" || return $?
+	  if [ "${anon_nezha_keep_direct:-0}" = 1 ]; then
+		anon_nezha_keep_direct=0
+	  else
 	  find_container_by_host_port "$port"
 	  if [ -z "$docker_name" ]; then
 		close_port "$port"
@@ -20681,6 +20794,7 @@ linux_ldnmp() {
 	  	ip_address
 		close_port "$port"
 		block_container_port "$docker_name" "$ipv4_address" || return 1
+	  fi
 	  fi
 
 		;;

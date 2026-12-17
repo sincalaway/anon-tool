@@ -1,5 +1,5 @@
 #!/bin/bash
-sh_v="4.5.31"
+sh_v="4.5.32"
 
 
 gl_hui='\033[38;5;245m'
@@ -27160,15 +27160,60 @@ anon_vw_split_domain() {
 	if [ "$n" = 0 ]; then anon_vw_host="@"; else anon_vw_host="${d%.$root}"; fi
 }
 
+# DoH 查询（服务器常没有 dig），输出原始 JSON
+anon_vw_doh() {
+	local name="$1" type="$2" out
+	out=$(curl -s --max-time 5 -H 'accept: application/dns-json' "https://cloudflare-dns.com/dns-query?name=${name}&type=${type}" 2>/dev/null)
+	[ -z "$out" ] && out=$(curl -s --max-time 5 "https://dns.alidns.com/resolve?name=${name}&type=${type}" 2>/dev/null)
+	printf '%s' "$out"
+}
+
+# 从 DoH JSON 中取指定类型(数字)的记录，每行 "name data"
+anon_vw_doh_records() {
+	printf '%s' "$1" | sed 's/},{/}\n{/g; s/\[{/\n{/g' | grep -E "\"type\": *$2[,}]" | grep '"data"' |
+		sed -E 's/.*"name": *"([^"]*)".*"data": *"([^"]*)".*/\1 \2/; t; s/.*"data": *"([^"]*)".*"name": *"([^"]*)".*/\2 \1/'
+}
+
+# 免费二级域名服务的公共后缀：用户真正管理的区域是它下面一层
+anon_vw_shared_suffix() {
+	case "$1" in
+		us.kg|us.ci|xx.kg|dpdns.org|eu.org|qzz.io|ggff.net|ip-ddns.com|ddns-ip.net|cloudns.ch|cloudns.be|cloudns.cl|cloudns.org|cloudns.nz|nom.za|pp.ua|is-a.dev|js.org|cc.cd|ccwu.cc|zone.id) return 0 ;;
+	esac
+	return 1
+}
+
+# 识别用户在解析平台里管理的区域（zone）与主机记录，支持 abc.us.kg 这类免费三级域名
+anon_vw_detect_zone() {
+	local d="$1" zone=""
+	zone=$(anon_vw_doh_records "$(anon_vw_doh "$d" SOA)" 6 | head -n1 | awk '{print $1}' | sed 's/\.$//' | tr 'A-Z' 'a-z')
+	case ".$d" in *".$zone") ;; *) zone="" ;; esac
+	if [ -n "$zone" ] && anon_vw_shared_suffix "$zone"; then
+		# 公共后缀下面那一层还没接入 DNS，取后缀下一层作为区域
+		local rest="${d%.$zone}"
+		zone="${rest##*.}.$zone"
+	fi
+	if [ -z "$zone" ]; then
+		anon_vw_split_domain "$d"
+		zone="$anon_vw_root"
+		if anon_vw_shared_suffix "$zone" && [ "$d" != "$zone" ]; then
+			local rest="${d%.$zone}"; zone="${rest##*.}.$zone"
+		fi
+	fi
+	anon_vw_root="$zone"
+	if [ "$d" = "$zone" ]; then anon_vw_host="@"; else anon_vw_host="${d%.$zone}"; fi
+}
+
 anon_vw_dns_query() {
 	# 用法: anon_vw_dns_query <A|AAAA|NS> <域名> [DNS服务器]
-	local type="$1" name="$2" server="${3:-1.1.1.1}"
+	local type="$1" name="$2" server="${3:-1.1.1.1}" num
 	if command -v dig >/dev/null 2>&1; then
 		dig +short +time=3 +tries=1 "$type" "$name" "@$server" 2>/dev/null | grep -v '^;'
 	elif command -v nslookup >/dev/null 2>&1; then
 		nslookup -type="$type" "$name" "$server" 2>/dev/null | awk -v t="$type" '
 			t=="NS" && /nameserver =/ {print $NF; next}
 			NR>2 && /^Address: / {print $2}'
+	elif case "$type" in A) num=1 ;; AAAA) num=28 ;; NS) num=2 ;; esac; [ -n "$num" ] && [ "$server" = 1.1.1.1 ]; then
+		anon_vw_doh_records "$(anon_vw_doh "$name" "$type")" "$num" | awk '{print $2}' | sed 's/\.$//'
 	elif [ "$type" = A ]; then
 		getent ahostsv4 "$name" 2>/dev/null | awk '{print $1}' | sort -u
 	fi
@@ -27216,8 +27261,13 @@ anon_vw_dns_guide() {
 
 anon_vw_ns_check() {
 	local ns provider=""
-	ns=$(anon_vw_dns_query NS "$anon_vw_root" | tr 'A-Z' 'a-z' | tr '\n' ' ')
-	[ -z "$ns" ] && return 0
+	ns=$(anon_vw_dns_query NS "$anon_vw_root" | tr 'A-Z' 'a-z' | sed 's/\.$//' | xargs 2>/dev/null)
+	if [ -z "$ns" ]; then
+		echo -e "${gl_huang}还没查到 ${anon_vw_root} 的 NS 记录。${gl_bai}"
+		echo "免费域名要先在注册网站把 NS 改成解析平台给你的两条（Cloudflare 添加站点后会显示，如 xxx.ns.cloudflare.com），"
+		echo "NS 生效（几分钟到 24 小时）后，下面添加的记录才会生效。"
+		return 0
+	fi
 	case "$ns" in
 		*cloudflare.com*) provider=1 ;;
 		*hichina.com*|*alidns.com*) provider=2 ;;
@@ -27375,7 +27425,7 @@ anon_vw_guided_install() {
 
 	# 2 域名
 	anon_vw_step 2 "填写域名"
-	echo "建议用二级域名，例如 vault.example.com 或 pw.example.com（不要带 https://）"
+	echo "例如 vault.example.com；免费三级域名可以用 vault.abc.us.kg 或直接用 abc.us.kg（不要带 https://）"
 	while true; do
 		read -e -p "${ANON_PS}请输入要使用的域名: " anon_vw_domain || return 0
 		[ "$anon_vw_domain" = 0 ] && return 0
@@ -27383,7 +27433,24 @@ anon_vw_guided_install() {
 		if printf '%s' "$anon_vw_domain" | grep -Eq '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$'; then break; fi
 		echo "域名格式不对，请重新输入"
 	done
-	anon_vw_split_domain "$anon_vw_domain"
+	echo "正在识别你在解析平台管理的域名 ..."
+	anon_vw_detect_zone "$anon_vw_domain"
+	echo ""
+	echo -e "在解析平台里添加过的域名（区域）：${gl_huang}${anon_vw_root}${gl_bai}"
+	echo -e "这条记录的主机记录/名称：        ${gl_huang}${anon_vw_host}${gl_bai}"
+	echo "免费三级域名（如 abc.us.kg、abc.eu.org）在 Cloudflare 里添加的站点就是 abc.us.kg 这一层。"
+	read -e -p "${ANON_PS}正确就回车；不对请输入你在解析平台添加的那个域名: " anon_vw_ans || return 0
+	[ "$anon_vw_ans" = 0 ] && return 0
+	anon_vw_ans=$(echo "$anon_vw_ans" | sed -E 's#^https?://##; s#/.*$##; s/\.$//' | tr 'A-Z' 'a-z')
+	if [ -n "$anon_vw_ans" ]; then
+		case ".$anon_vw_domain" in
+			*".$anon_vw_ans")
+				anon_vw_root="$anon_vw_ans"
+				if [ "$anon_vw_domain" = "$anon_vw_root" ]; then anon_vw_host="@"; else anon_vw_host="${anon_vw_domain%.$anon_vw_root}"; fi
+				;;
+			*) echo "${anon_vw_ans} 不是 ${anon_vw_domain} 的上级域名，沿用自动识别结果"; sleep 2 ;;
+		esac
+	fi
 
 	# 3 解析平台教程
 	anon_vw_step 3 "在解析平台添加记录"

@@ -2,7 +2,7 @@
 # 11 → 72 Bitwarden 引导式部署：域名拆分、解析教程、证书预检失败原因判断
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 S="$ROOT/anon-tool.sh"
-for fn in anon_vw_split_domain anon_vw_dns_guide anon_vw_acme_dry_run anon_vw_write_env; do
+for fn in anon_vw_doh_records anon_vw_shared_suffix anon_vw_detect_zone anon_vw_split_domain anon_vw_dns_guide anon_vw_acme_dry_run anon_vw_write_env; do
 	eval "$(sed -n "/^$fn() {/,/^}/p" "$S")"
 done
 anon_line() { :; }
@@ -21,6 +21,26 @@ for p in 1 2 3 4; do
 	echo "$out" | grep -q "1.2.3.4" && echo "$out" | grep -q "vault" || { echo "FAIL guide $p"; fail=1; }
 done
 anon_vw_platform=1; anon_vw_dns_guide 1.2.3.4 "" | grep -q "灰色云" || { echo "FAIL cf grey"; fail=1; }
+
+# 区域识别（离线，模拟 DoH 返回）
+z() {
+	FAKE_DOH="$2"
+	anon_vw_doh() { printf '%s' "$FAKE_DOH"; }
+	anon_vw_detect_zone "$1"
+	[ "$anon_vw_host|$anon_vw_root" = "$3" ] || { echo "FAIL zone $1 → $anon_vw_host|$anon_vw_root (want $3)"; fail=1; }
+}
+z vault.abc.us.kg '{"Status":3,"Authority":[{"name":"us.kg","type":6,"TTL":0,"data":"ns1.dpdns.org. x 1 2 3 4 5"}]}' "vault|abc.us.kg"
+z vault.abc.us.kg '{"Status":3,"Authority":[{"name":"abc.us.kg.","TTL":600,"type":6,"data":"a.ns.cloudflare.com. x 1 2 3 4 5"}]}' "vault|abc.us.kg"
+z abc.eu.org '{"Status":0,"Authority":[{"name":"eu.org","type":6,"data":"x"}]}' "@|abc.eu.org"
+z abc.eu.org '{"Status":0,"Answer":[{"name":"abc.eu.org","type":6,"data":"x"}]}' "@|abc.eu.org"
+z www.example.com '{"Status":0,"Authority":[{"name":"example.com.","TTL":600,"type":6,"data":"x"}]}' "www|example.com"
+z pw.sub.example.com '{"Status":0,"Authority":[{"name":"sub.example.com","type":6,"data":"x"}]}' "pw|sub.example.com"
+z vault.lan.us.ci '{"Status":3,"Question":[{"name":"vault.lan.us.ci","type":6}],"Authority":[{"name":"lan.us.ci","type":6,"TTL":1800,"data":"savanna.ns.cloudflare.com. x 1 2 3 4 5"}]}' "vault|lan.us.ci"
+z lan.us.ci '' "@|lan.us.ci"
+z vault.abc.dpdns.org '' "vault|abc.dpdns.org"
+z vault.example.com '' "vault|example.com"
+r=$(anon_vw_doh_records '{"Answer":[{"name":"www.github.com","type":5,"TTL":3534,"data":"github.com."},{"name":"github.com","type":1,"TTL":60,"data":"57.166.80.144"}]}' 1)
+[ "$r" = "github.com 57.166.80.144" ] || { echo "FAIL records: $r"; fail=1; }
 
 install_docker() { :; }
 diag() {

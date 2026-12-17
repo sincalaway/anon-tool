@@ -27088,6 +27088,443 @@ bt_agent_menu() {
 	done
 }
 
+# ===== 11 → 72 Bitwarden(Vaultwarden) 引导式部署：域名解析教程 + 解析/端口/证书预检 + 签证书反代 =====
+anon_vw_dir="/home/docker/bitwarden"
+anon_vw_env="/home/docker/bitwarden/anon-vw.env"
+anon_vw_token_file="/home/docker/bitwarden/anon-admin-token.txt"
+anon_vw_domain_file="/home/docker/bitwarden/anon-domain.txt"
+
+anon_vw_step() {
+	clear
+	anon_title "Bitwarden 引导式部署  第 $1/7 步：$2"
+}
+
+anon_vw_pause() {
+	anon_tty_reset 2>/dev/null
+	read -e -p "${ANON_PS}${1:-按回车继续，输入 0 退出}: " anon_vw_ans || return 1
+	[ "$anon_vw_ans" = 0 ] && return 1
+	return 0
+}
+
+# 拆出主机记录：vault.example.com → vault；example.com → @；兼容 com.cn 这类二级后缀
+anon_vw_split_domain() {
+	local d="$1" n root
+	n=$(echo "$d" | awk -F. '{print NF}')
+	case "$d" in
+		*.com.cn|*.net.cn|*.org.cn|*.gov.cn|*.edu.cn|*.ac.cn|*.co.uk|*.org.uk|*.com.au|*.com.hk|*.com.tw|*.co.jp|*.co.kr)
+			root=$(echo "$d" | awk -F. '{print $(NF-2)"."$(NF-1)"."$NF}'); [ "$n" -le 3 ] && n=0 ;;
+		*)
+			root=$(echo "$d" | awk -F. '{print $(NF-1)"."$NF}'); [ "$n" -le 2 ] && n=0 ;;
+	esac
+	anon_vw_root="$root"
+	if [ "$n" = 0 ]; then anon_vw_host="@"; else anon_vw_host="${d%.$root}"; fi
+}
+
+anon_vw_dns_query() {
+	# 用法: anon_vw_dns_query <A|AAAA|NS> <域名> [DNS服务器]
+	local type="$1" name="$2" server="${3:-1.1.1.1}"
+	if command -v dig >/dev/null 2>&1; then
+		dig +short +time=3 +tries=1 "$type" "$name" "@$server" 2>/dev/null | grep -v '^;'
+	elif command -v nslookup >/dev/null 2>&1; then
+		nslookup -type="$type" "$name" "$server" 2>/dev/null | awk -v t="$type" '
+			t=="NS" && /nameserver =/ {print $NF; next}
+			NR>2 && /^Address: / {print $2}'
+	elif [ "$type" = A ]; then
+		getent ahostsv4 "$name" 2>/dev/null | awk '{print $1}' | sort -u
+	fi
+}
+
+anon_vw_dns_guide() {
+	local ip="$1" ip6="$2"
+	echo -e "要添加的记录：${gl_huang}类型 A   主机记录/名称 ${anon_vw_host}   记录值 ${ip}${gl_bai}"
+	echo "（主域名 ${anon_vw_root}，完整域名 ${anon_vw_domain}；主机记录填 @ 表示主域名本身）"
+	anon_line
+	case "$anon_vw_platform" in
+		1)
+			echo -e "${gl_kjlan}Cloudflare${gl_bai}"
+			echo "1. 打开 https://dash.cloudflare.com ，点进 ${anon_vw_root}"
+			echo "2. 左侧「DNS」→「记录」→「添加记录」"
+			echo "3. 类型选 A；名称填 ${anon_vw_host}；IPv4 地址填 ${ip}"
+			echo -e "4. 代理状态点成${gl_huang}灰色云「仅 DNS」${gl_bai}（签证书时必须灰云，签好后再改橙云）；TTL 自动 → 保存"
+			echo "5. SSL/TLS →「边缘证书」里「始终使用 HTTPS」先关闭（证书每 90 天续期要走 80 端口）"
+			;;
+		2)
+			echo -e "${gl_kjlan}阿里云 云解析 DNS${gl_bai}"
+			echo "1. 打开 https://dns.console.aliyun.com ，「权威域名解析」里找到 ${anon_vw_root}，点「解析设置」"
+			echo "2. 点「添加记录」"
+			echo "3. 记录类型 A；主机记录 ${anon_vw_host}；解析请求来源 默认；记录值 ${ip}；TTL 10 分钟 → 确定"
+			echo "4. 服务器在中国大陆时，域名必须已备案，否则 80/443 会被拦截，证书签不下来"
+			;;
+		3)
+			echo -e "${gl_kjlan}腾讯云 DNSPod${gl_bai}"
+			echo "1. 打开 https://console.cloud.tencent.com/cnsdns ，点进 ${anon_vw_root}"
+			echo "2. 点「添加记录」"
+			echo "3. 主机记录 ${anon_vw_host}；记录类型 A；线路类型 默认；记录值 ${ip}；TTL 600 → 保存"
+			echo "4. 服务器在中国大陆时，域名必须已备案，否则 80/443 会被拦截，证书签不下来"
+			;;
+		*)
+			echo -e "${gl_kjlan}其他解析平台${gl_bai}"
+			echo "在域名的 DNS 管理页新增一条记录：类型 A，主机/名称 ${anon_vw_host}，值 ${ip}，TTL 默认"
+			echo "如果平台有「代理/CDN」开关，先关闭，签好证书后再打开"
+			;;
+	esac
+	if [ -n "$ip6" ]; then
+		echo ""
+		echo "本机还有 IPv6 ${ip6}。不确定 IPv6 能否从外网访问时，不要加 AAAA 记录（加错会导致证书签发失败）。"
+	fi
+}
+
+anon_vw_ns_check() {
+	local ns provider=""
+	ns=$(anon_vw_dns_query NS "$anon_vw_root" | tr 'A-Z' 'a-z' | tr '\n' ' ')
+	[ -z "$ns" ] && return 0
+	case "$ns" in
+		*cloudflare.com*) provider=1 ;;
+		*hichina.com*|*alidns.com*) provider=2 ;;
+		*dnspod.net*|*dnspod.com*|*tencentdns*) provider=3 ;;
+		*) provider=4 ;;
+	esac
+	echo "当前 ${anon_vw_root} 的 NS：$ns"
+	if [ "$provider" != "$anon_vw_platform" ] && [ "$provider" != 4 ]; then
+		local name
+		case "$provider" in 1) name=Cloudflare ;; 2) name=阿里云 ;; 3) name=DNSPod ;; esac
+		echo -e "${gl_huang}注意：${gl_bai}这个域名的 DNS 实际托管在 ${name}，记录要加在 ${name}，在别处加不会生效。"
+		anon_vw_platform="$provider"
+		return 1
+	fi
+	return 0
+}
+
+# 返回 0 = 解析正确；1 = 未解析/不一致；2 = 经过 Cloudflare 代理（橙云）
+anon_vw_check_resolve() {
+	local ip="$1" got="" s
+	for s in 1.1.1.1 223.5.5.5 8.8.8.8; do
+		got=$(anon_vw_dns_query A "$anon_vw_domain" "$s" | grep -E '^[0-9.]+$' | sort -u | tr '\n' ' ')
+		[ -n "$got" ] && break
+	done
+	echo "公共 DNS 查询结果：${got:-（暂无记录）}"
+	if echo " $got " | grep -q " $ip "; then
+		return 0
+	fi
+	if [ -n "$got" ] && curl -s --max-time 6 "http://$anon_vw_domain/cdn-cgi/trace" 2>/dev/null | grep -q '^fl='; then
+		return 2
+	fi
+	return 1
+}
+
+anon_vw_port_check() {
+	local busy svc
+	busy=$(ss -ltnpH 2>/dev/null | awk '$4 ~ /:(80|443)$/' )
+	for svc in nginx apache2 httpd caddy lighttpd; do
+		if command systemctl is-active --quiet "$svc" 2>/dev/null; then
+			echo -e "${gl_huang}发现系统服务 $svc 正在运行，会占用 80/443，导致证书签发和反代失败。${gl_bai}"
+			read -e -p "${ANON_PS}是否停止并禁用 $svc？(Y/n): " anon_vw_ans || return 1
+			case "${anon_vw_ans:-y}" in
+				[Yy]*) command systemctl disable --now "$svc" && echo "已停止 $svc" ;;
+				*) echo "未处理 $svc，后续步骤可能失败" ;;
+			esac
+		fi
+	done
+	if [ -d /www/server/nginx ] && pgrep -f /www/server/nginx >/dev/null 2>&1; then
+		echo -e "${gl_hong}检测到宝塔面板的 Nginx 正在占用端口。${gl_bai}建议直接在宝塔里给 127.0.0.1:${docker_port} 建反代站点，或先停掉宝塔 Nginx 再继续。"
+	fi
+	busy=$(ss -ltnpH 2>/dev/null | awk '$4 ~ /:(80|443)$/ {print $4, $6}' | grep -v '"nginx"' | grep -v docker-proxy)
+	if [ -n "$busy" ]; then
+		echo "以下进程还占着 80/443："
+		echo "$busy"
+	fi
+	echo "放行本机防火墙 80/443 ..."
+	open_port 80 443 >/dev/null 2>&1 && echo "本机防火墙已放行 80/443"
+	echo ""
+	echo -e "${gl_huang}云服务器还要在控制台放行 80 和 443（TCP，来源 0.0.0.0/0）：${gl_bai}"
+	echo "· 甲骨文 OCI：实例 → 子网 → 安全列表 → 添加入站规则"
+	echo "· 阿里云 ECS / 轻量：安全组 / 防火墙 → 添加规则"
+	echo "· 腾讯云 CVM / 轻量：安全组 / 防火墙 → 添加规则"
+	echo "· AWS / GCP / Azure：安全组 / 防火墙规则"
+}
+
+# 用 Let's Encrypt 测试环境做一次真实的 80 端口验证，不占用正式签发次数
+anon_vw_acme_dry_run() {
+	local log had_nginx=0
+	log=$(mktemp /tmp/anon-vw-dryrun.XXXXXX) || return 1
+	install_docker >/dev/null 2>&1
+	if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx nginx; then had_nginx=1; docker stop nginx >/dev/null 2>&1; fi
+	echo "正在向 Let's Encrypt 测试环境发起验证（约 20~60 秒）..."
+	docker run --rm -p 80:80 -v /tmp/anon-vw-le:/etc/letsencrypt certbot/certbot certonly --standalone \
+		-d "$anon_vw_domain" --dry-run --register-unsafely-without-email --agree-tos --non-interactive >"$log" 2>&1
+	local rc=$?
+	[ "$had_nginx" = 1 ] && docker start nginx >/dev/null 2>&1
+	rm -rf /tmp/anon-vw-le
+	if [ $rc = 0 ] && grep -q "dry run was successful" "$log"; then
+		echo -e "${gl_lv}预检通过：Let's Encrypt 能从外网访问到本机 80 端口。${gl_bai}"
+		rm -f "$log"
+		return 0
+	fi
+	echo -e "${gl_hong}预检失败。${gl_bai}原因判断："
+	if grep -qi "address already in use\|port is already allocated" "$log"; then
+		echo "· 80 端口被其他程序占用（见上一步列出的进程）"
+	elif grep -qi "NameResolutionError\|Max retries exceeded with url: /directory" "$log"; then
+		echo "· 本机连不上 Let's Encrypt（出站网络或本机 DNS 异常），先确认 curl https://acme-v02.api.letsencrypt.org/directory 能通"
+	elif grep -qi "NXDOMAIN\|DNS problem" "$log"; then
+		echo "· DNS 还没生效或记录填错，过几分钟再试"
+	elif grep -qi "Timeout during connect\|timed out\|Connection refused" "$log"; then
+		echo "· 外网连不到本机 80：多半是云控制台安全组/安全列表没放行 80，或大陆未备案被拦截"
+	elif grep -qi "Invalid response from\|error:unauthorized\|Status code: [0-9]" "$log"; then
+		echo "· 请求被别的服务器接走了：常见是 Cloudflare 橙云 + 始终使用 HTTPS，或解析指向了别的 IP"
+	elif grep -qi "too many\|rateLimited" "$log"; then
+		echo "· 触发了 Let's Encrypt 频率限制，稍后再试"
+	else
+		echo "· 未识别的错误，日志最后几行："
+	fi
+	grep -v "Digest:\|Status: Downloaded\|Pulling\|Pull complete\|Waiting\|Download\|Extracting\|Verifying\|Unable to find image\|Saving debug log" "$log" | tail -n 6 | sed 's/^/    /'
+	rm -f "$log"
+	return 1
+}
+
+anon_vw_make_token() {
+	local token hash=""
+	token=$(tr -dc 'A-Za-z0-9' </dev/urandom 2>/dev/null | head -c 40)
+	install argon2 >/dev/null 2>&1 </dev/null
+	if command -v argon2 >/dev/null 2>&1; then
+		hash=$(echo -n "$token" | argon2 "$(openssl rand -base64 32)" -e -id -k 65540 -t 3 -p 4 2>/dev/null)
+	fi
+	anon_vw_token="$token"
+	anon_vw_token_value="${hash:-$token}"
+}
+
+anon_vw_write_env() {
+	# 用法: anon_vw_write_env <域名> <注册开关 true|false> [ADMIN_TOKEN 值]
+	mkdir -p "$anon_vw_dir" || return 1
+	local tokenline=""
+	if [ -n "${3:-}" ]; then
+		tokenline="ADMIN_TOKEN=$3"
+	elif [ -f "$anon_vw_env" ]; then
+		tokenline=$(grep '^ADMIN_TOKEN=' "$anon_vw_env")
+	fi
+	{
+		echo "DOMAIN=https://$1"
+		echo "SIGNUPS_ALLOWED=$2"
+		[ -n "$tokenline" ] && echo "$tokenline"
+	} > "$anon_vw_env" || return 1
+	chmod 600 "$anon_vw_env"
+}
+
+anon_vw_recreate() {
+	docker rm -f bitwarden >/dev/null 2>&1
+	docker_rum
+}
+
+anon_vw_guided_install() {
+	local ip ip6 rc
+	root_use
+	send_stats "Bitwarden引导式部署"
+
+	# 1 说明
+	anon_vw_step 1 "准备"
+	echo "Bitwarden（Vaultwarden）的网页端和浏览器扩展只能在 HTTPS 下使用，所以需要："
+	echo "  一个域名  →  解析到本机  →  放行 80/443  →  签 Let's Encrypt 证书  →  Nginx 反代到容器"
+	echo "接下来每一步都会先检测，再告诉你怎么改。随时输入 0 退出，已完成的步骤不会丢。"
+	echo ""
+	echo "正在获取本机公网 IP ..."
+	ip_address
+	ip="${public_ip:-$ipv4_address}"
+	ip6="$ipv6_address"
+	echo -e "本机公网 IPv4：${gl_huang}${ip:-获取失败}${gl_bai}   IPv6：${ip6:-无}"
+	[ -z "$ip" ] && { echo "获取公网 IP 失败，请检查网络后重试"; return 1; }
+	anon_vw_pause || return 0
+
+	# 2 域名
+	anon_vw_step 2 "填写域名"
+	echo "建议用二级域名，例如 vault.example.com 或 pw.example.com（不要带 https://）"
+	while true; do
+		read -e -p "${ANON_PS}请输入要使用的域名: " anon_vw_domain || return 0
+		[ "$anon_vw_domain" = 0 ] && return 0
+		anon_vw_domain=$(echo "$anon_vw_domain" | sed -E 's#^https?://##; s#/.*$##' | tr 'A-Z' 'a-z')
+		if printf '%s' "$anon_vw_domain" | grep -Eq '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$'; then break; fi
+		echo "域名格式不对，请重新输入"
+	done
+	anon_vw_split_domain "$anon_vw_domain"
+
+	# 3 解析平台教程
+	anon_vw_step 3 "在解析平台添加记录"
+	echo "你的域名 DNS 在哪个平台管理？"
+	echo "1. Cloudflare    2. 阿里云    3. 腾讯云 DNSPod    4. 其他"
+	read -e -p "${ANON_PS}请选择 (1-4): " anon_vw_platform || return 0
+	[ "$anon_vw_platform" = 0 ] && return 0
+	case "$anon_vw_platform" in 1|2|3) ;; *) anon_vw_platform=4 ;; esac
+	echo ""
+	anon_vw_ns_check
+	echo ""
+	anon_vw_dns_guide "$ip" "$ip6"
+	echo ""
+	anon_vw_pause "添加好记录后按回车检测解析，输入 0 退出" || return 0
+
+	# 4 解析检测
+	while true; do
+		anon_vw_step 4 "检测解析"
+		echo "检测 ${anon_vw_domain} → ${ip}"
+		anon_vw_check_resolve "$ip"; rc=$?
+		if [ $rc = 0 ]; then
+			echo -e "${gl_lv}解析正确。${gl_bai}"
+			sleep 1
+			break
+		elif [ $rc = 2 ]; then
+			echo -e "${gl_huang}域名正在走 Cloudflare 代理（橙色云）。${gl_bai}请在 Cloudflare 把这条记录的代理状态点成灰色云「仅 DNS」，签好证书再改回。"
+		else
+			echo -e "${gl_huang}还没解析到本机。${gl_bai}新记录一般 1~10 分钟生效；请核对主机记录 ${anon_vw_host} 和记录值 ${ip}。"
+		fi
+		echo ""
+		read -e -p "${ANON_PS}回车重新检测，输入 g 再看一遍教程，s 跳过检测，0 退出: " anon_vw_ans || return 0
+		case "$anon_vw_ans" in
+			0) return 0 ;;
+			s|S) break ;;
+			g|G) clear; anon_vw_dns_guide "$ip" "$ip6"; anon_vw_pause || return 0 ;;
+		esac
+	done
+
+	# 5 端口与证书预检
+	while true; do
+		anon_vw_step 5 "端口与证书预检"
+		anon_vw_port_check || return 0
+		echo ""
+		anon_vw_pause "确认云控制台已放行 80/443 后按回车，开始证书预检" || return 0
+		if anon_vw_acme_dry_run; then
+			sleep 1
+			break
+		fi
+		echo ""
+		read -e -p "${ANON_PS}改好后回车重试，输入 s 跳过预检直接签发，0 退出: " anon_vw_ans || return 0
+		case "$anon_vw_ans" in
+			0) return 0 ;;
+			s|S) break ;;
+		esac
+	done
+
+	# 6 部署容器
+	anon_vw_step 6 "部署 Bitwarden 容器"
+	setup_docker_dir
+	check_disk_space $app_size /home/docker
+	install_docker
+	anon_vw_make_token
+	anon_vw_write_env "$anon_vw_domain" true "$anon_vw_token_value" || { echo "写入配置失败"; return 1; }
+	echo "$anon_vw_token" > "$anon_vw_token_file"; chmod 600 "$anon_vw_token_file"
+	echo "$anon_vw_domain" > "$anon_vw_domain_file"
+	echo "· DOMAIN=https://${anon_vw_domain}"
+	echo "· 新用户注册：暂时开启（建好自己的账号后再关）"
+	echo "· 管理后台令牌：已生成$( [ "$anon_vw_token_value" != "$anon_vw_token" ] && echo "（Argon2 加密保存）")"
+	if ! anon_vw_recreate; then
+		echo -e "${gl_hong}容器启动失败${gl_bai}，请检查 docker 日志：docker logs bitwarden"
+		return 1
+	fi
+	echo "$docker_port" > "/home/docker/${docker_name}_port.conf"
+	add_app_id >/dev/null 2>&1
+	kpanel_app_write_access_mode direct >/dev/null 2>&1
+	local i
+	for i in $(seq 1 20); do
+		curl -s --max-time 2 "http://127.0.0.1:${docker_port}/alive" >/dev/null 2>&1 && break
+		sleep 1
+	done
+	echo -e "${gl_lv}容器已启动，监听 127.0.0.1:${docker_port}${gl_bai}"
+	anon_vw_pause "按回车开始签证书并配置反代" || return 0
+
+	# 7 证书 + 反代
+	anon_vw_step 7 "签发证书并配置反代"
+	echo "接下来会依次："
+	echo "  ① 检查 Nginx（没有会自动安装，首次约 2~5 分钟）"
+	echo "  ② 临时停止 Nginx，用 certbot 独立模式通过 80 端口向 Let's Encrypt 申请证书"
+	echo "  ③ 证书放到 /home/web/certs/，写入反代 ${anon_vw_domain} → 127.0.0.1:${docker_port}（含 WebSocket）"
+	echo "  ④ 校验 Nginx 配置并重载，最后关闭 ${docker_port} 端口的外网直连"
+	echo "证书 90 天有效，脚本已配置每天检查、到期前自动续期（续期同样走 80 端口）。"
+	echo ""
+	ldnmp_Proxy "$anon_vw_domain" 127.0.0.1 "$docker_port" || {
+		echo -e "${gl_hong}证书或反代没有完成。${gl_bai}可以回到第 5 步重新预检，或用 10 → 23 手动重试。"
+		return 1
+	}
+	block_container_port "$docker_name" "$ipv4_address" >/dev/null 2>&1
+	kpanel_app_write_access_mode domain_only >/dev/null 2>&1
+
+	clear
+	anon_title "Bitwarden 部署完成"
+	local code issuer
+	code=$(curl -sk -o /dev/null -w '%{http_code}' --max-time 8 --resolve "${anon_vw_domain}:443:127.0.0.1" "https://${anon_vw_domain}/alive")
+	issuer=$(echo | openssl s_client -connect 127.0.0.1:443 -servername "$anon_vw_domain" 2>/dev/null | openssl x509 -noout -issuer -enddate 2>/dev/null | tr '\n' ' ')
+	echo "本机自检 https://${anon_vw_domain}/alive → ${code:-失败}"
+	[ -n "$issuer" ] && echo "证书：$issuer"
+	anon_line
+	echo -e "访问地址：${gl_huang}https://${anon_vw_domain}${gl_bai}"
+	echo -e "管理后台：${gl_huang}https://${anon_vw_domain}/admin${gl_bai}"
+	echo -e "后台令牌：${gl_huang}${anon_vw_token}${gl_bai}（请保存；之后可在本菜单「查看令牌」里再看）"
+	anon_line
+	echo "接下来："
+	echo "1. 打开访问地址 → 「创建账户」注册你自己的账号"
+	echo "2. 注册完回到本菜单选「关闭新用户注册」，防止陌生人注册"
+	echo "3. 手机/浏览器扩展登录时，区域选「自托管」，服务器地址填 https://${anon_vw_domain}"
+	if [ "$anon_vw_platform" = 1 ]; then
+		echo "4. Cloudflare：现在可以把记录改回橙色云；SSL/TLS 模式选「完全(严格)」；「始终使用 HTTPS」保持关闭，否则证书续期会失败"
+	fi
+	send_stats "Bitwarden引导式部署完成"
+}
+
+anon_vw_toggle_signup() {
+	local d cur
+	[ -f "$anon_vw_env" ] || { echo "未找到引导式部署的配置，请先用「引导式部署」安装"; return 1; }
+	d=$(sed -n 's#^DOMAIN=https://##p' "$anon_vw_env")
+	cur=$(sed -n 's/^SIGNUPS_ALLOWED=//p' "$anon_vw_env")
+	if [ "$cur" = true ]; then
+		anon_vw_write_env "$d" false && anon_vw_recreate >/dev/null && echo "已关闭新用户注册（已有账号不受影响）"
+	else
+		anon_vw_write_env "$d" true && anon_vw_recreate >/dev/null && echo "已开启新用户注册，用完记得关闭"
+	fi
+}
+
+anon_vw_show_token() {
+	local d
+	d=$(cat "$anon_vw_domain_file" 2>/dev/null)
+	[ -f "$anon_vw_token_file" ] || { echo "没有保存的令牌"; return 1; }
+	echo "管理后台：https://${d}/admin"
+	echo "令牌：$(cat "$anon_vw_token_file")"
+	read -e -p "${ANON_PS}是否重新生成令牌？(y/N): " anon_vw_ans || return 0
+	case "$anon_vw_ans" in
+		[Yy]*)
+			anon_vw_make_token
+			local s; s=$(sed -n 's/^SIGNUPS_ALLOWED=//p' "$anon_vw_env")
+			anon_vw_write_env "$d" "${s:-false}" "$anon_vw_token_value" && echo "$anon_vw_token" > "$anon_vw_token_file" && anon_vw_recreate >/dev/null
+			echo "新令牌：$anon_vw_token"
+			;;
+	esac
+}
+
+anon_vw_menu() {
+	if [ "${KJ_APP_NONINTERACTIVE:-}" = "1" ] || [ "${KJ_APP_INTERACTIVE:-}" = "1" ]; then
+		docker_app; return $?
+	fi
+	while true; do
+		clear
+		anon_title "Bitwarden 密码管理器"
+		echo "$docker_describe"
+		echo "$docker_url"
+		if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx bitwarden; then
+			echo -e "状态：${gl_lv}已安装${gl_bai}  域名：$(cat "$anon_vw_domain_file" 2>/dev/null || echo 未配置)  注册：$(sed -n 's/^SIGNUPS_ALLOWED=//p' "$anon_vw_env" 2>/dev/null | sed 's/true/开启/;s/false/关闭/')"
+		else
+			echo "状态：未安装"
+		fi
+		anon_line
+		anon_items "${gl_kjlan}1." "引导式部署（域名 + HTTPS，推荐）${gl_huang}★${gl_bai}" "${gl_kjlan}2." "关闭/开启新用户注册" "${gl_kjlan}3." "查看/重置管理后台令牌" "${gl_kjlan}4." "常规管理（更新/卸载/域名/端口）"
+		anon_line
+		anon_items "${gl_hong}0." "返回上一级选单"
+		anon_line
+		read -e -p "${ANON_PS}请输入你的选择: " anon_vw_choice || return 0
+		case "$anon_vw_choice" in
+			1) anon_vw_guided_install ;;
+			2) anon_vw_toggle_signup ;;
+			3) anon_vw_show_token ;;
+			4) docker_app; continue ;;
+			*) return 0 ;;
+		esac
+		break_end
+	done
+}
+
 linux_panel() {
 
 local sub_choice="$1"
@@ -29261,6 +29698,7 @@ while true; do
 				--restart=always \
 				-p ${docker_port}:80 \
 				-v /home/docker/bitwarden/data:/data \
+				$( [ -f "$anon_vw_env" ] && echo "--env-file $anon_vw_env" ) \
 				vaultwarden/server
 
 		}
@@ -29270,7 +29708,7 @@ while true; do
 		local docker_use=""
 		local docker_passwd=""
 		local app_size="1"
-		docker_app
+		anon_vw_menu
 
 
 		  ;;

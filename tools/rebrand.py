@@ -902,6 +902,20 @@ oci_qarm_menu() {
 
 """
 
+def apply_app_speed(t: str) -> str:
+    # anon-tool: 应用目录已固定到某个提交，本地已是该提交时不再每次联网 fetch（打开菜单 11 很慢的主因）
+    old = '\tif ! { timeout 30s git -C "$apps_dir" fetch --depth=1 "$apps_remote" "$apps_pin" && git -C "$apps_dir" checkout -q --detach "$apps_pin"; }; then'
+    new = ('\tif [ "$(git -C "$apps_dir" rev-parse -q --verify HEAD 2>/dev/null)" = "$apps_pin" ] && git -C "$apps_dir" checkout -q --detach "$apps_pin" 2>/dev/null; then\n'
+           '\t\t:  # 已是固定版本，无需联网\n'
+           '\telif ! { timeout 30s git -C "$apps_dir" fetch --depth=1 "$apps_remote" "$apps_pin" && git -C "$apps_dir" checkout -q --detach "$apps_pin"; }; then')
+    if old in t and new not in t:
+        t = t.replace(old, new, 1)
+    # 已安装标绿：150 次 echo|grep 子进程改为纯 bash 匹配
+    old2 = '\t\t  if echo "$app_numbers" | grep -q "^$i$"; then'
+    new2 = '\t\t  if [[ $\'\\n\'"$app_numbers"$\'\\n\' == *$\'\\n\'"$i"$\'\\n\'* ]]; then'
+    t = t.replace(old2, new2, 1)
+    return t
+
 def apply_oci_qarm(t: str) -> str:
     # Oracle menu 8: guided deploy of sincalaway/oci-qarm. Inserted after the menu-layout steps
     # so they don't rewrite this hand-styled code.
@@ -1435,6 +1449,7 @@ def transform_sh(t: str) -> str:
     # 16. submenus: home-style adaptive 3/2/1-column item layout
     t = apply_submenu_layout(t)
     t = apply_oci_qarm(t)
+    t = apply_app_speed(t)
     return t
 
 def main():

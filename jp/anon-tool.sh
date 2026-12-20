@@ -27343,7 +27343,9 @@ refresh_apps_catalog() {
 		}
 	fi
 	anon_apps_restore "$apps_dir"
-	if ! { timeout 30s git -C "$apps_dir" fetch --depth=1 "$apps_remote" "$apps_pin" && git -C "$apps_dir" checkout -q --detach "$apps_pin"; }; then
+	if [ "$(git -C "$apps_dir" rev-parse -q --verify HEAD 2>/dev/null)" = "$apps_pin" ] && git -C "$apps_dir" checkout -q --detach "$apps_pin" 2>/dev/null; then
+		:  # 已是固定版本，无需联网
+	elif ! { timeout 30s git -C "$apps_dir" fetch --depth=1 "$apps_remote" "$apps_pin" && git -C "$apps_dir" checkout -q --detach "$apps_pin"; }; then
 		echo -e "${gl_hong}应用列表更新失败，拒绝继续使用可能过期的配置。${gl_bai}"
 		echo "请检查网络或 ${apps_dir} 中的本地修改后重试。"
 		return 1
@@ -28073,7 +28075,7 @@ while true; do
 
 	  # 用循环设置颜色
 	  for i in {1..150}; do
-		  if echo "$app_numbers" | grep -q "^$i$"; then
+		  if [[ $'\n'"$app_numbers"$'\n' == *$'\n'"$i"$'\n'* ]]; then
 			  declare "color$i=${gl_lv}"
 		  else
 			  declare "color$i=${gl_bai}"

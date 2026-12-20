@@ -90,7 +90,7 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 
 | 编号 | 名称 | 能做什么 |
 | --- | --- | --- |
-| 9 | 甲骨文云脚本合集 | 闲置机器保活、DD 重装系统、R探长开机、开启 root 密码登录、IPv6 恢复、解除系统防火墙、**socks5一键部署**（各项见下方说明） |
+| 9 | 甲骨文云脚本合集 | 闲置机器保活、DD 重装系统、R探长开机、开启 root 密码登录、IPv6 恢复、解除系统防火墙、**socks5一键部署**、**免费ARM抢机 oci-qarm**（各项见下方说明） |
 | 16 | 游戏开服脚本合集 | 一键开设幻兽帕鲁、我的世界服务器 |
 | 15 | 关于本项目 | 项目地址、上游与许可信息 |
 | 00 | 脚本更新 | 下载最新版并做 SHA256 校验，校验不通过自动保留旧版 |
@@ -108,6 +108,7 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 | 6 | IPv6 恢复工具 | 修复甲骨文实例 IPv6 失效的问题 |
 | 7 | 解除甲骨文系统防火墙 ★ | 停用并卸载 ufw / firewalld，清空 iptables 放行全部端口，重启后依然有效；控制台的安全列表/网络安全组仍需手动放行 |
 | 8 | socks5一键部署 ★ | 多个辅助公网IP各自独立出口的 SOCKS5（Dante），从哪个IP连进来就从哪个IP出去，详见下方说明 |
+| 9 | 免费ARM抢机 oci-qarm ★ | 用 [oci-qarm](https://github.com/sincalaway/oci-qarm) 持续申请 Always Free ARM 实例直到抢到，6 步引导部署，详见下方说明 |
 
 第 3、4、6 项为第三方脚本，运行时从各自作者仓库下载，请自行判断其可靠性。
 
@@ -129,6 +130,23 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 | 8 | 卸载：停止服务、删除本功能的防火墙规则，可选移除辅助IP和代理用户 |
 
 说明：代理密码只在部署/改密码时留在内存里用于出链接，不写入任何文件。输入 IP 时可用空格或逗号分隔。只支持 TCP（无 UDP）；如果之后执行了 9 → 7「解除甲骨文系统防火墙」，限制来源IP的规则会被清空，可在选项 6 重新应用。配置保存在 `/etc/anon-oci-socks5.conf`，兼容原独立脚本的 `/etc/oci-dante-socks5.conf`。
+
+## 免费ARM抢机 oci-qarm（菜单 9 → 9）
+
+甲骨文免费 ARM 机（`VM.Standard.A1.Flex`，2 核 12G）常年提示 `Out of host capacity`，只有别人释放的那一刻正在请求的人才抢得到。oci-qarm 是一个单文件程序，直接调用甲骨文接口不停申请，抢到为止。建议装在一台不关机的 VPS 上，免费机只能在账号的**主区域**创建。
+
+选 1「引导部署」按 6 步走完：
+
+1. **安装程序**：按 CPU 架构从 oci-qarm 的 Releases 下载，校验 SHA256 后装到 `/usr/local/bin/oci-qarm`
+2. **API 密钥**：控制台右上角头像 → 我的概要信息 → API 密钥 → 添加 API 密钥 → 生成密钥对 → 下载私钥 → 添加。把弹窗里的「配置文件预览」整段粘贴进来，再粘贴私钥内容（或给出已上传的文件路径），会自动核对私钥和指纹。本机已有 `/root/.oci/config` 时可直接沿用
+3. **SSH 公钥**：粘贴自己电脑的公钥（推荐），或在本机生成一对（私钥 `/opt/oci-qarm/id_ed25519`，可当场显示以便保存），或使用本机已有公钥
+4. **机型与系统**：默认 ARM 2 核 12G，可选 x86 E2.1.Micro 或自定义规格；系统 Ubuntu 24.04 / 22.04 / Oracle Linux 9；启动盘默认 50G；实例名称
+5. **通知（可跳过）**：Telegram（可填反代）、Bark、Server酱、ntfy、Webhook，每填一个立即发测试通知；可选定时心跳
+6. **预检并开抢**：先做一次只读预检（自动找 compartment、可用域、子网、镜像）。账号还没有 VCN 时会询问是否自动创建公共网络；认证失败会提示常见原因。确认后装成 systemd 服务开机自启，抢到后推送 `ssh` 登录命令并自动停止
+
+菜单其余选项：2 实时日志（Ctrl+C 返回）、3 累计统计（尝试次数、限流比例）、4 启动/重启、5 停止、6 编辑配置、7 测试通知、8 查看抢到的实例（IP 和登录命令）、9 更新程序、10 卸载（可选同时删除 `/opt/oci-qarm`，其中含 API 私钥）。
+
+所有文件都在 `/opt/oci-qarm`（配置 `config.env`、API 密钥 `oci/`、日志、`result.json`），权限 600。默认每 120 秒尝试一次，要几分钟到几周不等，调得更快反而更容易被限流。全部配置项见 [oci-qarm 使用指南](https://github.com/sincalaway/oci-qarm/blob/main/docs/使用指南.md)。
 
 ## 应用市场（菜单 11）
 
@@ -376,7 +394,7 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 - 主菜单自适应终端宽度，新增 99 卸载入口
 - 全新配色：256 色主题、细线分隔、主菜单分组彩色标题栏
 - 新增菜单 18「节点搭建脚本合集」
-- 甲骨文云菜单新增「解除甲骨文系统防火墙」
+- 甲骨文云菜单新增「解除甲骨文系统防火墙」和「免费ARM抢机 oci-qarm」引导部署
 - 修复「开放所有端口」重启后恢复旧拦截规则的问题
 - 自更新、更新日志、辅助脚本均从本仓库下载，且自更新强制 SHA256 校验
 - 默认直连 GitHub，只有直连不通时才用加速代理；可用环境变量 `ANON_GH_PROXY` 指定代理，设为 `https://` 可强制直连

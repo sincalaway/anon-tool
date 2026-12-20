@@ -437,10 +437,477 @@ def apply_oracle_fw(t: str) -> str:
     case_old = '\t  case $sub_choice in\n\t\t  1)\n\t\t\t  clear\n\t\t\t  echo "活跃脚本'
     if menu_old not in t or case_old not in t:
         return t
-    t = t.replace(menu_old, menu_old + '\t  echo -e "${gl_kjlan}7.   ${gl_bai}解除甲骨文系统防火墙 ${gl_huang}★${gl_bai}"\n', 1)
-    t = t.replace(case_old, '\t  case $sub_choice in\n\t\t  7)\n\t\t\t  clear\n\t\t\t  oracle_open_firewall\n\t\t\t  ;;\n\t\t  1)\n\t\t\t  clear\n\t\t\t  echo "活跃脚本', 1)
+    t = t.replace(menu_old, menu_old + '\t  echo -e "${gl_kjlan}7.   ${gl_bai}解除甲骨文系统防火墙 ${gl_huang}★${gl_bai}"\n'
+                  + '\t  echo -e "${gl_kjlan}9.   ${gl_bai}免费ARM抢机 oci-qarm ${gl_huang}★${gl_bai}"\n', 1)
+    t = t.replace(case_old, '\t  case $sub_choice in\n\t\t  7)\n\t\t\t  clear\n\t\t\t  oracle_open_firewall\n\t\t\t  ;;\n\t\t  9)\n\t\t\t  oci_qarm_menu\n\t\t\t  continue\n\t\t\t  ;;\n\t\t  1)\n\t\t\t  clear\n\t\t\t  echo "活跃脚本', 1)
     t = t.replace("\nlinux_Oracle() {", "\n" + ORACLE_FW_FUNC + "linux_Oracle() {", 1)
     return t
+
+OCI_QARM_FUNC = r"""# anon-tool: oci-qarm 甲骨文免费 ARM 抢机（https://github.com/sincalaway/oci-qarm），按步骤引导部署
+OQ_DIR=/opt/oci-qarm
+OQ_BIN=/usr/local/bin/oci-qarm
+OQ_SVC=/etc/systemd/system/oci-qarm.service
+
+oci_qarm_set() {
+	local f=$OQ_DIR/config.env
+	mkdir -p "$OQ_DIR"; touch "$f"; chmod 600 "$f"
+	sed -i "/^[#[:space:]]*$1=/d" "$f"
+	printf "%s='%s'\n" "$1" "$2" >> "$f"
+}
+
+# 读多行粘贴：$1 为空时遇到空行结束，否则读到匹配 $1 的行（含）为止；只输入 q 则返回 q
+oci_qarm_paste() {
+	local line out=""
+	while IFS= read -r line; do
+		line="${line%$'\r'}"
+		if [ -z "$out" ]; then
+			[ -z "$line" ] && continue
+			[ "$line" = "q" ] && { printf 'q'; return; }
+		fi
+		[ -z "$1" ] && [ -z "$line" ] && break
+		out+="$line"$'\n'
+		[ -n "$1" ] && [[ "$line" =~ $1 ]] && break
+	done
+	[ -z "$out" ] && out=q
+	printf '%s' "$out"
+}
+
+oci_qarm_step() {
+	clear
+	anon_title "oci-qarm 引导部署  第 $1/6 步：$2"
+	anon_line
+}
+
+oci_qarm_install_bin() {
+	local arch tmp base
+	case "$(uname -m)" in
+		x86_64|amd64) arch=amd64 ;;
+		aarch64|arm64) arch=arm64 ;;
+		armv7*|armhf) arch=arm ;;
+		*) echo -e "${gl_hong}不支持的架构: $(uname -m)${gl_bai}"; return 1 ;;
+	esac
+	command -v curl >/dev/null 2>&1 || install curl
+	command -v sha256sum >/dev/null 2>&1 || install coreutils
+	base="${gh_proxy}github.com/sincalaway/oci-qarm/releases/latest/download"
+	tmp=$(mktemp -d)
+	echo "正在下载 oci-qarm-linux-$arch（约 6 MB）..."
+	if ! curl -fsSL --connect-timeout 15 -o "$tmp/oci-qarm-linux-$arch" "$base/oci-qarm-linux-$arch" \
+		|| ! curl -fsSL --connect-timeout 15 -o "$tmp/SHA256SUMS" "$base/SHA256SUMS"; then
+		echo -e "${gl_hong}下载失败。网络不通时可先 export ANON_GH_PROXY=https://你的加速地址/ 再试${gl_bai}"
+		rm -rf "$tmp"; return 1
+	fi
+	if ! (cd "$tmp" && grep " oci-qarm-linux-$arch\$" SHA256SUMS | sha256sum -c --status -); then
+		echo -e "${gl_hong}SHA256 校验失败，已放弃安装${gl_bai}"
+		rm -rf "$tmp"; return 1
+	fi
+	command install -m 755 "$tmp/oci-qarm-linux-$arch" "$OQ_BIN"
+	rm -rf "$tmp"
+	echo -e "${gl_lv}已安装 $($OQ_BIN -v 2>/dev/null)，SHA256 校验通过${gl_bai}"
+}
+
+oci_qarm_step_api() {
+	local c txt user fp ten reg key kp fp2
+	if [ -s /root/.oci/config ] && grep -q '^\[DEFAULT\]' /root/.oci/config; then
+		echo "检测到本机已有 OCI 配置 /root/.oci/config："
+		grep -E '^(user|region)=' /root/.oci/config | head -n 2 | sed 's/^/  /'
+		read -e -p "${ANON_PS}直接使用它吗？(Y/n): " c
+		if [[ ! "$c" =~ ^[Nn]$ ]]; then OQ_OCI_CFG=/root/.oci/config; return 0; fi
+	fi
+	echo "oci-qarm 要用你账号的 API 密钥去调用甲骨文接口，先在网页上生成一把："
+	echo ""
+	echo "  1) 登录 https://cloud.oracle.com"
+	echo "  2) 右上角头像 → 我的概要信息（My profile）"
+	echo "  3) 左下「资源」→ API 密钥（API keys）→ 添加 API 密钥"
+	echo "  4) 选「生成 API 密钥对」→ 点「下载私钥」保存 .pem 文件 → 点「添加」"
+	echo "  5) 弹窗里会出现一段「配置文件预览」，先别关"
+	echo ""
+	echo -e "${gl_huang}提示：免费机只能在注册时选的主区域（Home Region）创建，预览里的 region 一般就是它。${gl_bai}"
+	echo ""
+	while true; do
+		echo "请粘贴「配置文件预览」的全部内容，粘贴完再按一次回车（输入 q 退出）："
+		txt=$(oci_qarm_paste "")
+		[ "$txt" = q ] && return 1
+		user=$(sed -n 's/^[[:space:]]*user[[:space:]]*=[[:space:]]*\([^[:space:]#]*\).*/\1/p' <<< "$txt" | head -n 1)
+		fp=$(sed -n 's/^[[:space:]]*fingerprint[[:space:]]*=[[:space:]]*\([^[:space:]#]*\).*/\1/p' <<< "$txt" | head -n 1)
+		ten=$(sed -n 's/^[[:space:]]*tenancy[[:space:]]*=[[:space:]]*\([^[:space:]#]*\).*/\1/p' <<< "$txt" | head -n 1)
+		reg=$(sed -n 's/^[[:space:]]*region[[:space:]]*=[[:space:]]*\([^[:space:]#]*\).*/\1/p' <<< "$txt" | head -n 1)
+		if [[ "$user" == ocid1.user.* && "$ten" == ocid1.tenancy.* && "$fp" =~ ^([0-9a-f]{2}:){15}[0-9a-f]{2}$ && -n "$reg" ]]; then
+			echo -e "${gl_lv}已识别：区域 $reg，指纹 $fp${gl_bai}"
+			break
+		fi
+		echo -e "${gl_hong}没认全 user / fingerprint / tenancy / region 四项，请把整段重新粘贴一次${gl_bai}"
+	done
+	mkdir -p "$OQ_DIR/oci"; chmod 700 "$OQ_DIR/oci"
+	kp="$OQ_DIR/oci/oci_api_key.pem"
+	while true; do
+		echo ""
+		echo "接下来提供刚下载的私钥（.pem）："
+		echo "1. 粘贴私钥内容（用记事本打开 .pem，全选复制）"
+		echo "2. 已经上传到本机，输入文件路径"
+		read -e -p "${ANON_PS}请输入你的选择 [1]: " c || return 1
+		if [ "$c" = 2 ]; then
+			read -e -p "${ANON_PS}私钥文件路径: " key || return 1
+			[ -f "$key" ] || { echo -e "${gl_hong}文件不存在${gl_bai}"; continue; }
+			[ "$key" -ef "$kp" ] || cp -f "$key" "$kp"
+		else
+			echo "粘贴私钥（从 -----BEGIN 开始到 -----END ... KEY----- 那一行）："
+			key=$(oci_qarm_paste '-----END .*PRIVATE KEY-----')
+			[ "$key" = q ] && return 1
+			printf '%s' "$key" > "$kp"
+		fi
+		chmod 600 "$kp"
+		if ! grep -q -- '-----BEGIN .*PRIVATE KEY-----' "$kp" || ! grep -q -- '-----END .*PRIVATE KEY-----' "$kp"; then
+			echo -e "${gl_hong}这不像一份完整的私钥，请重来${gl_bai}"; continue
+		fi
+		if grep -q 'ENCRYPTED' "$kp"; then
+			echo -e "${gl_hong}这把私钥设了密码，oci-qarm 不支持。请在网页上重新生成，不要设密码${gl_bai}"; continue
+		fi
+		if command -v openssl >/dev/null 2>&1; then
+			fp2=$(openssl rsa -in "$kp" -pubout -outform DER 2>/dev/null | openssl md5 -c 2>/dev/null | awk '{print $NF}')
+			if [ -n "$fp2" ] && [ "$fp2" != "$fp" ]; then
+				echo -e "${gl_hong}私钥指纹 $fp2 与预览里的 $fp 对不上，可能下载了别的密钥${gl_bai}"
+				read -e -p "${ANON_PS}仍然继续吗？(y/N): " c
+				[[ "$c" =~ ^[Yy]$ ]] || continue
+			else
+				echo -e "${gl_lv}私钥与指纹匹配${gl_bai}"
+			fi
+		fi
+		break
+	done
+	cat > "$OQ_DIR/oci/config" <<EOF
+[DEFAULT]
+user=$user
+fingerprint=$fp
+tenancy=$ten
+region=$reg
+key_file=$kp
+EOF
+	chmod 600 "$OQ_DIR/oci/config"
+	OQ_OCI_CFG="$OQ_DIR/oci/config"
+}
+
+oci_qarm_step_ssh() {
+	local c pub="" have=""
+	for c in /root/.ssh/id_ed25519.pub /root/.ssh/id_rsa.pub /root/.ssh/id_ecdsa.pub; do
+		[ -s "$c" ] && { have=$c; break; }
+	done
+	echo "抢到的新机器只能用 SSH 密钥登录，这一步决定把哪把公钥放进去。"
+	echo ""
+	echo "1. 粘贴我自己电脑的公钥（推荐，抢到后直接用自己电脑登录）"
+	echo "   电脑上查看：cat ~/.ssh/id_ed25519.pub，没有就先运行 ssh-keygen -t ed25519"
+	echo "2. 在本机新生成一对密钥（私钥存在本机，要自己复制保管）"
+	[ -n "$have" ] && echo "3. 使用本机已有的 $have"
+	while true; do
+		read -e -p "${ANON_PS}请输入你的选择 [1]: " c || return 1
+		case "$c" in
+			2)
+				if [ -f "$OQ_DIR/id_ed25519" ]; then
+					echo "已有 $OQ_DIR/id_ed25519，直接使用"
+				else
+					command -v ssh-keygen >/dev/null 2>&1 || install openssh-client
+					ssh-keygen -t ed25519 -N "" -C oci-qarm -f "$OQ_DIR/id_ed25519" -q
+				fi
+				pub=$(cat "$OQ_DIR/id_ed25519.pub" 2>/dev/null)
+				echo -e "${gl_huang}私钥位置：$OQ_DIR/id_ed25519，丢了就登录不了新机器${gl_bai}"
+				read -e -p "${ANON_PS}现在显示私钥内容，方便复制到电脑保存吗？(y/N): " c
+				[[ "$c" =~ ^[Yy]$ ]] && { echo ""; cat "$OQ_DIR/id_ed25519"; echo ""; }
+				;;
+			3)
+				[ -n "$have" ] || { echo "无效的选择"; continue; }
+				pub=$(cat "$have")
+				;;
+			*)
+				read -r -p "${ANON_PS}粘贴公钥（一整行，以 ssh- 或 ecdsa- 开头）: " pub || return 1
+				;;
+		esac
+		pub=$(printf '%s' "$pub" | tr -d '\r' | head -n 1)
+		if [[ "$pub" == *PRIVATE* ]]; then
+			echo -e "${gl_hong}这是私钥！不要粘贴私钥，请粘贴 .pub 文件里的公钥${gl_bai}"; continue
+		fi
+		if [[ "$pub" =~ ^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp[0-9]+)\ [A-Za-z0-9+/=]{40,} ]]; then
+			break
+		fi
+		echo -e "${gl_hong}公钥格式不对，请重新选择${gl_bai}"
+	done
+	printf '%s\n' "$pub" > "$OQ_DIR/ssh_key.pub"
+	echo -e "${gl_lv}公钥已保存${gl_bai}"
+}
+
+oci_qarm_step_shape() {
+	local c n
+	echo "要抢什么规格："
+	echo "1. ARM  VM.Standard.A1.Flex  2 核 12G（Always Free 上限，默认）"
+	echo "2. x86  VM.Standard.E2.1.Micro  1/8 核 1G（容易抢到，但很弱）"
+	echo "3. ARM  自定义核数和内存"
+	read -e -p "${ANON_PS}请输入你的选择 [1]: " c
+	case "$c" in
+		2) oci_qarm_set SHAPE VM.Standard.E2.1.Micro ;;
+		3)
+			oci_qarm_set SHAPE VM.Standard.A1.Flex
+			read -e -p "${ANON_PS}OCPU 核数 [2]: " n; [[ "$n" =~ ^[0-9]+$ ]] || n=2; oci_qarm_set OCPUS "$n"
+			read -e -p "${ANON_PS}内存 GB [12]: " n; [[ "$n" =~ ^[0-9]+$ ]] || n=12; oci_qarm_set MEMORY_GB "$n"
+			echo -e "${gl_huang}超出免费额度（共 2 核 12G）的部分会按量收费，免费账户则直接创建失败${gl_bai}"
+			;;
+		*) oci_qarm_set SHAPE VM.Standard.A1.Flex; oci_qarm_set OCPUS 2; oci_qarm_set MEMORY_GB 12 ;;
+	esac
+	echo ""
+	echo "系统镜像："
+	echo "1. Ubuntu 24.04（默认）"
+	echo "2. Ubuntu 22.04"
+	echo "3. Oracle Linux 9"
+	read -e -p "${ANON_PS}请输入你的选择 [1]: " c
+	case "$c" in
+		2) oci_qarm_set OPERATING_SYSTEM "Canonical Ubuntu"; oci_qarm_set OS_VERSION 22.04 ;;
+		3) oci_qarm_set OPERATING_SYSTEM "Oracle Linux"; oci_qarm_set OS_VERSION 9 ;;
+		*) oci_qarm_set OPERATING_SYSTEM "Canonical Ubuntu"; oci_qarm_set OS_VERSION 24.04 ;;
+	esac
+	echo ""
+	read -e -p "${ANON_PS}启动盘大小 GB（免费额度共 200G）[50]: " n
+	[[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -ge 47 ] && [ "$n" -le 200 ] || n=50
+	oci_qarm_set BOOT_VOLUME_GB "$n"
+	read -e -p "${ANON_PS}实例名称 [free-instance]: " n
+	[ -n "$n" ] || n=free-instance
+	oci_qarm_set DISPLAY_NAME "$n"
+}
+
+oci_qarm_step_notify() {
+	local c a b
+	echo "抢到时推送通知到手机（可配多个，也可以跳过）。默认每 120 秒尝试一次，可能要几天。"
+	while true; do
+		echo ""
+		echo "1. Telegram     2. Bark（iOS）     3. Server酱（微信）"
+		echo "4. ntfy         5. Webhook（Discord/Slack）"
+		echo "0. 配置完成 / 跳过"
+		read -e -p "${ANON_PS}请输入你的选择: " c || break
+		case "$c" in
+			1)
+				read -e -p "${ANON_PS}Bot Token（找 @BotFather 创建）: " a
+				read -e -p "${ANON_PS}Chat ID（找 @userinfobot 查看）: " b
+				[ -n "$a" ] && [ -n "$b" ] && { oci_qarm_set TELEGRAM_BOT_TOKEN "$a"; oci_qarm_set TELEGRAM_CHAT_ID "$b"; }
+				read -e -p "${ANON_PS}国内机器连不上 Telegram 时填反代地址，否则直接回车: " a
+				[ -n "$a" ] && oci_qarm_set TELEGRAM_API_BASE "$a"
+				;;
+			2) read -e -p "${ANON_PS}Bark 地址（如 https://api.day.app/你的Key）: " a; [ -n "$a" ] && oci_qarm_set BARK_URL "$a" ;;
+			3) read -e -p "${ANON_PS}Server酱 SendKey: " a; [ -n "$a" ] && oci_qarm_set SERVERCHAN_KEY "$a" ;;
+			4) read -e -p "${ANON_PS}ntfy 地址（如 https://ntfy.sh/你的主题）: " a; [ -n "$a" ] && oci_qarm_set NTFY_URL "$a" ;;
+			5) read -e -p "${ANON_PS}Webhook 地址: " a; [ -n "$a" ] && oci_qarm_set WEBHOOK_URL "$a" ;;
+			0|"") break ;;
+			*) echo "无效的选择"; continue ;;
+		esac
+		echo "发送测试通知..."
+		if (cd "$OQ_DIR" && "$OQ_BIN" -c "$OQ_DIR/config.env" --test-notify); then
+			echo -e "${gl_lv}测试通知已发出，去手机上看看${gl_bai}"
+		else
+			echo -e "${gl_hong}测试失败，请检查刚填的内容，可以重新选一次覆盖${gl_bai}"
+		fi
+	done
+	read -e -p "${ANON_PS}每隔几小时推送一次「仍在抢」的心跳？0 为关闭 [0]: " a
+	[[ "$a" =~ ^[0-9]+$ ]] || a=0
+	oci_qarm_set HEARTBEAT_HOURS "$a"
+}
+
+oci_qarm_write_service() {
+	cat > "$OQ_SVC" <<EOF
+[Unit]
+Description=oci-qarm Oracle Cloud Always Free hunter
+After=network-online.target time-sync.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=$OQ_DIR
+ExecStart=$OQ_BIN -c $OQ_DIR/config.env
+Restart=on-failure
+RestartSec=120
+RestartPreventExitStatus=1 2
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+	systemctl daemon-reload
+}
+
+oci_qarm_step_run() {
+	local out rc c
+	while true; do
+		echo "先做一次预检（只读，不会创建任何东西）..."
+		echo ""
+		out=$(cd "$OQ_DIR" && "$OQ_BIN" -c "$OQ_DIR/config.env" --dry-run 2>&1); rc=$?
+		echo "$out"
+		echo ""
+		[ $rc -eq 0 ] && break
+		if grep -q '没有找到子网' <<< "$out"; then
+			echo -e "${gl_huang}你的账号还没有虚拟网络（VCN）。可以让 oci-qarm 在抢机前自动建一个公共网络（免费）。${gl_bai}"
+			read -e -p "${ANON_PS}自动创建吗？(Y/n): " c
+			[[ "$c" =~ ^[Nn]$ ]] && return 1
+			oci_qarm_set CREATE_NETWORK 1
+			continue
+		fi
+		case $rc in
+			2) echo -e "${gl_hong}认证失败：多半是指纹/私钥不匹配、密钥刚添加还没生效（等 1 分钟），或本机时间不准${gl_bai}" ;;
+			3) echo -e "${gl_hong}网络或甲骨文接口暂时不可用，稍后在菜单里选 1 重新部署即可${gl_bai}" ;;
+			*) echo -e "${gl_hong}配置有误，请按上面的提示修改${gl_bai}" ;;
+		esac
+		read -e -p "${ANON_PS}重新预检吗？(y/N): " c
+		[[ "$c" =~ ^[Yy]$ ]] || return 1
+	done
+	if grep -q '正式运行会立即退出' <<< "$out"; then
+		echo -e "${gl_huang}账号里已经有同规格实例，开抢后会直接结束。确定需要再抢一台再继续。${gl_bai}"
+	fi
+	read -e -p "${ANON_PS}一切就绪，现在开始抢机吗？(Y/n): " c
+	[[ "$c" =~ ^[Nn]$ ]] && { echo "已保存配置，之后可在菜单里选 4 启动"; return 0; }
+	if ! command -v systemctl >/dev/null 2>&1; then
+		echo -e "${gl_hong}本机没有 systemd，无法后台常驻。可以在 tmux 里手动运行：${gl_bai}"
+		echo "cd $OQ_DIR && $OQ_BIN -c $OQ_DIR/config.env"
+		return 1
+	fi
+	oci_qarm_write_service
+	systemctl enable --now oci-qarm >/dev/null 2>&1
+	sleep 3
+	if systemctl is-active --quiet oci-qarm; then
+		echo -e "${gl_lv}已开始抢机，开机自启。抢到后会推送 ssh 登录命令并自动停止。${gl_bai}"
+	else
+		echo -e "${gl_hong}服务没有跑起来，最近日志：${gl_bai}"
+	fi
+	journalctl -u oci-qarm -n 8 --no-pager 2>/dev/null
+}
+
+oci_qarm_wizard() {
+	root_use
+	local c
+	OQ_OCI_CFG=""
+	if [ -s "$OQ_DIR/config.env" ]; then
+		echo "检测到已有部署（$OQ_DIR/config.env）。"
+		read -e -p "${ANON_PS}重新走一遍引导并覆盖配置吗？(y/N): " c
+		[[ "$c" =~ ^[Yy]$ ]] || return
+	fi
+	systemctl stop oci-qarm >/dev/null 2>&1
+
+	oci_qarm_step 1 "安装程序"
+	oci_qarm_install_bin || return
+	read -e -p "${ANON_PS}按回车进入下一步..." c
+
+	oci_qarm_step 2 "甲骨文 API 密钥"
+	oci_qarm_step_api || { echo "已退出引导"; return; }
+	mkdir -p "$OQ_DIR"
+	{
+		echo "# oci-qarm 配置，由 anon-tool 引导生成；全部可选项见 https://github.com/sincalaway/oci-qarm"
+		echo "OCI_PROFILE='DEFAULT'"
+		echo "OCI_CONFIG_FILE='$OQ_OCI_CFG'"
+	} > "$OQ_DIR/config.env"
+	chmod 600 "$OQ_DIR/config.env"
+	read -e -p "${ANON_PS}按回车进入下一步..." c
+
+	oci_qarm_step 3 "SSH 登录公钥"
+	oci_qarm_step_ssh || { echo "已退出引导"; return; }
+	oci_qarm_set SSH_KEY_FILE "$OQ_DIR/ssh_key.pub"
+	read -e -p "${ANON_PS}按回车进入下一步..." c
+
+	oci_qarm_step 4 "机型与系统"
+	oci_qarm_step_shape
+
+	oci_qarm_step 5 "通知（可跳过）"
+	oci_qarm_step_notify
+
+	oci_qarm_step 6 "预检并开抢"
+	oci_qarm_step_run
+}
+
+oci_qarm_menu() {
+	local c v s ip
+	while true; do
+		clear
+		v="未安装"; s="未部署"
+		[ -x "$OQ_BIN" ] && v=$("$OQ_BIN" -v 2>/dev/null | awk '{print $2}')
+		if [ -f "$OQ_SVC" ]; then
+			if systemctl is-active --quiet oci-qarm; then s="${gl_lv}抢机中${gl_bai}"; else s="${gl_hui}已停止${gl_bai}"; fi
+		elif [ -s "$OQ_DIR/config.env" ]; then
+			s="已配置，未启动"
+		fi
+		[ -s "$OQ_DIR/result.json" ] && s="${gl_lv}已抢到，选 8 查看${gl_bai}"
+		anon_title "甲骨文免费 ARM 抢机 oci-qarm"
+		echo -e "程序: ${gl_huang}${v}${gl_bai}   状态: $s"
+		echo -e "${gl_hui}持续请求创建 Always Free 实例，直到抢到为止。只能在账号主区域创建。${gl_bai}"
+		anon_line
+		ANON_MCOLS=0; anon_items "${gl_kjlan}1." "引导部署 ${gl_huang}★${gl_bai}" "${gl_kjlan}2." "查看实时日志" "${gl_kjlan}3." "查看抢机统计"
+		anon_items "${gl_kjlan}4." "启动 / 重启" "${gl_kjlan}5." "停止" "${gl_kjlan}6." "修改配置"
+		anon_items "${gl_kjlan}7." "测试通知" "${gl_kjlan}8." "查看抢到的实例" "${gl_kjlan}9." "更新程序"
+		anon_line
+		anon_items "${gl_kjlan}10." "卸载 oci-qarm"
+		anon_line
+		anon_items "${gl_hong}0." "返回上一级选单"
+		anon_line
+		read -e -p "${ANON_PS}请输入你的选择: " c
+		case "$c" in
+			1) oci_qarm_wizard ;;
+			2)
+				echo "按 Ctrl+C 返回菜单"
+				local oldtrap; oldtrap=$(trap -p INT)
+				trap 'true' INT
+				if [ -f "$OQ_DIR/oci-qarm.log" ]; then tail -n 40 -f "$OQ_DIR/oci-qarm.log"; else journalctl -u oci-qarm -n 40 -f; fi
+				eval "${oldtrap:-trap - INT}"
+				;;
+			3) [ -x "$OQ_BIN" ] && (cd "$OQ_DIR" 2>/dev/null; "$OQ_BIN" -c "$OQ_DIR/config.env" --stats) || echo "尚未部署" ;;
+			4)
+				if [ ! -s "$OQ_DIR/config.env" ] || [ ! -x "$OQ_BIN" ]; then echo "尚未部署，请先选 1"
+				else
+					[ -f "$OQ_SVC" ] || oci_qarm_write_service
+					systemctl enable oci-qarm >/dev/null 2>&1; systemctl restart oci-qarm; sleep 2
+					systemctl is-active --quiet oci-qarm && echo -e "${gl_lv}已启动${gl_bai}" || echo -e "${gl_hong}启动失败${gl_bai}"
+					journalctl -u oci-qarm -n 6 --no-pager 2>/dev/null
+				fi
+				;;
+			5) systemctl disable --now oci-qarm >/dev/null 2>&1; echo "已停止（不再开机自启）" ;;
+			6)
+				if [ -s "$OQ_DIR/config.env" ]; then
+					command -v nano >/dev/null 2>&1 || install nano
+					nano "$OQ_DIR/config.env"
+					systemctl is-active --quiet oci-qarm && { systemctl restart oci-qarm; echo "已重启使配置生效"; }
+				else echo "尚未部署，请先选 1"; fi
+				;;
+			7) [ -x "$OQ_BIN" ] && (cd "$OQ_DIR"; "$OQ_BIN" -c "$OQ_DIR/config.env" --test-notify) || echo "尚未部署" ;;
+			8)
+				if [ -s "$OQ_DIR/result.json" ]; then
+					ip=$(grep -o '"ip": *"[^"]*"' "$OQ_DIR/result.json" | head -n 1 | cut -d'"' -f4)
+					grep -o '"ssh": *"[^"]*"' "$OQ_DIR/result.json" | head -n 1 | cut -d'"' -f4 | sed 's/^/登录命令: /'
+					[ -n "$ip" ] && echo "公网 IP: $ip"
+					[ -f "$OQ_DIR/id_ed25519" ] && echo "私钥: $OQ_DIR/id_ed25519（ssh -i 指定）"
+					echo ""
+					echo -e "${gl_huang}别忘了：到控制台 子网 → 安全列表 放行需要的端口，新机器里可再用本脚本「甲骨文云 → 7」解除系统防火墙${gl_bai}"
+				else
+					echo "还没抢到"
+				fi
+				;;
+			9)
+				oci_qarm_install_bin && systemctl is-active --quiet oci-qarm && systemctl restart oci-qarm
+				;;
+			10)
+				read -e -p "${ANON_PS}确定卸载 oci-qarm 吗？(y/N): " c
+				if [[ "$c" =~ ^[Yy]$ ]]; then
+					systemctl disable --now oci-qarm >/dev/null 2>&1
+					rm -f "$OQ_SVC" "$OQ_BIN"; systemctl daemon-reload >/dev/null 2>&1
+					read -e -p "${ANON_PS}同时删除 $OQ_DIR（含 API 私钥、配置和抢机记录）吗？(Y/n): " c
+					[[ "$c" =~ ^[Nn]$ ]] || rm -rf "$OQ_DIR"
+					echo -e "${gl_lv}已卸载。不再使用的话，记得到甲骨文控制台删除那把 API 密钥${gl_bai}"
+				fi
+				;;
+			0) return ;;
+			*) echo "无效的输入!" ;;
+		esac
+		break_end
+	done
+}
+
+"""
+
+def apply_oci_qarm(t: str) -> str:
+    # Oracle menu 8: guided deploy of sincalaway/oci-qarm. Inserted after the menu-layout steps
+    # so they don't rewrite this hand-styled code.
+    if "oracle_open_firewall() {" not in t or "oci_qarm_menu() {" in t:
+        return t
+    return t.replace("oracle_open_firewall() {", OCI_QARM_FUNC + "oracle_open_firewall() {", 1)
 
 PINS = {}
 
@@ -967,6 +1434,7 @@ def transform_sh(t: str) -> str:
     t = apply_app_block(t)
     # 16. submenus: home-style adaptive 3/2/1-column item layout
     t = apply_submenu_layout(t)
+    t = apply_oci_qarm(t)
     return t
 
 def main():

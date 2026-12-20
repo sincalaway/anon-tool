@@ -916,6 +916,68 @@ def apply_app_speed(t: str) -> str:
     t = t.replace(old2, new2, 1)
     return t
 
+MARKET_DROP = ["6","9","10","11","14","18","26","35","39","40","42","50","61","75","78","81","87","88","90","95","102","104","106","108","109","110","111","113",
+               "28","30","34","38","41","54","47","48","49","73","74","107","122","123"]
+
+def apply_market_trim(t: str) -> str:
+    # anon-tool: 用户 2026-12-20 精简应用市场（去掉小众和重复的 42 个内置应用），并隐藏第三方应用列表
+    L = t.split("\n")
+    s = next((i for i, l in enumerate(L) if l.startswith("linux_panel() {")), -1)
+    if s < 0:
+        return t
+    e = next(i for i in range(s + 1, len(L)) if L[i] == "}")
+    drop = set(MARKET_DROP)
+    tok = re.compile(r' ?"\$\{gl_kjlan\}(\d+)\." "\$\{color\d+\}[^"]*"')
+    lab = re.compile(r'^\t  (\d+)(?:\|[^)]*)?\)[ \t]*$')
+    out, i = [], s
+    while i <= e:
+        l = L[i]
+        if "anon_items" in l and '"${color' in l:
+            nl = tok.sub(lambda m: "" if m.group(1) in drop else m.group(0), l)
+            if nl != l:
+                body = re.sub(r'^\s*(?:ANON_MCOLS=0; )?anon_items\s*$', "", nl)
+                if not body.strip():
+                    if "ANON_MCOLS=0;" in l:
+                        out.append(re.match(r'^(\s*)', l).group(1) + "ANON_MCOLS=0")
+                    i += 1; continue
+                nl = nl.replace("anon_items  ", "anon_items ")
+            out.append(nl); i += 1; continue
+        m = lab.match(l)
+        if m and m.group(1) in drop:
+            depth, j = 0, i + 1
+            while j <= e:
+                x = L[j].strip()
+                if re.match(r'^case\b', x): depth += 1
+                elif x == "esac": depth -= 1
+                elif x == ";;" and depth == 0: break
+                j += 1
+            i = j + 1; continue
+        out.append(l); i += 1
+    ded = []
+    for l in out:
+        if ded and l.strip() == "anon_line" and ded[-1].strip() == "anon_line":
+            continue
+        ded.append(l)
+    seg = "\n".join(ded)
+    # 第三方应用列表默认隐藏，菜单 t 切换（状态存 ~/.anon_market_3rd，仍可直接输入应用名安装）
+    m = re.search(r'\n([ \t]*)echo -e "\$\{gl_kjlan\}第三方应用列表"\n[ \t]*echo -e "\$\{gl_kjlan\}想要让你的应用出现在这里？[^\n]*\n\n([ \t]*for f in "\$HOME"/apps/\*\.conf; do\n.*?\n[ \t]*done\n)', seg, flags=re.S)
+    if m:
+        ind = m.group(1)
+        loop = "\n".join("\t" + x if x else x for x in m.group(2).rstrip("\n").split("\n"))
+        blk = ("\n" + ind + 'if [ -f "$HOME/.anon_market_3rd" ]; then\n'
+               + ind + '\techo -e "${gl_kjlan}第三方应用列表${gl_bai}（输入应用名安装）"\n'
+               + loop + "\n" + ind + "\tanon_line\n" + ind + "fi\n")
+        seg = seg[:m.start()] + blk + seg[m.end():]
+    # 本地应用段：分隔线从段首挪到段尾；去掉备份行上方的重复分隔线
+    seg = seg.replace('\t\t  if [ "$local_header_shown" = 0 ]; then\n\t\t\t  anon_line\n', '\t\t  if [ "$local_header_shown" = 0 ]; then\n', 1)
+    seg = re.sub(r'(\n[ \t]*done\n)\n*[ \t]*anon_line\n([ \t]*echo -e "\$\{gl_kjlan\}b\.   )',
+                 lambda mm: mm.group(1) + '\t  [ "$local_header_shown" = 1 ] && anon_line\n'
+                 + '\t  if [ -f "$HOME/.anon_market_3rd" ]; then _anon_3rd="隐藏"; else _anon_3rd="显示"; fi\n'
+                 + mm.group(2), seg, count=1)
+    seg = seg.replace('还原全部应用数据"\n', '还原全部应用数据"\n\t  echo -e "${gl_kjlan}t.   ${gl_bai}${_anon_3rd}第三方应用列表（50 个）"\n', 1)
+    seg = seg.replace('\n\t  b)\n', '\n\t  t)\n\t\tif [ -f "$HOME/.anon_market_3rd" ]; then rm -f "$HOME/.anon_market_3rd"; else touch "$HOME/.anon_market_3rd"; fi\n\t\tsub_choice=""\n\t\tcontinue\n\t\t;;\n\t  b)\n', 1)
+    return "\n".join(L[:s]) + "\n" + seg + "\n" + "\n".join(L[e + 1:])
+
 def apply_oci_qarm(t: str) -> str:
     # Oracle menu 8: guided deploy of sincalaway/oci-qarm. Inserted after the menu-layout steps
     # so they don't rewrite this hand-styled code.
@@ -1450,6 +1512,7 @@ def transform_sh(t: str) -> str:
     t = apply_submenu_layout(t)
     t = apply_oci_qarm(t)
     t = apply_app_speed(t)
+    t = apply_market_trim(t)
     return t
 
 def main():

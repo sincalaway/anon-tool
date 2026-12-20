@@ -73,7 +73,7 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 | --- | --- | --- |
 | 6 | Docker管理 | 安装和更新 Docker，管理容器、镜像、网络、卷，更换镜像源，开关 IPv6，备份迁移还原整个 Docker 环境 |
 | 10 | LDNMP建站 | 一键搭建 Nginx + MySQL + PHP + Redis 环境，安装 WordPress、Discuz、Typecho、Halo、苹果CMS、可道云、Bitwarden 等网站；支持反向代理、负载均衡、四层转发、站点重定向、全站备份还原、定时远程备份、WAF 防护 |
-| 11 | 应用市场 | 121 款内置应用加 50 款第三方应用一键部署，如宝塔、1Panel、哪吒探针、OpenList、Vaultwarden、Beszel 等，详见下方「应用市场」 |
+| 11 | 应用市场 | 79 款内置应用一键部署（另有 50 款第三方应用，按 t 显示），如宝塔、1Panel、哪吒探针、OpenList、Vaultwarden、Beszel 等，详见下方「应用市场」 |
 | 12 | 后台工作区 | 基于 tmux 的后台会话，断开 SSH 后任务继续跑；可开 10 个工作区、SSH 常驻模式、向后台注入命令 |
 | 17 | KPanel Web管理面板 | 安装上游 kejilion 的网页版管理面板，用浏览器管理服务器 |
 
@@ -152,7 +152,7 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 
 所有应用均以 Docker 部署，选中后可安装、更新、卸载、查看访问地址，已安装的显示为绿色。
 
-「磁盘占用」是安装前脚本检查的最低剩余空间（含镜像和初始数据），实际会随存放的文件、媒体、模型增长；带 ≈ 的是脚本未标注、按官方说明估算的值。内存方面，大多数应用 512 MB 以内就能跑，AI 大模型、Nextcloud、immich、雷池、OnlyOffice、邮件服务器等建议 2 GB 以上。菜单里的 `b` / `r` 可一键备份 / 还原全部应用数据。
+「磁盘占用」是安装前脚本检查的最低剩余空间（含镜像和初始数据），实际会随存放的文件、媒体、模型增长；带 ≈ 的是脚本未标注、按官方说明估算的值。内存方面，大多数应用 512 MB 以内就能跑，AI 大模型、Nextcloud、immich、雷池、OnlyOffice、邮件服务器等建议 2 GB 以上。菜单里的 `b` / `r` 可一键备份 / 还原全部应用数据。2026-12-20 起精简掉 42 个小众或重复的内置应用（编号保持不变，所以编号不连续）。
 
 常用应用（5 OpenList、7 哪吒、12 青龙、22 Uptime Kuma、33 Sun-Panel、65 n8n、67 ddns-go、68 AllinSSL、72 Vaultwarden、79 Beszel、92 FileBrowser、93 Dufs、103 Umami、115 Hermes、116 DeepSeek Harness）的逐步部署和首次使用说明见 [docs/apps-guide.md](docs/apps-guide.md)。
 
@@ -165,19 +165,13 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 | 3 | 1Panel新一代管理面板 | 现代化开源 Linux 管理面板，基于容器管理网站和应用 | ≈1 GB |
 | 4 | NginxProxyManager可视化面板 | 可视化配置 Nginx 反向代理，自动申请 SSL 证书 | 1 GB |
 | 5 | OpenList多存储文件列表程序 | 挂载多家网盘和存储，统一浏览、播放、分享（AList 社区分支） | 1 GB |
-| 6 | Ubuntu远程桌面网页版 | 浏览器里直接使用的 Ubuntu 图形桌面 | 2 GB |
 | 7 | 哪吒探针VPS监控面板 | 轻量 VPS 探针，监控多台服务器状态与流量 | 1 GB |
 | 8 | QB离线BT磁力下载面板 | qBittorrent 网页版，BT 和磁力离线下载 | 1 GB |
-| 9 | Poste.io邮件服务器程序 | 自建邮件服务器，含收发信与网页邮箱 | 2 GB |
-| 10 | RocketChat多人在线聊天系统 | 团队聊天平台，支持音视频通话和文件共享 | 2 GB |
-| 11 | 禅道项目管理软件 | 项目管理软件，管理需求、任务、缺陷 | 2 GB |
 | 12 | 青龙面板定时任务管理平台 | 定时任务管理平台，运行签到等自动化脚本 | 1 GB |
 | 13 | Cloudreve网盘 | 支持多家云存储的私有网盘 | 2 GB |
-| 14 | 简单图床图片管理程序 | 简单图床，上传并管理图片外链 | 1 GB |
 | 15 | emby多媒体管理系统 | 家庭影音服务器，整理和串流电影剧集 | 1 GB |
 | 16 | Speedtest测速面板 | 网页测速面板，测试服务器网速 | 1 GB |
 | 17 | AdGuardHome去广告软件 | 全网 DNS 去广告与隐私保护 | 1 GB |
-| 18 | onlyoffice在线办公OFFICE | 在线 Office，多人协作编辑文档表格 | 2 GB |
 | 19 | 雷池WAF防火墙面板 | 长亭雷池 WAF，网站防火墙防攻击 | 5 GB |
 | 20 | portainer容器管理面板 | 图形化管理 Docker 容器、镜像、网络 | 1 GB |
 | 21 | VScode网页版 | 浏览器里用的 VS Code 编辑器 | 1 GB |
@@ -185,42 +179,26 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 | 23 | Memos网页备忘录 | 轻量网页备忘录与碎碎念笔记 | 1 GB |
 | 24 | Webtop远程桌面网页版 | 浏览器访问的 Linux 远程桌面（KDE） | 2 GB |
 | 25 | Nextcloud网盘 | 私有云盘与协作套件，文件同步、日历、通讯录 | 3 GB |
-| 26 | QD-Today定时任务管理框架 | HTTP 定时任务框架，自动签到 | 1 GB |
 | 27 | Dockge容器堆栈管理面板 | 管理 Docker Compose 堆栈的面板 | 1 GB |
-| 28 | LibreSpeed测速工具 | 轻量网页测速工具 | 1 GB |
 | 29 | searxng聚合搜索站 | 隐私聚合搜索引擎，汇总多家搜索结果 | 1 GB |
-| 30 | PhotoPrism私有相册系统 | AI 识别分类的私有相册 | 1 GB |
 | 31 | StirlingPDF工具大全 | 上百种 PDF 处理工具：合并、拆分、转换、OCR | 1 GB |
 | 32 | drawio免费的在线图表软件 | 在线画流程图、架构图 | 1 GB |
 | 33 | Sun-Panel导航面板 | 个人导航页，收藏常用网址和服务 | 1 GB |
-| 34 | Pingvin-Share文件分享平台 | 自建文件分享平台，生成分享链接 | 1 GB |
-| 35 | 极简朋友圈 | 自建极简朋友圈，发动态和图文 | 1 GB |
 | 36 | LobeChatAI聊天聚合网站 | 多模型 AI 聊天界面，支持插件与知识库 | 2 GB |
 | 37 | MyIP工具箱 | IP 查询工具箱，查 IP、DNS、网速、连通性 | 1 GB |
-| 38 | 小雅alist全家桶 | 小雅 Alist 影视资源全家桶 | 1 GB |
-| 39 | Bililive直播录制工具 | B 站等平台直播自动录制 | 1 GB |
-| 40 | webssh网页版SSH连接工具 | 网页版 SSH 客户端 | 1 GB |
-| 41 | 耗子管理面板 | 耗子 Linux 面板，轻量服务器管理 | ≈1 GB |
-| 42 | Nexterm远程连接工具 | 网页远程连接工具，支持 SSH、VNC、RDP | 1 GB |
 | 43 | RustDesk远程桌面(服务端) | 自建 RustDesk 远程桌面服务端 | 1 GB |
 | 44 | RustDesk远程桌面(中继端) | RustDesk 中继服务器 | 1 GB |
 | 45 | Docker加速站 | 自建 Docker 镜像加速站 | 2 GB |
 | 46 | GitHub加速站 | 自建 GitHub 下载加速站 | 1 GB |
-| 47 | 普罗米修斯监控 | Prometheus + Grafana 企业级监控 | 2 GB |
-| 48 | 普罗米修斯(主机监控) | Prometheus 主机指标采集（node-exporter） | 1 GB |
-| 49 | 普罗米修斯(容器监控) | Prometheus 容器指标采集（cAdvisor） | 1 GB |
-| 50 | 补货监控工具 | 监控商品补货并通知 | 1 GB |
 | 51 | PVE开小鸡面板 | 在 PVE 上批量开 LXC/KVM 小鸡的面板 | 1 GB |
 | 52 | DPanel容器管理面板 | 轻量 Docker 可视化管理面板 | 1 GB |
 | 53 | llama3聊天AI大模型 | 本地运行 Llama 3 大模型聊天 | 5 GB |
-| 54 | AMH主机建站管理面板 | AMH 主机建站管理面板 | ≈1 GB |
 | 55 | FRP内网穿透(服务端) | FRP 内网穿透服务端 | ≈0.1 GB |
 | 56 | FRP内网穿透(客户端) | FRP 内网穿透客户端 | ≈0.1 GB |
 | 57 | Deepseek聊天AI大模型 | 本地运行 DeepSeek 大模型聊天 | 5 GB |
 | 58 | Dify大模型知识库 | 大模型应用开发平台，搭建知识库与 AI 工作流 | 3 GB |
 | 59 | NewAPI大模型资产管理 | 大模型 API 网关，统一管理多家 API 密钥与额度 | 3 GB |
 | 60 | JumpServer开源堡垒机 | 开源堡垒机，集中管理服务器登录与审计 | 2 GB |
-| 61 | 在线翻译服务器 | 自建在线翻译服务（LibreTranslate） | 5 GB |
 | 62 | RAGFlow大模型知识库 | 基于深度文档理解的 RAG 知识库 | 8 GB |
 | 63 | OpenWebUI自托管AI平台 | 自托管 AI 聊天平台，可接本地模型 | 3 GB |
 | 64 | it-tools工具箱 | 开发者常用小工具合集 | 1 GB |
@@ -232,45 +210,27 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 | 70 | AstrBot聊天机器人框架 | QQ、微信、Telegram 等聊天机器人框架 | 1 GB |
 | 71 | Navidrome私有音乐服务器 | 私有音乐流媒体服务器 | 1 GB |
 | 72 | bitwarden密码管理器 | Vaultwarden 密码管理器，兼容 Bitwarden 客户端 | 1 GB |
-| 73 | LibreTV私有影视 | 私有影视聚合播放站 | 1 GB |
-| 74 | MoonTV私有影视 | 私有影视聚合播放站，支持多源搜索 | 2 GB |
-| 75 | Melody音乐精灵 | 音乐下载与歌单管理工具 | 1 GB |
-| 78 | PandaWiki智能文档管理系统 | AI 驱动的知识库与文档管理 | 2 GB |
 | 79 | Beszel服务器监控 | 轻量服务器监控，支持多机与告警 | 1 GB |
 | 80 | linkwarden书签管理 | 书签收藏与网页存档 | 3 GB |
-| 81 | JitsiMeet视频会议 | 自建视频会议 | 3 GB |
 | 82 | gpt-load高性能AI透明代理 | 高性能 AI 接口透明代理，多密钥轮询 | 1 GB |
 | 83 | komari服务器监控工具 | 轻量服务器监控探针 | 1 GB |
 | 84 | Wallos个人财务管理工具 | 订阅与个人开支追踪 | 1 GB |
 | 85 | immich图片视频管理器 | Google 相册替代品，自动备份照片视频 | 3 GB |
 | 86 | jellyfin媒体管理系统 | 开源家庭影音服务器 | 1 GB |
-| 87 | SyncTV一起看片神器 | 多人同步一起看视频 | 1 GB |
-| 88 | Owncast自托管直播平台 | 自建直播平台 | 1 GB |
 | 89 | FileCodeBox文件快递 | 匿名口令分享文本和文件，像快递取件码 | 1 GB |
-| 90 | matrix去中心化聊天协议 | Matrix 去中心化即时通讯服务器 | 1 GB |
 | 91 | gitea私有代码仓库 | 轻量私有 Git 代码托管 | 2 GB |
 | 92 | FileBrowser文件管理器 | 网页文件管理器，上传下载、在线编辑 | 1 GB |
 | 93 | Dufs极简静态文件服务器 | 极简静态文件服务器，支持上传与 WebDAV | ≈0.1 GB |
 | 94 | Gopeed高速下载工具 | 高速多线程下载器 | ≈0.1 GB |
-| 95 | paperless文档管理平台 | 纸质文档扫描归档，OCR 全文搜索 | 2 GB |
 | 96 | 2FAuth自托管二步验证器 | 自托管两步验证码管理器 | 1 GB |
 | 97 | WireGuard组网(服务端) | WireGuard 组网服务端 | ≈0.1 GB |
 | 98 | WireGuard组网(客户端) | WireGuard 组网客户端 | ≈0.1 GB |
 | 99 | DSM群晖虚拟机 | Docker 里运行群晖 DSM 系统 | 16 GB |
 | 100 | Syncthing点对点文件同步工具 | 多设备点对点文件同步 | ≈0.1 GB |
 | 101 | AI视频生成工具 | AI 视频生成工具 | 3 GB |
-| 102 | VoceChat多人在线聊天系统 | 轻量自建聊天系统 | 1 GB |
 | 103 | Umami网站统计工具 | 隐私友好的网站访问统计 | 1 GB |
-| 104 | Stream四层代理转发工具 | 四层 TCP/UDP 端口转发 | ≈0.1 GB |
 | 105 | 思源笔记 | 本地优先的块级笔记软件 | 1 GB |
-| 106 | Drawnix开源白板工具 | 开源白板，画思维导图和流程图 | 1 GB |
-| 107 | PanSou网盘搜索 | 网盘资源搜索 | 1 GB |
-| 108 | LangBot聊天机器人 | 接入多平台的大模型聊天机器人 | 1 GB |
-| 109 | ZFile在线网盘 | 支持多种存储源的在线网盘与文件目录 | 1 GB |
-| 110 | Karakeep书签管理 | 书签管理，AI 自动打标签 | 1 GB |
-| 111 | 多格式文件转换工具 | 多格式文件在线转换 | 2 GB |
 | 112 | Lucky大内网穿透工具 | 内网穿透、DDNS、反向代理多合一 | 1 GB |
-| 113 | Firefox浏览器 | 浏览器访问的 Firefox，可远程上网 | 1 GB |
 | 114 | OpenClaw机器人管理工具 | OpenClaw AI 机器人部署与管理 | ≈2 GB |
 | 115 | Hermes机器人管理工具 | Hermes AI 机器人部署与管理 | ≈2 GB |
 | 116 | DeepSeek Harness管理工具 | DeepSeek Harness 部署与管理 | ≈1 GB |
@@ -279,12 +239,10 @@ bash <(curl -sL https://raw.githubusercontent.com/sincalaway/anon-tool/main/unin
 | 119 | Claude Code编程助手 | 安装和管理 Claude Code 命令行编程助手 | ≈0.5 GB |
 | 120 | Codex编程助手 | 安装和管理 OpenAI Codex 命令行编程助手 | ≈0.5 GB |
 | 121 | OpenCode编程助手 | 安装和管理 OpenCode 命令行编程助手 | ≈0.5 GB |
-| 122 | Antigravity CLI编程助手 | 安装和管理 Antigravity CLI 编程助手 | ≈0.5 GB |
-| 123 | Cursor CLI编程助手 | 安装和管理 Cursor CLI 编程助手 | ≈0.5 GB |
 
 ### 第三方应用目录
 
-列表下方的第三方应用，输入名称即可安装（目录来自上游 kejilion/apps，已锁定到固定提交；大乱斗、炸弹派对、敲冰块大逃脱、魔力彩票助手、霓虹竞技场已移除）。也可以把自己写的 `.conf` 放进 `~/apps-local/`，会显示在「本地应用列表」。
+第三方应用列表默认隐藏，在应用市场按 `t` 显示/隐藏（会记住选择）；隐藏时也可以直接输入名称安装（目录来自上游 kejilion/apps，已锁定到固定提交；大乱斗、炸弹派对、敲冰块大逃脱、魔力彩票助手、霓虹竞技场已移除）。也可以把自己写的 `.conf` 放进 `~/apps-local/`，会显示在「本地应用列表」。
 
 | 输入名称 | 应用 | 用途 | 磁盘占用 |
 | --- | --- | --- | --- |

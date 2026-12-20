@@ -28082,49 +28082,50 @@ while true; do
 		  fi
 	  done
 
-	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "${color1}宝塔面板官方版" "${gl_kjlan}2." "${color2}aaPanel宝塔国际版" "${gl_kjlan}3." "${color3}1Panel新一代管理面板" "${gl_kjlan}4." "${color4}NginxProxyManager可视化面板" "${gl_kjlan}5." "${color5}OpenList多存储文件列表程序" "${gl_kjlan}6." "${color6}Ubuntu远程桌面网页版" "${gl_kjlan}7." "${color7}哪吒探针VPS监控面板" "${gl_kjlan}8." "${color8}QB离线BT磁力下载面板" "${gl_kjlan}9." "${color9}Poste.io邮件服务器程序" "${gl_kjlan}10." "${color10}RocketChat多人在线聊天系统"
+	  ANON_MCOLS=0; anon_items "${gl_kjlan}1." "${color1}宝塔面板官方版" "${gl_kjlan}2." "${color2}aaPanel宝塔国际版" "${gl_kjlan}3." "${color3}1Panel新一代管理面板" "${gl_kjlan}4." "${color4}NginxProxyManager可视化面板" "${gl_kjlan}5." "${color5}OpenList多存储文件列表程序" "${gl_kjlan}7." "${color7}哪吒探针VPS监控面板" "${gl_kjlan}8." "${color8}QB离线BT磁力下载面板"
 	  anon_line
-	  anon_items "${gl_kjlan}11." "${color11}禅道项目管理软件" "${gl_kjlan}12." "${color12}青龙面板定时任务管理平台" "${gl_kjlan}13." "${color13}Cloudreve网盘 ${gl_huang}★${gl_bai}" "${gl_kjlan}14." "${color14}简单图床图片管理程序" "${gl_kjlan}15." "${color15}emby多媒体管理系统" "${gl_kjlan}16." "${color16}Speedtest测速面板" "${gl_kjlan}17." "${color17}AdGuardHome去广告软件" "${gl_kjlan}18." "${color18}onlyoffice在线办公OFFICE" "${gl_kjlan}19." "${color19}雷池WAF防火墙面板" "${gl_kjlan}20." "${color20}portainer容器管理面板"
+	  anon_items "${gl_kjlan}12." "${color12}青龙面板定时任务管理平台" "${gl_kjlan}13." "${color13}Cloudreve网盘 ${gl_huang}★${gl_bai}" "${gl_kjlan}15." "${color15}emby多媒体管理系统" "${gl_kjlan}16." "${color16}Speedtest测速面板" "${gl_kjlan}17." "${color17}AdGuardHome去广告软件" "${gl_kjlan}19." "${color19}雷池WAF防火墙面板" "${gl_kjlan}20." "${color20}portainer容器管理面板"
 	  anon_line
-	  anon_items "${gl_kjlan}21." "${color21}VScode网页版" "${gl_kjlan}22." "${color22}UptimeKuma监控工具" "${gl_kjlan}23." "${color23}Memos网页备忘录" "${gl_kjlan}24." "${color24}Webtop远程桌面网页版 ${gl_huang}★${gl_bai}" "${gl_kjlan}25." "${color25}Nextcloud网盘" "${gl_kjlan}26." "${color26}QD-Today定时任务管理框架" "${gl_kjlan}27." "${color27}Dockge容器堆栈管理面板" "${gl_kjlan}28." "${color28}LibreSpeed测速工具" "${gl_kjlan}29." "${color29}searxng聚合搜索站 ${gl_huang}★${gl_bai}" "${gl_kjlan}30." "${color30}PhotoPrism私有相册系统"
+	  anon_items "${gl_kjlan}21." "${color21}VScode网页版" "${gl_kjlan}22." "${color22}UptimeKuma监控工具" "${gl_kjlan}23." "${color23}Memos网页备忘录" "${gl_kjlan}24." "${color24}Webtop远程桌面网页版 ${gl_huang}★${gl_bai}" "${gl_kjlan}25." "${color25}Nextcloud网盘" "${gl_kjlan}27." "${color27}Dockge容器堆栈管理面板" "${gl_kjlan}29." "${color29}searxng聚合搜索站 ${gl_huang}★${gl_bai}"
 	  anon_line
-	  anon_items "${gl_kjlan}31." "${color31}StirlingPDF工具大全" "${gl_kjlan}32." "${color32}drawio免费的在线图表软件 ${gl_huang}★${gl_bai}" "${gl_kjlan}33." "${color33}Sun-Panel导航面板" "${gl_kjlan}34." "${color34}Pingvin-Share文件分享平台" "${gl_kjlan}35." "${color35}极简朋友圈" "${gl_kjlan}36." "${color36}LobeChatAI聊天聚合网站" "${gl_kjlan}37." "${color37}MyIP工具箱 ${gl_huang}★${gl_bai}" "${gl_kjlan}38." "${color38}小雅alist全家桶" "${gl_kjlan}39." "${color39}Bililive直播录制工具" "${gl_kjlan}40." "${color40}webssh网页版SSH连接工具"
+	  anon_items "${gl_kjlan}31." "${color31}StirlingPDF工具大全" "${gl_kjlan}32." "${color32}drawio免费的在线图表软件 ${gl_huang}★${gl_bai}" "${gl_kjlan}33." "${color33}Sun-Panel导航面板" "${gl_kjlan}36." "${color36}LobeChatAI聊天聚合网站" "${gl_kjlan}37." "${color37}MyIP工具箱 ${gl_huang}★${gl_bai}"
 	  anon_line
-	  anon_items "${gl_kjlan}41." "${color41}耗子管理面板" "${gl_kjlan}42." "${color42}Nexterm远程连接工具" "${gl_kjlan}43." "${color43}RustDesk远程桌面(服务端) ${gl_huang}★${gl_bai}" "${gl_kjlan}44." "${color44}RustDesk远程桌面(中继端) ${gl_huang}★${gl_bai}" "${gl_kjlan}45." "${color45}Docker加速站" "${gl_kjlan}46." "${color46}GitHub加速站 ${gl_huang}★${gl_bai}" "${gl_kjlan}47." "${color47}普罗米修斯监控" "${gl_kjlan}48." "${color48}普罗米修斯(主机监控)" "${gl_kjlan}49." "${color49}普罗米修斯(容器监控)" "${gl_kjlan}50." "${color50}补货监控工具"
+	  anon_items "${gl_kjlan}43." "${color43}RustDesk远程桌面(服务端) ${gl_huang}★${gl_bai}" "${gl_kjlan}44." "${color44}RustDesk远程桌面(中继端) ${gl_huang}★${gl_bai}" "${gl_kjlan}45." "${color45}Docker加速站" "${gl_kjlan}46." "${color46}GitHub加速站 ${gl_huang}★${gl_bai}"
 	  anon_line
-	  anon_items "${gl_kjlan}51." "${color51}PVE开小鸡面板" "${gl_kjlan}52." "${color52}DPanel容器管理面板" "${gl_kjlan}53." "${color53}llama3聊天AI大模型" "${gl_kjlan}54." "${color54}AMH主机建站管理面板" "${gl_kjlan}55." "${color55}FRP内网穿透(服务端) ${gl_huang}★${gl_bai}" "${gl_kjlan}56." "${color56}FRP内网穿透(客户端) ${gl_huang}★${gl_bai}" "${gl_kjlan}57." "${color57}Deepseek聊天AI大模型" "${gl_kjlan}58." "${color58}Dify大模型知识库 ${gl_huang}★${gl_bai}" "${gl_kjlan}59." "${color59}NewAPI大模型资产管理" "${gl_kjlan}60." "${color60}JumpServer开源堡垒机"
+	  anon_items "${gl_kjlan}51." "${color51}PVE开小鸡面板" "${gl_kjlan}52." "${color52}DPanel容器管理面板" "${gl_kjlan}53." "${color53}llama3聊天AI大模型" "${gl_kjlan}55." "${color55}FRP内网穿透(服务端) ${gl_huang}★${gl_bai}" "${gl_kjlan}56." "${color56}FRP内网穿透(客户端) ${gl_huang}★${gl_bai}" "${gl_kjlan}57." "${color57}Deepseek聊天AI大模型" "${gl_kjlan}58." "${color58}Dify大模型知识库 ${gl_huang}★${gl_bai}" "${gl_kjlan}59." "${color59}NewAPI大模型资产管理" "${gl_kjlan}60." "${color60}JumpServer开源堡垒机"
 	  anon_line
-	  anon_items "${gl_kjlan}61." "${color61}在线翻译服务器" "${gl_kjlan}62." "${color62}RAGFlow大模型知识库" "${gl_kjlan}63." "${color63}OpenWebUI自托管AI平台 ${gl_huang}★${gl_bai}" "${gl_kjlan}64." "${color64}it-tools工具箱" "${gl_kjlan}65." "${color65}n8n自动化工作流平台 ${gl_huang}★${gl_bai}" "${gl_kjlan}66." "${color66}yt-dlp视频下载工具" "${gl_kjlan}67." "${color67}ddns-go动态DNS管理工具 ${gl_huang}★${gl_bai}" "${gl_kjlan}68." "${color68}AllinSSL证书管理平台" "${gl_kjlan}69." "${color69}SFTPGo文件传输工具" "${gl_kjlan}70." "${color70}AstrBot聊天机器人框架"
+	  anon_items "${gl_kjlan}62." "${color62}RAGFlow大模型知识库" "${gl_kjlan}63." "${color63}OpenWebUI自托管AI平台 ${gl_huang}★${gl_bai}" "${gl_kjlan}64." "${color64}it-tools工具箱" "${gl_kjlan}65." "${color65}n8n自动化工作流平台 ${gl_huang}★${gl_bai}" "${gl_kjlan}66." "${color66}yt-dlp视频下载工具" "${gl_kjlan}67." "${color67}ddns-go动态DNS管理工具 ${gl_huang}★${gl_bai}" "${gl_kjlan}68." "${color68}AllinSSL证书管理平台" "${gl_kjlan}69." "${color69}SFTPGo文件传输工具" "${gl_kjlan}70." "${color70}AstrBot聊天机器人框架"
 	  anon_line
-	  anon_items "${gl_kjlan}71." "${color71}Navidrome私有音乐服务器" "${gl_kjlan}72." "${color72}bitwarden密码管理器 ${gl_huang}★${gl_bai}" "${gl_kjlan}73." "${color73}LibreTV私有影视" "${gl_kjlan}74." "${color74}MoonTV私有影视" "${gl_kjlan}75." "${color75}Melody音乐精灵" "${gl_kjlan}78." "${color78}PandaWiki智能文档管理系统" "${gl_kjlan}79." "${color79}Beszel服务器监控" "${gl_kjlan}80." "${color80}linkwarden书签管理"
+	  anon_items "${gl_kjlan}71." "${color71}Navidrome私有音乐服务器" "${gl_kjlan}72." "${color72}bitwarden密码管理器 ${gl_huang}★${gl_bai}" "${gl_kjlan}79." "${color79}Beszel服务器监控" "${gl_kjlan}80." "${color80}linkwarden书签管理"
 	  anon_line
-	  anon_items "${gl_kjlan}81." "${color81}JitsiMeet视频会议" "${gl_kjlan}82." "${color82}gpt-load高性能AI透明代理" "${gl_kjlan}83." "${color83}komari服务器监控工具" "${gl_kjlan}84." "${color84}Wallos个人财务管理工具" "${gl_kjlan}85." "${color85}immich图片视频管理器" "${gl_kjlan}86." "${color86}jellyfin媒体管理系统" "${gl_kjlan}87." "${color87}SyncTV一起看片神器" "${gl_kjlan}88." "${color88}Owncast自托管直播平台" "${gl_kjlan}89." "${color89}FileCodeBox文件快递" "${gl_kjlan}90." "${color90}matrix去中心化聊天协议"
+	  anon_items "${gl_kjlan}82." "${color82}gpt-load高性能AI透明代理" "${gl_kjlan}83." "${color83}komari服务器监控工具" "${gl_kjlan}84." "${color84}Wallos个人财务管理工具" "${gl_kjlan}85." "${color85}immich图片视频管理器" "${gl_kjlan}86." "${color86}jellyfin媒体管理系统" "${gl_kjlan}89." "${color89}FileCodeBox文件快递"
 	  anon_line
-	  anon_items "${gl_kjlan}91." "${color91}gitea私有代码仓库" "${gl_kjlan}92." "${color92}FileBrowser文件管理器" "${gl_kjlan}93." "${color93}Dufs极简静态文件服务器" "${gl_kjlan}94." "${color94}Gopeed高速下载工具" "${gl_kjlan}95." "${color95}paperless文档管理平台" "${gl_kjlan}96." "${color96}2FAuth自托管二步验证器" "${gl_kjlan}97." "${color97}WireGuard组网(服务端)" "${gl_kjlan}98." "${color98}WireGuard组网(客户端)" "${gl_kjlan}99." "${color99}DSM群晖虚拟机" "${gl_kjlan}100." "${color100}Syncthing点对点文件同步工具"
+	  anon_items "${gl_kjlan}91." "${color91}gitea私有代码仓库" "${gl_kjlan}92." "${color92}FileBrowser文件管理器" "${gl_kjlan}93." "${color93}Dufs极简静态文件服务器" "${gl_kjlan}94." "${color94}Gopeed高速下载工具" "${gl_kjlan}96." "${color96}2FAuth自托管二步验证器" "${gl_kjlan}97." "${color97}WireGuard组网(服务端)" "${gl_kjlan}98." "${color98}WireGuard组网(客户端)" "${gl_kjlan}99." "${color99}DSM群晖虚拟机" "${gl_kjlan}100." "${color100}Syncthing点对点文件同步工具"
 	  anon_line
-	  anon_items "${gl_kjlan}101." "${color101}AI视频生成工具" "${gl_kjlan}102." "${color102}VoceChat多人在线聊天系统" "${gl_kjlan}103." "${color103}Umami网站统计工具" "${gl_kjlan}104." "${color104}Stream四层代理转发工具" "${gl_kjlan}105." "${color105}思源笔记" "${gl_kjlan}106." "${color106}Drawnix开源白板工具" "${gl_kjlan}107." "${color107}PanSou网盘搜索" "${gl_kjlan}108." "${color108}LangBot聊天机器人" "${gl_kjlan}109." "${color109}ZFile在线网盘" "${gl_kjlan}110." "${color110}Karakeep书签管理"
+	  anon_items "${gl_kjlan}101." "${color101}AI视频生成工具" "${gl_kjlan}103." "${color103}Umami网站统计工具" "${gl_kjlan}105." "${color105}思源笔记"
 	  anon_line
-	  anon_items "${gl_kjlan}111." "${color111}多格式文件转换工具" "${gl_kjlan}112." "${color112}Lucky大内网穿透工具" "${gl_kjlan}113." "${color113}Firefox浏览器" "${gl_kjlan}114." "${color114}OpenClaw机器人管理工具${gl_huang}★${gl_bai}" "${gl_kjlan}115." "${color115}Hermes机器人管理工具${gl_huang}★${gl_bai}" "${gl_kjlan}116." "${color116}DeepSeek Harness管理工具${gl_huang}★${gl_bai}" "${gl_kjlan}117." "${color117}99CDN自建CDN管理平台" "${gl_kjlan}118." "${color118}99DNS智能调度服务" "${gl_kjlan}119." "${color119}Claude Code编程助手${gl_huang}★${gl_bai}" "${gl_kjlan}120." "${color120}Codex编程助手${gl_huang}★${gl_bai}" "${gl_kjlan}121." "${color121}OpenCode编程助手${gl_huang}★${gl_bai}" "${gl_kjlan}122." "${color122}Antigravity CLI编程助手${gl_huang}★${gl_bai}" "${gl_kjlan}123." "${color123}Cursor CLI编程助手${gl_huang}★${gl_bai}"
+	  anon_items "${gl_kjlan}112." "${color112}Lucky大内网穿透工具" "${gl_kjlan}114." "${color114}OpenClaw机器人管理工具${gl_huang}★${gl_bai}" "${gl_kjlan}115." "${color115}Hermes机器人管理工具${gl_huang}★${gl_bai}" "${gl_kjlan}116." "${color116}DeepSeek Harness管理工具${gl_huang}★${gl_bai}" "${gl_kjlan}117." "${color117}99CDN自建CDN管理平台" "${gl_kjlan}118." "${color118}99DNS智能调度服务" "${gl_kjlan}119." "${color119}Claude Code编程助手${gl_huang}★${gl_bai}" "${gl_kjlan}120." "${color120}Codex编程助手${gl_huang}★${gl_bai}" "${gl_kjlan}121." "${color121}OpenCode编程助手${gl_huang}★${gl_bai}"
 	  anon_line
-	  echo -e "${gl_kjlan}第三方应用列表"
-  	  echo -e "${gl_kjlan}想要让你的应用出现在这里？查看开发者指南: ${gl_huang}https://github.com/sincalaway/anon-tool${gl_bai}"
+	  if [ -f "$HOME/.anon_market_3rd" ]; then
+	  	echo -e "${gl_kjlan}第三方应用列表${gl_bai}（输入应用名安装）"
+		  for f in "$HOME"/apps/*.conf; do
+			  [ -e "$f" ] || continue
+			  local base_name=$(basename "$f" .conf)
+			  # 获取应用描述
+			  local app_text=$(grep "app_text=" "$f" | cut -d'=' -f2 | tr -d '"' | tr -d "'")
 
-	  for f in "$HOME"/apps/*.conf; do
-		  [ -e "$f" ] || continue
-		  local base_name=$(basename "$f" .conf)
-		  # 获取应用描述
-		  local app_text=$(grep "app_text=" "$f" | cut -d'=' -f2 | tr -d '"' | tr -d "'")
-
-		  # 检查安装状态 (匹配 appno.txt 中的 ID)
-		  # 这里假设 appno.txt 中记录的是 base_name (即文件名)
-		  if echo "$app_numbers" | grep -q "^$base_name$"; then
-			  # 如果已安装：显示 base_name - 描述 [已安装] (绿色)
-			  echo -e "${gl_kjlan}$base_name${gl_bai} - ${gl_lv}$app_text [已安装]${gl_bai}"
-		  else
-			  # 如果未安装：正常显示
-			  echo -e "${gl_kjlan}$base_name${gl_bai} - $app_text"
-		  fi
-	  done
+			  # 检查安装状态 (匹配 appno.txt 中的 ID)
+			  # 这里假设 appno.txt 中记录的是 base_name (即文件名)
+			  if echo "$app_numbers" | grep -q "^$base_name$"; then
+				  # 如果已安装：显示 base_name - 描述 [已安装] (绿色)
+				  echo -e "${gl_kjlan}$base_name${gl_bai} - ${gl_lv}$app_text [已安装]${gl_bai}"
+			  else
+				  # 如果未安装：正常显示
+				  echo -e "${gl_kjlan}$base_name${gl_bai} - $app_text"
+			  fi
+		  done
+	  	anon_line
+	  fi
 
 	  # 本地自建应用：~/apps-local/*.conf，与官方同名时以官方为准
 	  local local_header_shown=0
@@ -28132,7 +28133,6 @@ while true; do
 		  local base_name=$(basename "$f" .conf)
 		  local_app_config_trusted "$base_name" || continue
 		  if [ "$local_header_shown" = 0 ]; then
-			  anon_line
 			  echo -e "${gl_kjlan}本地应用列表 ${gl_bai}(~/apps-local，未经官方审核)"
 			  local_header_shown=1
 		  fi
@@ -28147,11 +28147,10 @@ while true; do
 			  echo -e "${gl_kjlan}$base_name${gl_bai} - $app_text"
 		  fi
 	  done
-
-
-
-	  anon_line
+	  [ "$local_header_shown" = 1 ] && anon_line
+	  if [ -f "$HOME/.anon_market_3rd" ]; then _anon_3rd="隐藏"; else _anon_3rd="显示"; fi
 	  echo -e "${gl_kjlan}b.   ${gl_bai}备份全部应用数据                    ${gl_kjlan}r.   ${gl_bai}还原全部应用数据"
+	  echo -e "${gl_kjlan}t.   ${gl_bai}${_anon_3rd}第三方应用列表（50 个）"
 	  anon_line
 	  anon_items "${gl_hong}0." "返回主菜单"
 	  anon_line
@@ -28299,47 +28298,6 @@ while true; do
 
 		  ;;
 
-	  6|webtop-ubuntu)
-
-		local app_id="6"
-		local docker_name="webtop-ubuntu"
-		local docker_img="lscr.io/linuxserver/webtop:ubuntu-kde"
-		local docker_port=3006
-
-		docker_rum() {
-
-			read -e -p "${ANON_PS}设置登录用户名: " admin
-			read -e -p "${ANON_PS}设置登录用户密码: " admin_password
-			docker run -d \
-			  --name=webtop-ubuntu \
-			  --security-opt seccomp=unconfined \
-			  -e PUID=1000 \
-			  -e PGID=1000 \
-			  -e TZ=Etc/UTC \
-			  -e SUBFOLDER=/ \
-			  -e TITLE=Webtop \
-			  -e CUSTOM_USER=${admin} \
-			  -e PASSWORD=${admin_password} \
-			  -p ${docker_port}:3000 \
-			  -v /home/docker/webtop/data:/config \
-			  -v /var/run/docker.sock:/var/run/docker.sock \
-			  --shm-size="1gb" \
-			  --restart=always \
-			  lscr.io/linuxserver/webtop:ubuntu-kde
-
-
-		}
-
-
-		local docker_describe="webtop基于Ubuntu的容器。若IP无法访问，请添加域名访问。"
-		local docker_url="官网介绍: https://docs.linuxserver.io/images/docker-webtop/"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="2"
-		docker_app
-
-
-		  ;;
 	  7|nezha)
 		clear
 		send_stats "搭建哪吒"
@@ -28420,213 +28378,10 @@ while true; do
 
 		  ;;
 
-	  9|mail)
-		send_stats "搭建邮局"
-		clear
-		install telnet
-		local app_id="9"
-		local docker_name=“mailserver”
-		while true; do
-			check_docker_app
-			check_docker_image_update $docker_name
-
-			clear
-			anon_title "邮局服务 $check_docker $update_status"
-			echo "poste.io 是一个开源的邮件服务器解决方案，"
-			echo "视频介绍: https://www.bilibili.com/video/BV1wv421C71t?t=0.1"
-
-			echo ""
-			echo "端口检测"
-			port=25
-			timeout=3
-			if echo "quit" | timeout $timeout telnet smtp.qq.com $port | grep 'Connected'; then
-			  echo -e "${gl_lv}端口 $port 当前可用${gl_bai}"
-			else
-			  echo -e "${gl_hong}端口 $port 当前不可用${gl_bai}"
-			fi
-			echo ""
-
-			if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -q "$docker_name"; then
-				yuming=$(cat /home/docker/mail.txt)
-				echo "访问地址: "
-				echo "https://$yuming"
-			fi
-
-			anon_line
-			ANON_MCOLS=0; anon_items "${gl_kjlan}1." "安装" "${gl_kjlan}2." "更新" "${gl_kjlan}3." "卸载"
-			anon_line
-			anon_items "${gl_hong}0." "返回上一级选单"
-			anon_line
-			read -e -p "${ANON_PS}输入你的选择: " choice
-
-			case $choice in
-				1)
-					setup_docker_dir
-					check_disk_space 2 /home/docker
-					read -e -p "${ANON_PS}请设置邮箱域名 例如 mail.yuming.com : " yuming
-					mkdir -p /home/docker
-					echo "$yuming" > /home/docker/mail.txt
-					anon_line
-					ip_address
-					echo "先解析这些DNS记录"
-					echo "A           mail            $ipv4_address"
-					echo "CNAME       imap            $yuming"
-					echo "CNAME       pop             $yuming"
-					echo "CNAME       smtp            $yuming"
-					echo "MX          @               $yuming"
-					echo "TXT         @               v=spf1 mx ~all"
-					echo "TXT         ?               ?"
-					echo ""
-					anon_line
-					echo "按任意键继续..."
-					read -n 1 -s -r -p ""
-
-					install jq
-					install_docker
-
-					docker run \
-						--net=host \
-						-e TZ=Europe/Prague \
-						-v /home/docker/mail:/data \
-						--name "mailserver" \
-						-h "$yuming" \
-						--restart=always \
-						-d analogic/poste.io
-
-
-					add_app_id || return 1
-
-					clear
-					echo "poste.io已经安装完成"
-					anon_line
-					echo "您可以使用以下地址访问poste.io:"
-					echo "https://$yuming"
-					echo ""
-
-					;;
-
-				2)
-					docker rm -f mailserver
-					docker rmi -f analogic/poste.i
-					yuming=$(cat /home/docker/mail.txt)
-					docker run \
-						--net=host \
-						-e TZ=Europe/Prague \
-						-v /home/docker/mail:/data \
-						--name "mailserver" \
-						-h "$yuming" \
-						--restart=always \
-						-d analogic/poste.i
-
-
-					add_app_id || return 1
-
-					clear
-					echo "poste.io已经安装完成"
-					anon_line
-					echo "您可以使用以下地址访问poste.io:"
-					echo "https://$yuming"
-					echo ""
-					;;
-				3)
-					docker rm -f mailserver
-					docker rmi -f analogic/poste.io
-					rm /home/docker/mail.txt
-					rm -rf /home/docker/mail
-
-					remove_app_id || return 1
-					echo "应用已卸载"
-					;;
-
-				*)
-					break
-					;;
-
-			esac
-			break_end
-		done
-
-		  ;;
-
-	  10|rocketchat)
-
-		local app_id="10"
-		local app_name="Rocket.Chat聊天系统"
-		local app_text="Rocket.Chat 是一个开源的团队通讯平台，支持实时聊天、音视频通话、文件共享等多种功能，"
-		local app_url="官方介绍: https://www.rocket.chat/"
-		local docker_name="rocketchat"
-		local docker_port="3897"
-		local app_size="2"
-
-		docker_app_install() {
-			docker run --name db -d --restart=always \
-				-v /home/docker/mongo/dump:/dump \
-				mongo:latest --replSet rs5 --oplogSize 256
-			sleep 1
-			docker exec db mongosh --eval "printjson(rs.initiate())"
-			sleep 5
-			docker run --name rocketchat --restart=always -p ${docker_port}:3000 --link db --env ROOT_URL=http://localhost --env MONGO_OPLOG_URL=mongodb://db:27017/rs5 -d rocket.chat
-
-			clear
-			ip_address
-			echo "已经安装完成"
-			check_docker_app_ip
-		}
-
-		docker_app_update() {
-			docker rm -f rocketchat
-			docker rmi -f rocket.chat:latest
-			docker run --name rocketchat --restart=always -p ${docker_port}:3000 --link db --env ROOT_URL=http://localhost --env MONGO_OPLOG_URL=mongodb://db:27017/rs5 -d rocket.chat
-			clear
-			ip_address
-			echo "rocket.chat已经安装完成"
-			check_docker_app_ip
-		}
-
-		docker_app_uninstall() {
-			docker rm -f rocketchat
-			docker rmi -f rocket.chat
-			docker rm -f db
-			docker rmi -f mongo:latest
-			rm -rf /home/docker/mongo
-			echo "应用已卸载"
-		}
-
-		docker_app_plus
-		  ;;
 
 
 
-	  11|zentao)
-		local app_id="11"
-		local docker_name="zentao-server"
-		local docker_img="idoop/zentao:latest"
-		local docker_port=82
 
-
-		docker_rum() {
-
-
-			docker run -d -p ${docker_port}:80 \
-			  -e ADMINER_USER="root" -e ADMINER_PASSWD="password" \
-			  -e BIND_ADDRESS="false" \
-			  -v /home/docker/zentao-server/:/opt/zbox/ \
-			  --add-host smtp.exmail.qq.com:163.177.90.125 \
-			  --name zentao-server \
-			  --restart=always \
-			  idoop/zentao:latest
-
-
-		}
-
-		local docker_describe="禅道是通用的项目管理软件"
-		local docker_url="官网介绍: https://www.zentao.net/"
-		local docker_use="echo \"初始用户名: admin\""
-		local docker_passwd="echo \"初始密码: 123456\""
-		local app_size="2"
-		docker_app
-
-		  ;;
 
 	  12|qinglong)
 		local app_id="12"
@@ -28693,33 +28448,6 @@ while true; do
 		docker_app_plus
 		  ;;
 
-	  14|easyimage)
-		local app_id="14"
-		local docker_name="easyimage"
-		local docker_img="ddsderek/easyimage:latest"
-		local docker_port=8014
-		docker_rum() {
-
-			docker run -d \
-			  --name easyimage \
-			  -p ${docker_port}:80 \
-			  -e TZ=Asia/Shanghai \
-			  -e PUID=1000 \
-			  -e PGID=1000 \
-			  -v /home/docker/easyimage/config:/app/web/config \
-			  -v /home/docker/easyimage/i:/app/web/i \
-			  --restart=always \
-			  ddsderek/easyimage:latest
-
-		}
-
-		local docker_describe="简单图床是一个简单的图床程序"
-		local docker_url="官网介绍: ${gh_proxy}github.com/icret/EasyImages2.0"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-		  ;;
 
 	  15|emby)
 		local app_id="15"
@@ -28803,33 +28531,6 @@ while true; do
 		  ;;
 
 
-	  18|onlyoffice)
-
-		local app_id="18"
-		local docker_name="onlyoffice"
-		local docker_img="onlyoffice/documentserver"
-		local docker_port=8018
-
-		docker_rum() {
-
-			docker run -d -p ${docker_port}:80 \
-				--restart=always \
-				--name onlyoffice \
-				-v /home/docker/onlyoffice/DocumentServer/logs:/var/log/onlyoffice  \
-				-v /home/docker/onlyoffice/DocumentServer/data:/var/www/onlyoffice/Data  \
-				 onlyoffice/documentserver
-
-
-		}
-
-		local docker_describe="onlyoffice是一款开源的在线office工具，太强大了！"
-		local docker_url="官网介绍: https://www.onlyoffice.com/"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="2"
-		docker_app
-
-		  ;;
 
 	  19|safeline)
 		send_stats "搭建雷池"
@@ -29060,25 +28761,6 @@ while true; do
 		docker_app
 		  ;;
 
-	  26|qd)
-		local app_id="26"
-		local docker_name="qd"
-		local docker_img="qdtoday/qd:latest"
-		local docker_port=8026
-
-		docker_rum() {
-
-			docker run -d --name qd -p ${docker_port}:80 -v /home/docker/qd/config:/usr/src/app/config qdtoday/qd
-
-		}
-
-		local docker_describe="QD-Today是一个HTTP请求定时任务自动执行框架"
-		local docker_url="官网介绍: https://qd-today.github.io/qd/zh_CN/"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-		  ;;
 
 	  27|dockge)
 		local app_id="27"
@@ -29100,25 +28782,6 @@ while true; do
 		docker_app
 		  ;;
 
-	  28|speedtest)
-		local app_id="28"
-		local docker_name="speedtest"
-		local docker_img="ghcr.io/librespeed/speedtest"
-		local docker_port=8028
-
-		docker_rum() {
-
-			docker run -d -p ${docker_port}:8080 --name speedtest --restart=always ghcr.io/librespeed/speedtest
-
-		}
-
-		local docker_describe="librespeed是用Javascript实现的轻量级速度测试工具，即开即用"
-		local docker_url="官网介绍: ${gh_proxy}github.com/librespeed/speedtest"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-		  ;;
 
 	  29|searxng)
 		local app_id="29"
@@ -29145,37 +28808,6 @@ while true; do
 		docker_app
 		  ;;
 
-	  30|photoprism)
-		local app_id="30"
-		local docker_name="photoprism"
-		local docker_img="photoprism/photoprism:latest"
-		local docker_port=8030
-		local rootpasswd=$(< /dev/urandom tr -dc _A-Z-a-z-0-9 | head -c16)
-
-		docker_rum() {
-
-			docker run -d \
-				--name photoprism \
-				--restart=always \
-				--security-opt seccomp=unconfined \
-				--security-opt apparmor=unconfined \
-				-p ${docker_port}:2342 \
-				-e PHOTOPRISM_UPLOAD_NSFW="true" \
-				-e PHOTOPRISM_ADMIN_PASSWORD="$rootpasswd" \
-				-v /home/docker/photoprism/storage:/photoprism/storage \
-				-v /home/docker/photoprism/Pictures:/photoprism/originals \
-				photoprism/photoprism
-
-		}
-
-
-		local docker_describe="photoprism非常强大的私有相册系统"
-		local docker_url="官网介绍: https://www.photoprism.app/"
-		local docker_use="echo \"账号: admin  密码: $rootpasswd\""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-		  ;;
 
 
 	  31|s-pdf)
@@ -29251,56 +28883,8 @@ while true; do
 		docker_app
 		  ;;
 
-	  34|pingvin-share)
-		local app_id="34"
-		local docker_name="pingvin-share"
-		local docker_img="stonith404/pingvin-share"
-		local docker_port=8034
-
-		docker_rum() {
-
-			docker run -d \
-				--name pingvin-share \
-				--restart=always \
-				-p ${docker_port}:3000 \
-				-v /home/docker/pingvin-share/data:/opt/app/backend/data \
-				stonith404/pingvin-share
-		}
-
-		local docker_describe="Pingvin Share 是一个可自建的文件分享平台，是 WeTransfer 的一个替代品"
-		local docker_url="官网介绍: ${gh_proxy}github.com/stonith404/pingvin-share"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-		  ;;
 
 
-	  35|moments)
-		local app_id="35"
-		local docker_name="moments"
-		local docker_img="kingwrcy/moments:latest"
-		local docker_port=8035
-
-		docker_rum() {
-
-			docker run -d --restart=always \
-				-p ${docker_port}:3000 \
-				-v /home/docker/moments/data:/app/data \
-				-v /etc/localtime:/etc/localtime:ro \
-				-v /etc/timezone:/etc/timezone:ro \
-				--name moments \
-				kingwrcy/moments:latest
-		}
-
-
-		local docker_describe="极简朋友圈，高仿微信朋友圈，记录你的美好生活"
-		local docker_url="官网介绍: ${gh_proxy}github.com/kingwrcy/moments?tab=readme-ov-file"
-		local docker_use="echo \"账号: admin  密码: a123456\""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-		  ;;
 
 
 
@@ -29347,110 +28931,11 @@ while true; do
 		docker_app
 		  ;;
 
-	  38|xiaoya)
-		send_stats "小雅全家桶"
-		clear
-		install_docker
-		check_disk_space 1
-		bash -c "$(curl --insecure -fsSL https://ddsrem.com/xiaoya_install.sh)"
-		  ;;
-
-	  39|bililive)
-
-		if [ ! -d /home/docker/bililive-go/ ]; then
-			mkdir -p /home/docker/bililive-go/ > /dev/null 2>&1
-			wget -O /home/docker/bililive-go/config.yml ${gh_proxy}raw.githubusercontent.com/hr3lxphr6j/bililive-go/master/config.yml > /dev/null 2>&1
-		fi
-
-		local app_id="39"
-		local docker_name="bililive-go"
-		local docker_img="chigusa/bililive-go"
-		local docker_port=8039
-
-		docker_rum() {
-
-			docker run --restart=always --name bililive-go -v /home/docker/bililive-go/config.yml:/etc/bililive-go/config.yml -v /home/docker/bililive-go/Videos:/srv/bililive -p ${docker_port}:8080 -d chigusa/bililive-go
-
-		}
-
-		local docker_describe="Bililive-go是一个支持多种直播平台的直播录制工具"
-		local docker_url="官网介绍: ${gh_proxy}github.com/hr3lxphr6j/bililive-go"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-		  ;;
-
-	  40|webssh)
-		local app_id="40"
-		local docker_name="webssh"
-		local docker_img="jrohy/webssh"
-		local docker_port=8040
-		docker_rum() {
-			docker run -d -p ${docker_port}:5032 --restart=always --name webssh -e TZ=Asia/Shanghai jrohy/webssh
-		}
-
-		local docker_describe="简易在线ssh连接工具和sftp工具"
-		local docker_url="官网介绍: ${gh_proxy}github.com/Jrohy/webssh"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-		  ;;
-
-	  41|haozi|acepanel)
-
-		local app_id="41"
-		local lujing="[ -d "/www/server/panel" ]"
-		local panelname="AcePanel 原耗子面板"
-		local panelurl="官方地址: ${gh_proxy}github.com/acepanel/panel"
-
-		panel_app_install() {
-			cd ~
-			bash <(curl -sSLm 10 https://dl.acepanel.net/helper.sh)
-		}
-
-		panel_app_manage() {
-			acepanel help
-		}
-
-		panel_app_uninstall() {
-			cd ~
-			bash <(curl -sSLm 10 https://dl.acepanel.net/helper.sh)
-
-		}
-
-		install_panel
-
-		  ;;
 
 
-	  42|nexterm)
-		local app_id="42"
-		local docker_name="nexterm"
-		local docker_img="germannewsmaker/nexterm:latest"
-		local docker_port=8042
 
-		docker_rum() {
 
-			ENCRYPTION_KEY=$(openssl rand -hex 32)
-			docker run -d \
-			  --name nexterm \
-			  -e ENCRYPTION_KEY=${ENCRYPTION_KEY} \
-			  -p ${docker_port}:6989 \
-			  -v /home/docker/nexterm:/app/data \
-			  --restart=always \
-			  germannewsmaker/nexterm:latest
 
-		}
-
-		local docker_describe="nexterm是一款强大的在线SSH/VNC/RDP连接工具。"
-		local docker_url="官网介绍: ${gh_proxy}github.com/gnmyt/Nexterm"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-		  ;;
 
 	  43|hbbs)
 		local app_id="43"
@@ -29539,123 +29024,10 @@ while true; do
 		docker_app
 		  ;;
 
-	  47|prometheus|grafana)
-
-		local app_id="47"
-		local app_name="普罗米修斯监控"
-		local app_text="Prometheus+Grafana企业级监控系统"
-		local app_url="官网介绍: https://prometheus.io"
-		local docker_name="grafana"
-		local docker_port="8047"
-		local app_size="2"
-
-		docker_app_install() {
-			prometheus_install
-			clear
-			ip_address
-			echo "已经安装完成"
-			check_docker_app_ip
-			echo "初始用户名密码均为: admin"
-		}
-
-		docker_app_update() {
-			docker rm -f node-exporter prometheus grafana
-			docker rmi -f prom/node-exporter
-			docker rmi -f prom/prometheus:latest
-			docker rmi -f grafana/grafana:latest
-			docker_app_install
-		}
-
-		docker_app_uninstall() {
-			docker rm -f node-exporter prometheus grafana
-			docker rmi -f prom/node-exporter
-			docker rmi -f prom/prometheus:latest
-			docker rmi -f grafana/grafana:latest
-
-			rm -rf /home/docker/monitoring
-			echo "应用已卸载"
-		}
-
-		docker_app_plus
-		  ;;
-
-	  48|node-exporter)
-		local app_id="48"
-		local docker_name="node-exporter"
-		local docker_img="prom/node-exporter"
-		local docker_port=8048
-
-		docker_rum() {
-
-			docker run -d \
-				--name=node-exporter \
-				-p ${docker_port}:9100 \
-				--restart=always \
-				prom/node-exporter
 
 
-		}
-
-		local docker_describe="这是一个普罗米修斯的主机数据采集组件，请部署在被监控主机上。"
-		local docker_url="官网介绍: ${gh_https_url}github.com/prometheus/node_exporter"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-		  ;;
-
-	  49|cadvisor)
-		local app_id="49"
-		local docker_name="cadvisor"
-		local docker_img="gcr.io/cadvisor/cadvisor:latest"
-		local docker_port=8049
-
-		docker_rum() {
-
-			docker run -d \
-				--name=cadvisor \
-				--restart=always \
-				-p ${docker_port}:8080 \
-				--volume=/:/rootfs:ro \
-				--volume=/var/run:/var/run:rw \
-				--volume=/sys:/sys:ro \
-				--volume=/var/lib/docker/:/var/lib/docker:ro \
-				gcr.io/cadvisor/cadvisor:latest \
-				-housekeeping_interval=10s \
-				-docker_only=true
-
-		}
-
-		local docker_describe="这是一个普罗米修斯的容器数据采集组件，请部署在被监控主机上。"
-		local docker_url="官网介绍: ${gh_https_url}github.com/google/cadvisor"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-		  ;;
 
 
-	  50|changedetection)
-		local app_id="50"
-		local docker_name="changedetection"
-		local docker_img="dgtlmoon/changedetection.io:latest"
-		local docker_port=8050
-
-		docker_rum() {
-
-			docker run -d --restart=always -p ${docker_port}:5000 \
-				-v /home/docker/datastore:/datastore \
-				--name changedetection dgtlmoon/changedetection.io:latest
-
-		}
-
-		local docker_describe="这是一款网站变化检测、补货监控和通知的小工具"
-		local docker_url="官网介绍: ${gh_https_url}github.com/dgtlmoon/changedetection.io"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-		  ;;
 
 
 	  51|pve)
@@ -29710,28 +29082,6 @@ while true; do
 		docker_app
 		  ;;
 
-	  54|amh)
-
-		local app_id="54"
-		local lujing="[ -d "/www/server/panel" ]"
-		local panelname="AMH面板"
-		local panelurl="官方地址: https://amh.sh/index.htm?amh"
-
-		panel_app_install() {
-			cd ~
-			wget https://dl.amh.sh/amh.sh && bash amh.sh
-		}
-
-		panel_app_manage() {
-			panel_app_install
-		}
-
-		panel_app_uninstall() {
-			panel_app_install
-		}
-
-		install_panel
-		  ;;
 
 
 	  55|frps)
@@ -29934,29 +29284,6 @@ while true; do
 		docker_app_plus
 		  ;;
 
-	  61|libretranslate)
-		local app_id="61"
-		local docker_name="libretranslate"
-		local docker_img="libretranslate/libretranslate:latest"
-		local docker_port=8061
-
-		docker_rum() {
-
-			docker run -d \
-				-p ${docker_port}:5000 \
-				--name libretranslate \
-				libretranslate/libretranslate \
-				--load-only ko,zt,zh,en,ja,pt,es,fr,de,ru
-
-		}
-
-		local docker_describe="免费开源机器翻译 API，完全自托管，它的翻译引擎由开源Argos Translate库提供支持。"
-		local docker_url="官网介绍: ${gh_https_url}github.com/LibreTranslate/LibreTranslate"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="5"
-		docker_app
-		  ;;
 
 
 
@@ -30245,117 +29572,11 @@ while true; do
 
 
 
-	  73|libretv)
-
-		local app_id="73"
-		local docker_name="libretv"
-		local docker_img="bestzwei/libretv:latest"
-		local docker_port=8073
-
-		docker_rum() {
-
-			read -e -p "${ANON_PS}设置LibreTV的登录密码: " app_passwd
-
-			docker run -d \
-			  --name libretv \
-			  --restart=always \
-			  -p ${docker_port}:8080 \
-			  -e PASSWORD=${app_passwd} \
-			  bestzwei/libretv:latest
-
-		}
-
-		local docker_describe="免费在线视频搜索与观看平台"
-		local docker_url="官网介绍: ${gh_https_url}github.com/LibreSpark/LibreTV"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-
-		  ;;
 
 
 
-	  74|moontv)
-
-		local app_id="74"
-
-		local app_name="moontv私有影视"
-		local app_text="免费在线视频搜索与观看平台"
-		local app_url="视频介绍: ${gh_https_url}github.com/MoonTechLab/LunaTV"
-		local docker_name="moontv-core"
-		local docker_port="8074"
-		local app_size="2"
-
-		docker_app_install() {
-			read -e -p "${ANON_PS}设置登录用户名: " admin
-			read -e -p "${ANON_PS}设置登录用户密码: " admin_password
-			read -e -p "${ANON_PS}输入授权码: " shouquanma
 
 
-			mkdir -p /home/docker/moontv
-			mkdir -p /home/docker/moontv/config
-			mkdir -p /home/docker/moontv/data
-			cd /home/docker/moontv
-
-			curl -o /home/docker/moontv/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/kejilion/docker/d66094a1d4d8bc7c5687ea313e76146c3ea9dc9c/moontv-docker-compose.yml
-			sed -i "s/3000:3000/${docker_port}:3000/g" /home/docker/moontv/docker-compose.yml
-			sed -i "s|admin_password|${admin_password}|g" /home/docker/moontv/docker-compose.yml
-			sed -i "s|admin|${admin}|g" /home/docker/moontv/docker-compose.yml
-			sed -i "s|shouquanma|${shouquanma}|g" /home/docker/moontv/docker-compose.yml
-			cd /home/docker/moontv/
-			docker compose up -d
-			clear
-			echo "已经安装完成"
-			check_docker_app_ip
-		}
-
-
-		docker_app_update() {
-			cd /home/docker/moontv/ && docker compose down --rmi all
-			cd /home/docker/moontv/ && docker compose up -d
-		}
-
-
-		docker_app_uninstall() {
-			cd /home/docker/moontv/ && docker compose down --rmi all
-			rm -rf /home/docker/moontv
-			echo "应用已卸载"
-		}
-
-		docker_app_plus
-
-		  ;;
-
-
-	  75|melody)
-
-		local app_id="75"
-		local docker_name="melody"
-		local docker_img="foamzou/melody:latest"
-		local docker_port=8075
-
-		docker_rum() {
-
-			docker run -d \
-			  --name melody \
-			  --restart=always \
-			  -p ${docker_port}:5566 \
-			  -v /home/docker/melody/.profile:/app/backend/.profile \
-			  foamzou/melody:latest
-
-
-		}
-
-		local docker_describe="你的音乐精灵，旨在帮助你更好地管理音乐。"
-		local docker_url="官网介绍: ${gh_https_url}github.com/foamzou/melody"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-
-
-		  ;;
 
 
 
@@ -30368,31 +29589,6 @@ while true; do
 		continue
 		  ;;
 
-	  78|PandaWiki)
-
-		local app_id="78"
-		local app_name="PandaWiki"
-		local app_text="PandaWiki是一款AI大模型驱动的开源智能文档管理系统，强烈建议不要自定义端口部署。"
-		local app_url="官方介绍: ${gh_https_url}github.com/chaitin/PandaWiki"
-		local docker_name="panda-wiki-nginx"
-		local docker_port="2443"
-		local app_size="2"
-
-		docker_app_install() {
-			bash -c "$(curl -fsSLk https://release.baizhi.cloud/panda-wiki/manager.sh)"
-		}
-
-		docker_app_update() {
-			docker_app_install
-		}
-
-
-		docker_app_uninstall() {
-			docker_app_install
-		}
-
-		docker_app_plus
-		  ;;
 
 
 
@@ -30498,67 +29694,6 @@ while true; do
 
 
 
-	  81|jitsi)
-		  local app_id="81"
-		  local app_name="JitsiMeet视频会议"
-		  local app_text="一个开源的安全视频会议解决方案，支持多人在线会议、屏幕共享与加密通信。"
-		  local app_url="官方网站: https://jitsi.org/"
-		  local docker_name="jitsi"
-		  local docker_app_service="jitsi-web-1"
-		  local docker_port="8081"
-		  local app_size="3"
-
-		  docker_app_install() {
-
-			  add_yuming
-			  mkdir -p /home/docker/jitsi && cd /home/docker/jitsi
-			  rm -rf docker-jitsi-meet-* jitsi.zip
-			  local jitsi_zip_url=$(wget -q -O - https://api.github.com/repos/jitsi/docker-jitsi-meet/releases/latest | grep -m1 '"zipball_url"' | cut -d\" -f4)
-			  if [ -z "$jitsi_zip_url" ]; then
-				  echo "Failed to get Jitsi Meet latest download URL"
-				  return 1
-			  fi
-			  wget -O jitsi.zip "$jitsi_zip_url"
-			  unzip -q jitsi.zip
-			  cd "$(find . -maxdepth 1 -type d -name '*docker-jitsi-meet*' | head -n 1)"
-			  cp env.example .env
-			  ./gen-passwords.sh
-			  mkdir -p /home/docker/jitsi/config/{web,transcripts,prosody/config,prosody/prosody-plugins-custom,jicofo,jvb,jigasi,jibri}
-			  sed -i "s|^CONFIG=.*|CONFIG=/home/docker/jitsi/config|" .env
-			  grep -q '^COMPOSE_PROJECT_NAME=' .env && sed -i "s|^COMPOSE_PROJECT_NAME=.*|COMPOSE_PROJECT_NAME=jitsi|" .env || echo "COMPOSE_PROJECT_NAME=jitsi" >> .env
-			  sed -i "s|^HTTP_PORT=.*|HTTP_PORT=${docker_port}|" .env
-			  sed -i "s|^#\?PUBLIC_URL=.*|PUBLIC_URL=https://$yuming|" .env
-			  grep -q '^PUBLIC_URL=' .env || echo "PUBLIC_URL=https://$yuming" >> .env
-			  grep -q '^DISABLE_HTTPS=' .env && sed -i "s|^DISABLE_HTTPS=.*|DISABLE_HTTPS=1|" .env || echo "DISABLE_HTTPS=1" >> .env
-			  grep -q '^ENABLE_HTTP_REDIRECT=' .env && sed -i "s|^ENABLE_HTTP_REDIRECT=.*|ENABLE_HTTP_REDIRECT=0|" .env || echo "ENABLE_HTTP_REDIRECT=0" >> .env
-			  sed -i "/'\${HTTPS_PORT}:443'/d" docker-compose.yml
-			  docker compose up -d
-			  local jitsi_web_container=$(docker compose ps -q web)
-
-			  ldnmp_Proxy ${yuming} 127.0.0.1 ${docker_port}
-			  [ -n "$jitsi_web_container" ] && block_container_port "$jitsi_web_container" "$ipv4_address"
-
-		  }
-
-		  docker_app_update() {
-			  cd /home/docker/jitsi
-			  cd "$(find . -maxdepth 1 -type d -name '*docker-jitsi-meet*' | head -n 1)"
-			  docker compose pull
-			  docker compose up -d
-
-		  }
-
-		  docker_app_uninstall() {
-			  cd /home/docker/jitsi
-			  cd "$(find . -maxdepth 1 -type d -name '*docker-jitsi-meet*' | head -n 1)"
-			  docker compose down --rmi all
-			  rm -rf /home/docker/jitsi
-			  echo "应用已卸载"
-		  }
-
-		  docker_app_plus
-
-		  ;;
 
 
 
@@ -30732,62 +29867,8 @@ while true; do
 		  ;;
 
 
-	  87|synctv)
-
-		local app_id="87"
-		local docker_name="synctv"
-		local docker_img="synctvorg/synctv"
-		local docker_port=8087
-
-		docker_rum() {
-
-			docker run -d \
-				--name synctv \
-				-v /home/docker/synctv:/root/.synctv \
-				-p ${docker_port}:8080 \
-				--restart=always \
-				synctvorg/synctv
-
-		}
-
-		local docker_describe="远程一起观看电影和直播的程序。它提供了同步观影、直播、聊天等功能"
-		local docker_url="官网介绍: ${gh_https_url}github.com/synctv-org/synctv"
-		local docker_use="echo \"初始账号和密码: root  登陆后请及时修改登录密码\""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-
-		  ;;
 
 
-	  88|owncast)
-
-		local app_id="88"
-		local docker_name="owncast"
-		local docker_img="owncast/owncast:latest"
-		local docker_port=8088
-
-		docker_rum() {
-
-			docker run -d \
-				--name owncast \
-				-p ${docker_port}:8080 \
-				-p 1935:1935 \
-				-v /home/docker/owncast/data:/app/data \
-				--restart=always \
-				owncast/owncast:latest
-
-
-		}
-
-		local docker_describe="开源、免费的自建直播平台"
-		local docker_url="官网介绍: https://owncast.online"
-		local docker_use="echo \"访问地址后面带 /admin 访问管理员页面\""
-		local docker_passwd="echo \"初始账号: admin  初始密码: abc123  登陆后请及时修改登录密码\""
-		local app_size="1"
-		docker_app
-
-		  ;;
 
 
 
@@ -30821,58 +29902,6 @@ while true; do
 
 
 
-	  90|matrix)
-
-		local app_id="90"
-		local docker_name="matrix"
-		local docker_img="matrixdotorg/synapse:latest"
-		local docker_port=8090
-
-		docker_rum() {
-
-			add_yuming
-
-			if [ ! -d /home/docker/matrix/data ]; then
-				docker run --rm \
-				  -v /home/docker/matrix/data:/data \
-				  -e SYNAPSE_SERVER_NAME=${yuming} \
-				  -e SYNAPSE_REPORT_STATS=yes \
-				  --name matrix \
-				  matrixdotorg/synapse:latest generate
-			fi
-
-			docker run -d \
-			  --name matrix \
-			  -v /home/docker/matrix/data:/data \
-			  -p ${docker_port}:8008 \
-			  --restart=always \
-			  matrixdotorg/synapse:latest
-
-			echo "创建初始用户或管理员。请设置以下内容用户名和密码以及是否为管理员。"
-			docker exec -it matrix register_new_matrix_user \
-			  http://localhost:8008 \
-			  -c /data/homeserver.yaml
-
-			sed -i '/^enable_registration:/d' /home/docker/matrix/data/homeserver.yaml
-			sed -i '/^# vim:ft=yaml/i enable_registration: true' /home/docker/matrix/data/homeserver.yaml
-			sed -i '/^enable_registration_without_verification:/d' /home/docker/matrix/data/homeserver.yaml
-			sed -i '/^# vim:ft=yaml/i enable_registration_without_verification: true' /home/docker/matrix/data/homeserver.yaml
-
-			docker restart matrix
-
-			ldnmp_Proxy ${yuming} 127.0.0.1 ${docker_port}
-			block_container_port "$docker_name" "$ipv4_address" || return 1
-
-		}
-
-		local docker_describe="Matrix是一个去中心化的聊天协议"
-		local docker_url="官网介绍: https://matrix.org/"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-
-		  ;;
 
 
 
@@ -31032,51 +30061,6 @@ while true; do
 
 
 
-	  95|paperless)
-
-		local app_id="95"
-
-		local app_name="paperless文档管理平台"
-		local app_text="开源的电子文档管理系统，它的主要用途是把你的纸质文件数字化并管理起来。"
-		local app_url="视频介绍: https://docs.paperless-ngx.com/"
-		local docker_name="paperless-webserver-1"
-		local docker_port="8095"
-		local app_size="2"
-
-		docker_app_install() {
-
-			mkdir -p /home/docker/paperless
-			mkdir -p /home/docker/paperless/export
-			mkdir -p /home/docker/paperless/consume
-			cd /home/docker/paperless
-
-			curl -o /home/docker/paperless/docker-compose.yml ${gh_proxy}raw.githubusercontent.com/paperless-ngx/paperless-ngx/refs/heads/main/docker/compose/docker-compose.postgres-tika.yml
-			curl -o /home/docker/paperless/docker-compose.env ${gh_proxy}raw.githubusercontent.com/paperless-ngx/paperless-ngx/refs/heads/main/docker/compose/.env
-
-			sed -i "s/8000:8000/${docker_port}:8000/g" /home/docker/paperless/docker-compose.yml
-			cd /home/docker/paperless
-			docker compose up -d
-			clear
-			echo "已经安装完成"
-			check_docker_app_ip
-		}
-
-
-		docker_app_update() {
-			cd /home/docker/paperless/ && docker compose down --rmi all
-			docker_app_install
-		}
-
-
-		docker_app_uninstall() {
-			cd /home/docker/paperless/ && docker compose down --rmi all
-			rm -rf /home/docker/paperless
-			echo "应用已卸载"
-		}
-
-		docker_app_plus
-
-		  ;;
 
 
 
@@ -31438,31 +30422,6 @@ while true; do
 
 
 
-	  102|vocechat)
-
-		local app_id="102"
-		local docker_name="vocechat-server"
-		local docker_img="privoce/vocechat-server:latest"
-		local docker_port=8102
-
-		docker_rum() {
-
-			docker run -d --restart=always \
-			  -p ${docker_port}:3000 \
-			  --name vocechat-server \
-			  -v /home/docker/vocechat/data:/home/vocechat-server/data \
-			  privoce/vocechat-server:latest
-
-		}
-
-		local docker_describe="是一款支持独立部署的个人云社交媒体聊天服务"
-		local docker_url="官网介绍: ${gh_https_url}github.com/Privoce/vocechat-web"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-
-		  ;;
 
 
 	  103|umami)
@@ -31505,9 +30464,6 @@ while true; do
 
 		  ;;
 
-	  104|nginx-stream)
-		stream_panel
-		  ;;
 
 
 	  105|siyuan)
@@ -31544,204 +30500,19 @@ while true; do
 		  ;;
 
 
-	  106|drawnix)
-
-		local app_id="106"
-		local docker_name="drawnix"
-		local docker_img="pubuzhixing/drawnix"
-		local docker_port=8106
-
-		docker_rum() {
-
-			docker run -d \
-			   --restart=always  \
-			   --name drawnix \
-			   -p ${docker_port}:80 \
-			  pubuzhixing/drawnix
-
-		}
-
-		local docker_describe="是一款强大的开源白板工具，集成思维导图、流程图等。"
-		local docker_url="官网介绍: ${gh_https_url}github.com/plait-board/drawnix"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-
-		  ;;
-
-
-	  107|pansou)
-
-		local app_id="107"
-		local docker_name="pansou"
-		local docker_img="ghcr.io/fish2018/pansou-web"
-		local docker_port=8107
-
-		docker_rum() {
-
-			docker run -d \
-			  --name pansou \
-			  --restart=always \
-			  -p ${docker_port}:80 \
-			  -v /home/docker/pansou/data:/app/data \
-			  -v /home/docker/pansou/logs:/app/logs \
-			  -e ENABLED_PLUGINS="hunhepan,jikepan,panwiki,pansearch,panta,qupansou,
-susu,thepiratebay,wanou,xuexizhinan,panyq,zhizhen,labi,muou,ouge,shandian,
-duoduo,huban,cyg,erxiao,miaoso,fox4k,pianku,clmao,wuji,cldi,xiaozhang,
-libvio,leijing,xb6v,xys,ddys,hdmoli,yuhuage,u3c3,javdb,clxiong,jutoushe,
-sdso,xiaoji,xdyh,haisou,bixin,djgou,nyaa,xinjuc,aikanzy,qupanshe,xdpan,
-discourse,yunsou,ahhhhfs,nsgame,gying" \
-			  ghcr.io/fish2018/pansou-web
-
-		}
-
-		local docker_describe="PanSou是一个高性能的网盘资源搜索API服务。"
-		local docker_url="官网介绍: ${gh_https_url}github.com/fish2018/pansou"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-
-		  ;;
 
 
 
 
-	  108|langbot)
-		local app_id="108"
-		local app_name="LangBot聊天机器人"
-		local app_text="是一个开源的大语言模型原生即时通信机器人开发平台"
-		local app_url="官方网站: ${gh_https_url}github.com/langbot-app/LangBot"
-		local docker_name="langbot_plugin_runtime"
-		local docker_port="8108"
-		local app_size="1"
-
-		docker_app_install() {
-			install git
-			mkdir -p  /home/docker/ && cd /home/docker/ && git clone ${gh_proxy}github.com/langbot-app/LangBot && cd LangBot/docker
-			sed -i "s/5300:5300/${docker_port}:5300/g" /home/docker/LangBot/docker/docker-compose.yaml
-
-			docker compose up -d
-			clear
-			echo "已经安装完成"
-			check_docker_app_ip
-		}
-
-		docker_app_update() {
-			cd  /home/docker/LangBot/docker && docker compose down --rmi all
-			cd  /home/docker/LangBot/
-			git pull ${gh_proxy}github.com/langbot-app/LangBot main > /dev/null 2>&1
-			sed -i "s/5300:5300/${docker_port}:5300/g" /home/docker/LangBot/docker/docker-compose.yaml
-			cd  /home/docker/LangBot/docker/ && docker compose up -d
-		}
-
-		docker_app_uninstall() {
-			cd  /home/docker/LangBot/docker/ && docker compose down --rmi all
-			rm -rf /home/docker/LangBot
-			echo "应用已卸载"
-		}
-
-		docker_app_plus
-
-		  ;;
-
-
-	  109|zfile)
-
-		local app_id="109"
-		local docker_name="zfile"
-		local docker_img="zhaojun1998/zfile:latest"
-		local docker_port=8109
-
-		docker_rum() {
-
-
-			docker run -d --name=zfile --restart=always \
-				-p ${docker_port}:8080 \
-				-v /home/docker/zfile/db:/root/.zfile-v4/db \
-				-v /home/docker/zfile/logs:/root/.zfile-v4/logs \
-				-v /home/docker/zfile/file:/data/file \
-				-v /home/docker/zfile/application.properties:/root/.zfile-v4/application.properties \
-				zhaojun1998/zfile:latest
-
-
-		}
-
-		local docker_describe="是一个适用于个人或小团队的在线网盘程序。"
-		local docker_url="官网介绍: ${gh_https_url}github.com/zfile-dev/zfile"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-
-		  ;;
-
-
-	  110|karakeep)
-		local app_id="110"
-		local app_name="karakeep书签管理"
-		local app_text="是一款可自行托管的书签应用，带有人工智能功能，专为数据囤积者而设计。"
-		local app_url="官方网站: ${gh_https_url}github.com/karakeep-app/karakeep"
-		local docker_name="docker-web-1"
-		local docker_port="8110"
-		local app_size="1"
-
-		docker_app_install() {
-			install git
-			mkdir -p  /home/docker/ && cd /home/docker/ && git clone ${gh_proxy}github.com/karakeep-app/karakeep.git && cd karakeep/docker && cp .env.sample .env
-			sed -i "s/3000:3000/${docker_port}:3000/g" /home/docker/karakeep/docker/docker-compose.yml
-
-			docker compose up -d
-			clear
-			echo "已经安装完成"
-			check_docker_app_ip
-		}
-
-		docker_app_update() {
-			cd  /home/docker/karakeep/docker/ && docker compose down --rmi all
-			cd  /home/docker/karakeep/
-			git pull ${gh_proxy}github.com/karakeep-app/karakeep.git main > /dev/null 2>&1
-			sed -i "s/3000:3000/${docker_port}:3000/g" /home/docker/karakeep/docker/docker-compose.yml
-			cd  /home/docker/karakeep/docker/ && docker compose up -d
-		}
-
-		docker_app_uninstall() {
-			cd  /home/docker/karakeep/docker/ && docker compose down --rmi all
-			rm -rf /home/docker/karakeep
-			echo "应用已卸载"
-		}
-
-		docker_app_plus
-
-		  ;;
 
 
 
-	  111|convertx)
 
-		local app_id="111"
-		local docker_name="convertx"
-		local docker_img="ghcr.io/c4illin/convertx:latest"
-		local docker_port=8111
 
-		docker_rum() {
 
-			docker run -d --name=${docker_name} --restart=always \
-				-p ${docker_port}:3000 \
-				-v /home/docker/convertx:/app/data \
-				${docker_img}
 
-		}
 
-		local docker_describe="是一个功能强大的多格式文件转换工具（支持文档、图像、音频视频等）强烈建议添加域名访问"
-		local docker_url="项目地址: ${gh_https_url}github.com/c4illin/ConvertX"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="2"
-		docker_app
 
-		  ;;
 
 
 	  112|lucky)
@@ -31776,34 +30547,6 @@ discourse,yunsou,ahhhhfs,nsgame,gying" \
 		  ;;
 
 
-	  113|firefox)
-
-		local app_id="113"
-		local docker_name="firefox"
-		local docker_img="jlesage/firefox:latest"
-		local docker_port=8113
-
-		docker_rum() {
-
-			read -e -p "${ANON_PS}设置登录密码: " admin_password
-
-			docker run -d --name=${docker_name} --restart=always \
-				-p ${docker_port}:5800 \
-				-v /home/docker/firefox:/config:rw \
-				-e ENABLE_CJK_FONT=1 \
-				-e WEB_AUDIO=1 \
-				-e VNC_PASSWORD="${admin_password}" \
-				${docker_img}
-		}
-
-		local docker_describe="是一个运行在 Docker 中的 Firefox 浏览器，支持通过网页直接访问桌面版浏览器界面。"
-		local docker_url="项目地址: ${gh_https_url}github.com/jlesage/docker-firefox"
-		local docker_use=""
-		local docker_passwd=""
-		local app_size="1"
-		docker_app
-
-		  ;;
 
 	  114|Moltbot|ClawdBot|moltbot|clawdbot|openclaw|OpenClaw)
 	  	  moltbot_menu
@@ -31829,13 +30572,7 @@ discourse,yunsou,ahhhhfs,nsgame,gying" \
 		  run_ai_cli_manager opencode
 		  ;;
 
-	  122|antigravity-cli|agy)
-		  run_ai_cli_manager antigravity-cli
-		  ;;
 
-	  123|cursor|cursor-cli|cursor-agent)
-		  run_ai_cli_manager cursor
-		  ;;
 
 	  117|99cdn)
 
@@ -31893,6 +30630,11 @@ discourse,yunsou,ahhhhfs,nsgame,gying" \
 
 		  ;;
 
+	  t)
+		if [ -f "$HOME/.anon_market_3rd" ]; then rm -f "$HOME/.anon_market_3rd"; else touch "$HOME/.anon_market_3rd"; fi
+		sub_choice=""
+		continue
+		;;
 	  b)
 	  	clear
 	  	send_stats "全部应用备份"

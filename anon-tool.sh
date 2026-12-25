@@ -1,5 +1,5 @@
 #!/bin/bash
-sh_v="4.5.32"
+sh_v="4.5.33"
 
 
 gl_hui='\033[38;5;245m'
@@ -1940,32 +1940,31 @@ fi
 
 
 
-ip_address() {
-
 get_public_ip() {
-	curl -s https://ipinfo.io/ip && echo
+	curl -fs --max-time 3 --max-filesize 64 https://ipinfo.io/ip && echo
 }
 
 get_local_ip() {
-	ip route get 8.8.8.8 2>/dev/null | grep -oP 'src \K[^ ]+' || \
-	hostname -I 2>/dev/null | awk '{print $1}' || \
-	ifconfig 2>/dev/null | grep -E 'inet [0-9]' | grep -v '127.0.0.1' | awk '{print $2}' | head -n1
+	ip route get 8.8.8.8 2>/dev/null | grep -oP 'src \K[^ ]+' ||
+		hostname -I 2>/dev/null | awk '{print $1}' ||
+		ifconfig 2>/dev/null | grep -E 'inet [0-9]' | grep -v '127.0.0.1' | awk '{print $2}' | head -n1
 }
 
-public_ip=$(get_public_ip)
-isp_info=$(curl -s --max-time 3 http://ipinfo.io/org)
-
-
-if echo "$isp_info" | grep -Eiq 'CHINANET|mobile|unicom|telecom'; then
-  ipv4_address=$(get_local_ip)
-else
-  ipv4_address="$public_ip"
-fi
-
-
-# ipv4_address=$(curl -s https://ipinfo.io/ip && echo)
-ipv6_address=$(curl -s --max-time 1 https://v6.ipinfo.io/ip && echo)
-
+ip_address() {
+	# 三个查询并行，失败时清空结果，不沿用上次查询的地址。
+	{
+		IFS= read -r public_ip <&3 || :
+		IFS= read -r isp_info <&4 || :
+		IFS= read -r ipv6_address <&5 || :
+	} 3< <(get_public_ip) \
+	  4< <(curl -fs --max-time 3 --max-filesize 1024 https://ipinfo.io/org) \
+	  5< <(curl -fs --max-time 1 --max-filesize 64 https://v6.ipinfo.io/ip)
+	[[ $public_ip =~ ^[0-9a-fA-F:.]+$ ]] || public_ip=""
+	[[ $ipv6_address =~ ^[0-9a-fA-F:]+$ ]] || ipv6_address=""
+	ipv4_address="$public_ip"
+	if [[ ${isp_info,,} =~ chinanet|mobile|unicom|telecom ]]; then
+		ipv4_address=$(get_local_ip)
+	fi
 }
 
 
@@ -2198,7 +2197,7 @@ check_port() {
 
 install_add_docker_cn() {
 
-local country=$(curl -s ipinfo.io/country)
+local country=$(curl -fs --max-time 5 --max-filesize 64 https://ipinfo.io/country)
 if [ "$country" = "CN" ]; then
 	cat > /etc/docker/daemon.json << EOF
 {
@@ -2236,7 +2235,7 @@ restart docker
 
 linuxmirrors_install_docker() {
 
-local country=$(curl -s ipinfo.io/country)
+local country=$(curl -fs --max-time 5 --max-filesize 64 https://ipinfo.io/country)
 if [ "$country" = "CN" ]; then
 	linuxmirrors_run_url https://linuxmirrors.cn/docker.sh \
 	  --source mirrors.huaweicloud.com/docker-ce \
@@ -3336,7 +3335,7 @@ update_docker_compose_with_db_creds() {
 
 auto_optimize_dns() {
 	# 获取国家代码（如 CN、US 等）
-	local country=$(curl -s ipinfo.io/country)
+	local country=$(curl -fs --max-time 5 --max-filesize 64 https://ipinfo.io/country)
 
 	# 根据国家设置 DNS
 	if [ "$country" = "CN" ]; then
@@ -11739,6 +11738,7 @@ new_ssh_port() {
 
 
 kpanel_ssh_port_noninteractive() {
+	declare -F new_ssh_port >/dev/null 2>&1 || return 1
 	[ "${KJ_SSH_PORT_NONINTERACTIVE:-}" = "1" ] || return 2
 	[ "$EUID" -eq 0 ] || {
 		echo "错误: KPanel SSH 端口协议必须以 root 运行"
@@ -14714,7 +14714,7 @@ linux_info() {
 
 	local disk_info=$(df -h | awk '$NF=="/"{printf "%s/%s (%s)", $3, $2, $5}')
 
-	local ipinfo=$(curl -s ipinfo.io)
+	local ipinfo=$(curl -fs --max-time 3 --max-filesize 16384 https://ipinfo.io/json)
 	local country=$(echo "$ipinfo" | grep 'country' | awk -F': ' '{print $2}' | tr -d '",')
 	local city=$(echo "$ipinfo" | grep 'city' | awk -F': ' '{print $2}' | tr -d '",')
 	local isp_info=$(echo "$ipinfo" | grep 'org' | awk -F': ' '{print $2}' | tr -d '",')
@@ -17743,10 +17743,10 @@ KPANEL_TEST_ITEM	media	access	yeahwu 流媒体检测	检测常见流媒体与 AI
 KPANEL_TEST_ITEM	ip-quality	access	IP 质量体检	检测 IP 风险、信誉、邮件与流媒体质量	https://IP.Check.Place	8	network
 KPANEL_TEST_ITEM	besttrace	network	BestTrace 三网回程	检测三网回程延迟和路由	https://git.io/besttrace	8	network
 KPANEL_TEST_ITEM	mtr	network	MTR 三网回程	使用 MTR 检测三网回程线路	https://github.com/zhucaidan/mtr_trace/raw/main/mtr_trace.sh	8	network
-KPANEL_TEST_ITEM	superspeed	network	SuperSpeed 三网测速	执行国内三网节点带宽测试	https://git.io/superspeed_uxh	15	intensive
+KPANEL_TEST_ITEM	superspeed	network	speedtest-go 国内节点	从 Speedtest.net 的中国大陆节点中选点，测试下载、上传和延迟	https://github.com/showwin/speedtest-go	3	intensive
 KPANEL_TEST_ITEM	nxtrace-fast	network	NextTrace 快速回程	执行 TCP 快速回程路由测试	https://nxtrace.org/nt	8	network
 KPANEL_TEST_ITEM	backtrace	network	三网线路测试	检测电信、联通和移动回程线路	https://github.com/ludashi2020/backtrace/raw/main/install.sh	8	network
-KPANEL_TEST_ITEM	speedtest	network	多功能测速	运行 i-abc 多节点网络测速	https://github.com/i-abc/Speedtest/raw/main/speedtest.sh	15	intensive
+KPANEL_TEST_ITEM	speedtest	network	speedtest-go 自动选点	自动选择 Speedtest.net 节点，测试下载、上传、延迟和丢包	https://github.com/showwin/speedtest-go	3	intensive
 KPANEL_TEST_ITEM	net-quality	network	网络质量体检	检测延迟、抖动、丢包和网络质量	https://Net.Check.Place	10	network
 KPANEL_TEST_ITEM	tcp-quality	network	TCP 重传探测	检测 TCP 重传和连接质量	https://raw.githubusercontent.com/ibsgss/TcpQuality/main/runTcpQuality.sh	10	network
 KPANEL_TEST_ITEM	yabs	hardware	YABS 性能测试	测试 CPU、磁盘与网络；无 Swap 时按脚本创建 1 GiB /swapfile	https://yabs.sh	30	intensive
@@ -17827,8 +17827,7 @@ kpanel_run_test_noninteractive() {
 					kpanel_run_remote_bash ${gh_proxy}raw.githubusercontent.com/zhucaidan/mtr_trace/main/mtr_trace.sh
 					;;
 				superspeed)
-					send_stats "Superspeed三网测速"
-					kpanel_run_remote_bash https://git.io/superspeed_uxh
+					run_speed_test "$selector"
 					;;
 				nxtrace-fast)
 					send_stats "nxtrace快速回程测试脚本"
@@ -17840,8 +17839,7 @@ kpanel_run_test_noninteractive() {
 					kpanel_run_remote_bash ${gh_proxy}raw.githubusercontent.com/ludashi2020/backtrace/main/install.sh
 					;;
 				speedtest)
-					send_stats "i-abc多功能测速脚本"
-					kpanel_run_remote_bash ${gh_proxy}raw.githubusercontent.com/i-abc/Speedtest/main/speedtest.sh
+					run_speed_test "$selector"
 					;;
 				net-quality)
 					send_stats "网络质量测试脚本"
@@ -17905,6 +17903,56 @@ kpanel_run_test_noninteractive() {
 }
 
 
+run_speed_test() (
+	set -o pipefail
+	local selector="$1" arch digest workspace
+	case "$(uname -m)" in
+		x86_64)
+			arch=x86_64
+			digest=c55caae22927cd719a2f8c0bef96ecf74b5fe8ca919ff9200d76328ae5de9477 ;;
+		aarch64)
+			arch=arm64
+			digest=48f51504548d76d5dc2ce7f72e713bd3b4e35554028b7131467060688754c657 ;;
+		*) echo "测速工具暂仅支持 Linux x86_64 和 aarch64" >&2; return 1 ;;
+	esac
+	workspace=$(mktemp -d) || return 1
+	[[ "$workspace" == /* ]] || workspace="$PWD/$workspace"
+	trap 'rm -rf -- "$workspace"' EXIT
+	cd "$workspace" || return 1
+	export HOME="$PWD" TMPDIR="$PWD" LC_ALL=C
+	send_stats "网络测速 $selector"
+	echo "正在获取并校验 speedtest-go，测速会消耗流量..."
+	curl -qfsSL --proto '=https' --connect-timeout 8 --max-time 60 --max-filesize 16777216 \
+		"${gh_proxy}github.com/showwin/speedtest-go/releases/download/v1.8.3/speedtest-go_1.8.3_Linux_${arch}.tar.gz" -o tool.tar.gz || return 1
+	printf '%s  tool.tar.gz\n' "$digest" | sha256sum -c - >/dev/null || {
+		echo "测速工具校验失败，已停止运行" >&2
+		return 1
+	}
+	tar -xzf tool.tar.gz speedtest-go || return 1
+	set -- ./speedtest-go --mask-isp --thread 2
+	if [ "$selector" = superspeed ]; then
+		set -- "$@" --search China --filter-cc=CN --protocol tcp
+	fi
+
+	echo "测速中，请稍候..."
+	timeout 150 "$@" 2>&1 | awk '
+		/^Packet Loss Analyzer:/ { next }
+		/^(Ping|Latency):/ {
+			sub(/[[:space:]]+Jitter:/, "\nJitter:")
+			sub(/ Min:/, "\nMin:")
+		}
+		{ print; fflush() }
+		/^Download:/ && $2+0 > 0 { down=1 }
+		/^Upload:/ && $2+0 > 0 { up=1 }
+		END {
+			if (!(down && up)) {
+				print "未获得完整的下载和上传结果，请检查节点可用性或稍后重试。" > "/dev/stderr"
+				exit 1
+			}
+		}'
+)
+
+
 linux_test() {
 
 	while true; do
@@ -17917,7 +17965,7 @@ linux_test() {
 
 	  anon_line
 	  echo -e "${gl_kjlan}网络线路测速"
-	  anon_items "${gl_kjlan}11." "besttrace 三网回程延迟路由测试" "${gl_kjlan}12." "mtr_trace 三网回程线路测试" "${gl_kjlan}13." "Superspeed 三网测速" "${gl_kjlan}14." "nxtrace 快速回程测试脚本" "${gl_kjlan}15." "nxtrace 指定IP回程测试脚本" "${gl_kjlan}16." "ludashi2020 三网线路测试" "${gl_kjlan}17." "i-abc 多功能测速脚本" "${gl_kjlan}18." "NetQuality 网络质量体检脚本 ${gl_huang}★${gl_bai}" "${gl_kjlan}19." "TcpQuality TCP重传探测脚本 ${gl_huang}★${gl_bai}"
+	  anon_items "${gl_kjlan}11." "besttrace 三网回程延迟路由测试" "${gl_kjlan}12." "mtr_trace 三网回程线路测试" "${gl_kjlan}13." "speedtest-go 国内节点" "${gl_kjlan}14." "nxtrace 快速回程测试脚本" "${gl_kjlan}15." "nxtrace 指定IP回程测试脚本" "${gl_kjlan}16." "ludashi2020 三网线路测试" "${gl_kjlan}17." "speedtest-go 自动选点" "${gl_kjlan}18." "NetQuality 网络质量体检脚本 ${gl_huang}★${gl_bai}" "${gl_kjlan}19." "TcpQuality TCP重传探测脚本 ${gl_huang}★${gl_bai}"
 
 	  anon_line
 	  echo -e "${gl_kjlan}硬件性能测试"
@@ -17968,8 +18016,9 @@ linux_test() {
 			  ;;
 		  13)
 			  clear
-			  send_stats "Superspeed三网测速"
-			  bash <(curl -Lso- https://git.io/superspeed_uxh)
+			  run_speed_test superspeed
+			  break_end "$?"
+			  continue
 			  ;;
 		  14)
 			  clear
@@ -18011,8 +18060,9 @@ linux_test() {
 
 		  17)
 			  clear
-			  send_stats "i-abc多功能测速脚本"
-			  bash <(curl -sL ${gh_proxy}raw.githubusercontent.com/i-abc/Speedtest/main/speedtest.sh)
+			  run_speed_test speedtest
+			  break_end "$?"
+			  continue
 			  ;;
 
 		  18)
@@ -20366,13 +20416,15 @@ ldnmp_restore_action() {
 	nginx_config_update check-restore-mounts "$stage/web" "$stage/web" all "${services[*]}" || return 1
 
 	kpanel_ldnmp_event restore_switch 60 "正在切换站点数据，保留当前环境以便恢复"
-	keep_stage=true
 	if [ -d /home/web ]; then
 		cd /home/web || return 1
 		old_services=$(docker compose ps --services --filter status=running) || return 1
 		previous=()
 		if [ -n "$old_services" ]; then mapfile -t previous <<< "$old_services"; fi
 		rollback=$(mktemp -d /home/.kpanel-ldnmp-rollback.XXXXXX) || return 1
+		# 旧站点仍在运行时清理其封禁，失败则保留原服务和所有权记录。
+		web_ban_remove || { rmdir -- "$rollback"; return 1; }
+		keep_stage=true
 		echo "原环境恢复位置: $rollback/web"
 		if ! docker compose down || ! mv -- /home/web "$rollback/web"; then
 			if [ "${#previous[@]}" -gt 0 ]; then docker compose up -d --no-deps -- "${previous[@]}" || return 86; fi
@@ -20381,6 +20433,7 @@ ldnmp_restore_action() {
 			return 1
 		fi
 	fi
+	keep_stage=true
 	if ! mv -- "$stage/web" /home/web; then
 		if [ -n "$rollback" ]; then
 			mv -- "$rollback/web" /home/web || return 86
@@ -22281,7 +22334,7 @@ PY
 
 		install_node_and_tools
 
-		country=$(curl -s ipinfo.io/country)
+		country=$(curl -fs --max-time 5 --max-filesize 64 https://ipinfo.io/country)
 		if [[ "$country" == "CN" || "$country" == "HK" ]]; then
 			npm config set registry https://registry.npmmirror.com
 		fi
@@ -25424,7 +25477,7 @@ PY
 		OPENCLAW_MEMORY_COUNTRY="unknown"
 		OPENCLAW_MEMORY_USE_MIRROR="false"
 		if command -v curl >/dev/null 2>&1; then
-			OPENCLAW_MEMORY_COUNTRY=$(curl -s -m 2 ipinfo.io/country | tr -d '
+			OPENCLAW_MEMORY_COUNTRY=$(curl -fs -m 2 --max-filesize 64 https://ipinfo.io/country | tr -d '
 ' | tr -d '
 ')
 		fi
@@ -27169,20 +27222,8 @@ openclaw_backup_restore_menu() {
 
 
 	openclaw_find_webui_domain() {
-		local conf domain_list
-
-		domain_list=$(
-			grep -R "18789" /home/web/conf.d/*.conf 2>/dev/null \
-			| awk -F: '{print $1}' \
-			| sort -u \
-			| while read conf; do
-				basename "$conf" .conf
-			done
-		)
-
-		if [ -n "$domain_list" ]; then
-			echo "$domain_list"
-		fi
+		grep -lF '18789' /home/web/conf.d/*.conf 2>/dev/null |
+			sed 's|.*/||; s/\.conf$//' || true
 	}
 
 
@@ -27370,6 +27411,10 @@ refresh_apps_catalog() {
 	local apps_dir="$HOME/apps"
 	local apps_remote="${gh_proxy}github.com/kejilion/apps.git"
 
+	if [[ -L $apps_dir || -L $apps_dir/.git ]]; then
+		echo "应用目录或 .git 是符号链接，已停止刷新。" >&2
+		return 1
+	fi
 	install git || return 1
 	if [ -e "$apps_dir" ] && [ ! -d "$apps_dir/.git" ]; then
 		echo -e "${gl_hong}错误: ${gl_bai}${apps_dir} 已存在但不是应用市场 Git 仓库，拒绝覆盖。"
@@ -27406,14 +27451,13 @@ run_ai_cli_manager() (
 
 # 本地自建应用只接受当前用户所有、不可被他人写入的普通文件
 local_app_config_trusted() {
-	local name="$1" path owner mode
+	local name="$1" path mode
 	case "$name" in
 		""|[!A-Za-z0-9]*|*[!A-Za-z0-9_.-]*) return 1 ;;
 	esac
 	path="$HOME/apps-local/${name}.conf"
-	[ -f "$path" ] && [ ! -L "$path" ] || return 1
-	read -r owner mode < <(stat -c '%u %a' -- "$path" 2>/dev/null) || return 1
-	[ "$owner" = "$(id -u)" ] || return 1
+	[[ ! -L "$HOME/apps-local" && -f "$path" && ! -L "$path" && -O "$path" ]] || return 1
+	mode=$(stat -c '%a' -- "$path" 2>/dev/null) || return 1
 	[ $((8#$mode & 8#022)) -eq 0 ]
 }
 
@@ -27425,6 +27469,10 @@ resolve_app_config() {
 	case "$name" in
 		local:*) name="${name#local:}"; local_only=1 ;;
 	esac
+	case "$name" in
+		""|[!A-Za-z0-9]*|*[!A-Za-z0-9_.-]*) return 1 ;;
+	esac
+	[[ ! -L "$HOME/apps" && ! -L "$HOME/apps/${name}.conf" ]] || return 1
 	if [ -f "$HOME/apps/${name}.conf" ]; then
 		if [ "$local_only" = 1 ]; then
 			echo -e "${gl_hong}错误: ${gl_bai}${name} 与官方应用同名，本地配置已忽略" >&2
@@ -30957,7 +31005,7 @@ switch_mirror() {
 
 	# 获取用户国家
 	local country
-	country=$(curl -s ipinfo.io/country)
+	country=$(curl -fs --max-time 5 --max-filesize 64 https://ipinfo.io/country)
 
 	echo "检测到国家：$country"
 
@@ -34334,12 +34382,12 @@ kpanel_network_operations_require() {
 		kpanel_network_operations_emit failed
 		return 2
 	}
-	[ "$(uname -s 2>/dev/null)" = "Linux" ] || {
+	[[ ${OSTYPE:-} == linux* ]] || [ "$(uname -s 2>/dev/null)" = "Linux" ] || {
 		kpanel_network_operations_error "KPanel network-operations 协议仅支持 Linux"
 		kpanel_network_operations_emit failed
 		return 2
 	}
-	if [ "$needs_root" = true ] && [ "$(id -u)" -ne 0 ]; then
+	if [ "$needs_root" = true ] && (( EUID != 0 )); then
 		kpanel_network_operations_error "限流关机管理必须以 root 运行"
 		kpanel_network_operations_emit failed
 		return 2
@@ -34354,8 +34402,8 @@ kpanel_network_operations_require() {
 }
 
 kpanel_network_operations_port_usage() {
-	local temporary total truncated=false version line hex count=0
-	kpanel_network_operations_require false ss awk wc sha256sum od tr mktemp || return $?
+	local temporary total truncated=false version encoded ports
+	kpanel_network_operations_require false ss awk wc sha256sum mktemp || return $?
 	[ "$#" -eq 0 ] || {
 		kpanel_network_operations_error "port-usage list 不接受额外参数"
 		kpanel_network_operations_emit failed
@@ -34372,28 +34420,55 @@ kpanel_network_operations_port_usage() {
 		kpanel_network_operations_emit failed
 		return 1
 	fi
-	if ! kpanel_system_resource_file_within_bounds "$temporary" 4194304 4096 ||
-		! awk 'length($0) > 4096 { exit 1 }' "$temporary"; then
+	# 单次扫描校验协议上限、统计总行数并按字节批量编码前 512 行，完整快照用于版本校验。
+	if ! version=$(sha256sum < "$temporary") || ! [[ ${version%% *} =~ ^[0-9a-f]{64}$ ]]; then
 		rm -f -- "$temporary"
-		kpanel_network_operations_error "端口占用结果超过协议上限"
+		kpanel_network_operations_error "无法编码端口占用快照"
 		kpanel_network_operations_emit failed
 		return 1
 	fi
-	total="$(awk 'END { print NR + 0 }' "$temporary")" || total=0
+	if ! encoded=$(LC_ALL=C awk '
+		BEGIN {
+			for (i = 1; i < 256; i++) hex[sprintf("%c", i)] = sprintf("%02x", i)
+			bytes = 0
+		}
+		{
+			if (NR > 4096 || !length || length > 4096 || /\r/) { bad = 1; exit 1 }
+			bytes += length + (NR > 1 ? 1 : 0)
+			if (bytes > 4194304) { bad = 1; exit 1 }
+			if (NR <= 512) {
+				line = "KPANEL_NETWORK_OPERATIONS_PORT_HEX="
+				for (i = 1; i <= length; i++) {
+					c = substr($0, i, 1)
+					if (!(c in hex)) { bad = 1; exit 1 }
+					line = line hex[c]
+				}
+				out[NR] = line
+			}
+		}
+		END {
+			if (bad) exit 1
+			print NR + 0
+			limit = NR < 512 ? NR : 512
+			for (k = 1; k <= limit; k++) print out[k]
+		}' "$temporary"); then
+		rm -f -- "$temporary"
+		kpanel_network_operations_error "端口占用结果无效或超过协议上限"
+		kpanel_network_operations_emit failed
+		return 1
+	fi
+	rm -f -- "$temporary"
+	total="${encoded%%$'\n'*}"
+	if [[ $encoded == *$'\n'* ]]; then
+		ports="${encoded#*$'\n'}"
+	else
+		ports=""
+	fi
 	[ "$total" -le 512 ] || truncated=true
-	version="$(sha256sum -- "$temporary" 2>/dev/null | awk '{print $1}')"
-	kpanel_network_operations_emit ok "$version"
+	kpanel_network_operations_emit ok "${version%% *}"
 	printf 'KPANEL_NETWORK_OPERATIONS_TOTAL=%s\n' "$total"
 	printf 'KPANEL_NETWORK_OPERATIONS_TRUNCATED=%s\n' "$truncated"
-	while IFS= read -r line && [ "$count" -lt 512 ]; do
-		hex="$(printf '%s' "$line" | od -An -v -tx1 | tr -d ' \n')" || {
-			rm -f -- "$temporary"
-			return 1
-		}
-		printf 'KPANEL_NETWORK_OPERATIONS_PORT_HEX=%s\n' "$hex"
-		count=$((count + 1))
-	done < "$temporary"
-	rm -f -- "$temporary"
+	[ -z "$ports" ] || printf '%s\n' "$ports"
 }
 
 kpanel_network_operations_traffic_bytes() {

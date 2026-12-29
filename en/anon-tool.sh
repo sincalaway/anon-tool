@@ -27337,7 +27337,8 @@ refresh_apps_catalog() {
 	fi
 	local apps_pin="7b95808f6c4e31378fe71a76292d36e974c392ed"  # anon-tool: 应用目录固定到已审查的提交
 	if [ ! -d "$apps_dir/.git" ]; then
-		timeout 30s git clone --depth=1 "$apps_remote" "$apps_dir" || {
+		{ mkdir -p "$apps_dir" && git -C "$apps_dir" init -q && timeout 60s git -C "$apps_dir" fetch -q --depth=1 "$apps_remote" "$apps_pin" && git -C "$apps_dir" checkout -q --detach FETCH_HEAD; } || {
+			rm -rf -- "$apps_dir"
 			echo -e "${gl_hong}应用列表下载失败，拒绝使用不完整配置。${gl_bai}"
 			return 1
 		}
@@ -28061,8 +28062,7 @@ local sub_choice="$1"
 
 clear
 cd ~
-echo -e "${gl_kjlan}正在更新应用列表请稍等……${gl_bai}"
-refresh_apps_catalog || return 1
+# anon-tool: 内置应用不依赖 ~/apps，进入时不再联网拉取第三方目录，按需加载
 
 while true; do
 
@@ -28106,24 +28106,17 @@ while true; do
 	  anon_line
 	  anon_items "${gl_kjlan}112." "${color112}Lucky大内网穿透工具" "${gl_kjlan}114." "${color114}OpenClaw机器人管理工具${gl_huang}★${gl_bai}" "${gl_kjlan}115." "${color115}Hermes机器人管理工具${gl_huang}★${gl_bai}" "${gl_kjlan}116." "${color116}DeepSeek Harness管理工具${gl_huang}★${gl_bai}" "${gl_kjlan}117." "${color117}99CDN自建CDN管理平台" "${gl_kjlan}118." "${color118}99DNS智能调度服务" "${gl_kjlan}119." "${color119}Claude Code编程助手${gl_huang}★${gl_bai}" "${gl_kjlan}120." "${color120}Codex编程助手${gl_huang}★${gl_bai}" "${gl_kjlan}121." "${color121}OpenCode编程助手${gl_huang}★${gl_bai}"
 	  anon_line
+	  if [ -f "$HOME/.anon_market_3rd" ] && [ ! -d "$HOME/apps/.git" ]; then
+	  	echo -e "${gl_kjlan}首次加载第三方应用目录，请稍等……${gl_bai}"
+	  	refresh_apps_catalog || { rm -f "$HOME/.anon_market_3rd"; echo -e "${gl_huang}第三方目录加载失败，已切回隐藏${gl_bai}"; sleep 2; }
+	  fi
 	  if [ -f "$HOME/.anon_market_3rd" ]; then
 	  	echo -e "${gl_kjlan}第三方应用列表${gl_bai}（输入应用名安装）"
-		  for f in "$HOME"/apps/*.conf; do
-			  [ -e "$f" ] || continue
-			  local base_name=$(basename "$f" .conf)
-			  # 获取应用描述
-			  local app_text=$(grep "app_text=" "$f" | cut -d'=' -f2 | tr -d '"' | tr -d "'")
-
-			  # 检查安装状态 (匹配 appno.txt 中的 ID)
-			  # 这里假设 appno.txt 中记录的是 base_name (即文件名)
-			  if echo "$app_numbers" | grep -q "^$base_name$"; then
-				  # 如果已安装：显示 base_name - 描述 [已安装] (绿色)
-				  echo -e "${gl_kjlan}$base_name${gl_bai} - ${gl_lv}$app_text [已安装]${gl_bai}"
-			  else
-				  # 如果未安装：正常显示
-				  echo -e "${gl_kjlan}$base_name${gl_bai} - $app_text"
-			  fi
-		  done
+		  awk -v ins="$app_numbers" -v c="${gl_kjlan}" -v w="${gl_bai}" -v g="${gl_lv}" 'BEGIN{n=split(ins,a,"\n");for(i=1;i<=n;i++)I[a[i]]=1}
+			FNR==1{if(b!="")p();b=FILENAME;sub(/.*\//,"",b);sub(/\.conf$/,"",b);t=""}
+			/app_text=/&&t==""{t=$0;sub(/^[^=]*=/,"",t);gsub(/["\047]/,"",t)}
+			function p(){if(b in I)printf "%s%s%s - %s%s [已安装]%s\n",c,b,w,g,t,w;else printf "%s%s%s - %s\n",c,b,w,t}
+			END{if(b!="")p()}' "$HOME"/apps/*.conf 2>/dev/null
 	  	anon_line
 	  fi
 
